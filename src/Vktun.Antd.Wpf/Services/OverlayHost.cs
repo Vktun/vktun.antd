@@ -196,6 +196,8 @@ internal sealed class OverlayHost
     {
         var completionSource = new TaskCompletionSource<bool?>();
         Grid? layer = null;
+        CancellationTokenRegistration registration = default;
+        EventHandler onOwnerClosed = null!;
         var mask = new Border
         {
             Background = owner.TryFindResource(AntdResourceKeys.BrushMask) as Brush ?? new SolidColorBrush(Color.FromArgb(120, 0, 0, 0)),
@@ -228,6 +230,9 @@ internal sealed class OverlayHost
             {
                 return;
             }
+
+            registration.Dispose();
+            owner.Closed -= onOwnerClosed;
 
             if (layer is null)
             {
@@ -300,7 +305,14 @@ internal sealed class OverlayHost
         _modalLayer.Visibility = Visibility.Visible;
         _modalLayer.IsHitTestVisible = true;
 
-        cancellationToken.Register(() => owner.Dispatcher.Invoke(() => Close(null)));
+        // Keep the registration so Close can dispose it; otherwise a long-lived
+        // token source would retain the whole window tree via the callback closure.
+        onOwnerClosed = (_, _) => Close(null);
+        registration = cancellationToken.Register(() => owner.Dispatcher.Invoke(() => Close(null)));
+
+        // Complete the awaiter when the owner window closes mid-dialog instead of hanging forever.
+        owner.Closed += onOwnerClosed;
+
         return completionSource.Task;
     }
 
@@ -317,6 +329,10 @@ internal sealed class OverlayHost
             timer.Stop();
             panel.Children.Remove(item);
         };
+
+        // Stop the timer when the toast leaves the tree so it cannot keep the
+        // visual subtree alive after the host window has closed.
+        item.Unloaded += (_, _) => timer.Stop();
 
         timer.Start();
     }
