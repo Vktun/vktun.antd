@@ -1,15 +1,74 @@
 using System.Collections.ObjectModel;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Threading;
 
 namespace Vktun.Antd.Avalonia;
 
 /// <summary>
-/// Hosts transient overlay entries for messages, notifications, modals, and drawers.
+/// Hosts and renders transient overlay entries for messages, notifications, and modals
+/// on top of a root panel.
 /// </summary>
-public sealed class OverlayHost : ContentControl
+public sealed class OverlayHost : Decorator
 {
     private static readonly Dictionary<Panel, OverlayHost> Hosts = [];
-    private readonly Stack<TaskCompletionSource<bool>> _modalCompletions = new();
+
+    private readonly Panel _root;
+    private readonly StackPanel _messagePanel;
+    private readonly StackPanel _notificationRightPanel;
+    private readonly StackPanel _notificationLeftPanel;
+    private readonly Grid _modalLayer;
+    private readonly List<DispatcherTimer> _timers = [];
+    private readonly List<ModalEntry> _modals = [];
+
+    private OverlayHost(Panel root)
+    {
+        _root = root;
+
+        _messagePanel = new StackPanel
+        {
+            VerticalAlignment = VerticalAlignment.Top,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 24, 0, 0),
+        };
+
+        _notificationRightPanel = new StackPanel
+        {
+            VerticalAlignment = VerticalAlignment.Top,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 24, 24, 0),
+            Spacing = 12,
+        };
+
+        _notificationLeftPanel = new StackPanel
+        {
+            VerticalAlignment = VerticalAlignment.Top,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Margin = new Thickness(24, 24, 0, 0),
+            Spacing = 12,
+        };
+
+        _modalLayer = new Grid
+        {
+            IsVisible = false,
+        };
+
+        var passiveOverlay = new Grid { IsHitTestVisible = false };
+        passiveOverlay.Children.Add(_messagePanel);
+        passiveOverlay.Children.Add(_notificationRightPanel);
+        passiveOverlay.Children.Add(_notificationLeftPanel);
+
+        Child = new Grid
+        {
+            Children =
+            {
+                passiveOverlay,
+                _modalLayer,
+            },
+        };
+    }
 
     /// <summary>
     /// Gets overlay entries currently shown by this host.
@@ -28,7 +87,7 @@ public sealed class OverlayHost : ContentControl
             return existing;
         }
 
-        var host = new OverlayHost();
+        var host = new OverlayHost(root);
         Hosts[root] = host;
         root.Children.Add(host);
         return host;
@@ -44,42 +103,284 @@ public sealed class OverlayHost : ContentControl
     }
 
     /// <summary>
-    /// Adds a message entry.
+    /// Adds a message entry that removes itself after its duration.
     /// </summary>
     public void ShowMessage(string content, MessageKind kind, TimeSpan duration)
     {
-        Items.Add(new MessageEntry(content, kind, duration));
+        var entry = new MessageEntry(content, kind, duration);
+        var visual = CreateToast(entry.Content, entry.Kind, width: 320, showTitle: false);
+        _messagePanel.Children.Add(visual);
+        Items.Add(entry);
+        ScheduleRemoval(entry, visual, _messagePanel, duration);
     }
 
     /// <summary>
-    /// Adds a notification entry.
+    /// Adds a notification entry that removes itself after its duration.
     /// </summary>
     public void ShowNotification(NotificationRequest request)
     {
+        var text = string.IsNullOrWhiteSpace(request.Description)
+            ? request.Title
+            : $"{request.Title}\n{request.Description}";
+        var visual = CreateToast(text, request.Kind, width: 360, showTitle: true);
+        var panel = request.Placement == NotificationPlacement.TopLeft ? _notificationLeftPanel : _notificationRightPanel;
+        panel.Children.Add(visual);
         Items.Add(request);
+        ScheduleRemoval(request, visual, panel, request.Duration);
     }
 
     /// <summary>
-    /// Adds a modal entry and returns a completion task.
+    /// Adds a modal entry and returns a completion task paired with this request.
     /// </summary>
     public Task<bool> ShowModalAsync(ModalRequest request)
     {
-        var completion = new TaskCompletionSource<bool>();
-        _modalCompletions.Push(completion);
+        var entry = new ModalEntry(request, new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously));
+        _modals.Add(entry);
         Items.Add(request);
-        return completion.Task;
+
+        var layer = CreateModalLayer(entry);
+        _modalLayer.Children.Add(layer);
+        _modalLayer.IsVisible = true;
+        return entry.Completion.Task;
     }
 
     /// <summary>
-    /// Completes the latest modal request.
+    /// Completes the topmost modal request with the given result.
     /// </summary>
     public void CloseLatestModal(bool result)
     {
-        if (_modalCompletions.TryPop(out var completion))
+        if (_modals.Count > 0)
         {
-            completion.TrySetResult(result);
+            CloseModal(_modals[^1], result);
         }
     }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+
+        foreach (var timer in _timers)
+        {
+            timer.Stop();
+        }
+
+        _timers.Clear();
+
+        foreach (var modal in _modals.ToArray())
+        {
+            modal.Completion.TrySetResult(false);
+        }
+
+        _modals.Clear();
+        Hosts.Remove(_root);
+    }
+
+    private void CloseModal(ModalEntry entry, bool result)
+    {
+        if (!_modals.Remove(entry))
+        {
+            return;
+        }
+
+        if (entry.Layer is { } layer)
+        {
+            _modalLayer.Children.Remove(layer);
+        }
+
+        _modalLayer.IsVisible = _modals.Count > 0;
+        Items.Remove(entry.Request);
+        entry.Completion.TrySetResult(result);
+    }
+
+    private void ScheduleRemoval(object entry, Control visual, Panel panel, TimeSpan duration)
+    {
+        var timer = new DispatcherTimer { Interval = duration };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            _timers.Remove(timer);
+            panel.Children.Remove(visual);
+            Items.Remove(entry);
+        };
+
+        _timers.Add(timer);
+        timer.Start();
+    }
+
+    private Grid CreateModalLayer(ModalEntry entry)
+    {
+        var request = entry.Request;
+
+        var mask = new Border
+        {
+            Background = FindBrush(AntdResourceKeys.BrushMask, new SolidColorBrush(Color.FromArgb(120, 0, 0, 0))),
+        };
+
+        var title = new TextBlock
+        {
+            Text = request.Title,
+            FontSize = 16,
+            FontWeight = FontWeight.SemiBold,
+            Margin = new Thickness(0, 0, 0, 12),
+        };
+
+        var content = request.Content as Control ?? new TextBlock
+        {
+            Text = request.Content?.ToString() ?? string.Empty,
+            TextWrapping = TextWrapping.Wrap,
+        };
+
+        var footer = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            HorizontalAlignment = HorizontalAlignment.Right,
+        };
+
+        var layer = new Grid();
+        layer.Children.Add(mask);
+
+        void Close(bool result) => CloseModal(entry, result);
+
+        if (request.ShowCancel)
+        {
+            var cancelButton = new Button { Content = request.CancelText, MinWidth = 88 };
+            cancelButton.Click += (_, _) => Close(false);
+            footer.Children.Add(cancelButton);
+        }
+
+        var okButton = new Button { Content = request.OkText, MinWidth = 88, Type = AntdButtonType.Primary };
+        okButton.Click += (_, _) => Close(true);
+        footer.Children.Add(okButton);
+
+        var stack = new StackPanel { Spacing = 8 };
+        stack.Children.Add(title);
+        stack.Children.Add(content);
+        stack.Children.Add(new Border { Height = 12 });
+        stack.Children.Add(footer);
+
+        var card = new Border
+        {
+            Width = request.Width,
+            MaxWidth = request.MaxWidth,
+            MinHeight = 40,
+            Background = FindBrush(AntdResourceKeys.BrushBgElevated, Brushes.White),
+            BorderBrush = FindBrush(AntdResourceKeys.BrushBorderSecondary, Brushes.LightGray),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(12),
+            Padding = new Thickness(24),
+            BoxShadow = TryFindResource(AntdResourceKeys.ShadowModal, out var shadow) && shadow is BoxShadows shadows
+                ? shadows
+                : default,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = stack,
+        };
+
+        layer.Children.Add(card);
+
+        if (request.MaskClosable)
+        {
+            mask.PointerPressed += (_, _) => Close(false);
+        }
+
+        entry.Layer = layer;
+        return layer;
+    }
+
+    private Border CreateToast(string content, MessageKind kind, double width, bool showTitle)
+    {
+        var accent = kind switch
+        {
+            MessageKind.Success => FindBrush(AntdResourceKeys.BrushSuccess, Brushes.LimeGreen),
+            MessageKind.Warning => FindBrush(AntdResourceKeys.BrushWarning, Brushes.Orange),
+            MessageKind.Error => FindBrush(AntdResourceKeys.BrushError, Brushes.Red),
+            _ => FindBrush(AntdResourceKeys.BrushPrimary, Brushes.DodgerBlue),
+        };
+
+        var text = content.Replace("\r", string.Empty);
+        var panel = new StackPanel();
+
+        if (showTitle)
+        {
+            var separator = text.IndexOf('\n');
+            if (separator > 0)
+            {
+                panel.Children.Add(new TextBlock
+                {
+                    Text = text[..separator],
+                    FontWeight = FontWeight.SemiBold,
+                    Margin = new Thickness(0, 0, 0, 4),
+                });
+                panel.Children.Add(new TextBlock
+                {
+                    Text = text[(separator + 1)..],
+                    Opacity = 0.86,
+                    TextWrapping = TextWrapping.Wrap,
+                });
+            }
+            else
+            {
+                panel.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });
+            }
+        }
+        else
+        {
+            panel.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });
+        }
+
+        var body = new Grid();
+        body.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+        body.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        body.Children.Add(new Border
+        {
+            Width = 10,
+            Height = 10,
+            CornerRadius = new CornerRadius(5),
+            Background = accent,
+            Margin = new Thickness(0, 6, 12, 0),
+            VerticalAlignment = VerticalAlignment.Top,
+        });
+        Grid.SetColumn(panel, 1);
+        body.Children.Add(panel);
+
+        return new Border
+        {
+            Width = width,
+            Margin = new Thickness(0, 0, 0, 12),
+            Padding = new Thickness(16, 14, 16, 14),
+            Background = FindBrush(AntdResourceKeys.BrushBgElevated, Brushes.White),
+            BorderBrush = FindBrush(AntdResourceKeys.BrushBorderSecondary, Brushes.LightGray),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(12),
+            BoxShadow = TryFindResource(AntdResourceKeys.ShadowPopup, out var shadow) && shadow is BoxShadows shadows
+                ? shadows
+                : default,
+            Child = body,
+        };
+    }
+
+    private IBrush FindBrush(string key, IBrush fallback)
+    {
+        return TryFindResource(key, out var value) && value is IBrush brush ? brush : fallback;
+    }
+
+    private bool TryFindResource(string key, out object? value)
+    {
+        return this.TryGetResource(key, ActualThemeVariant, out value);
+    }
+}
+
+/// <summary>
+/// Pairs a modal request with its completion source and visual layer.
+/// </summary>
+internal sealed class ModalEntry(ModalRequest request, TaskCompletionSource<bool> completion)
+{
+    public ModalRequest Request { get; } = request;
+
+    public TaskCompletionSource<bool> Completion { get; } = completion;
+
+    public Grid? Layer { get; set; }
 }
 
 /// <summary>
@@ -131,6 +432,16 @@ public sealed class NotificationRequest
     /// Gets or sets the notification placement.
     /// </summary>
     public NotificationPlacement Placement { get; set; } = NotificationPlacement.TopRight;
+
+    /// <summary>
+    /// Gets or sets the semantic kind driving the accent color.
+    /// </summary>
+    public MessageKind Kind { get; set; } = MessageKind.Info;
+
+    /// <summary>
+    /// Gets or sets how long the notification stays visible.
+    /// </summary>
+    public TimeSpan Duration { get; set; } = TimeSpan.FromSeconds(4.5d);
 }
 
 /// <summary>
@@ -173,6 +484,36 @@ public sealed class ModalRequest
     /// Gets or sets the modal content.
     /// </summary>
     public object? Content { get; set; }
+
+    /// <summary>
+    /// Gets or sets the confirm button text.
+    /// </summary>
+    public string OkText { get; set; } = "OK";
+
+    /// <summary>
+    /// Gets or sets the cancel button text.
+    /// </summary>
+    public string CancelText { get; set; } = "Cancel";
+
+    /// <summary>
+    /// Gets or sets whether the cancel button is shown.
+    /// </summary>
+    public bool ShowCancel { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets whether clicking the mask closes the dialog.
+    /// </summary>
+    public bool MaskClosable { get; set; }
+
+    /// <summary>
+    /// Gets or sets the dialog card width.
+    /// </summary>
+    public double Width { get; set; } = 420d;
+
+    /// <summary>
+    /// Gets or sets the dialog card maximum width.
+    /// </summary>
+    public double MaxWidth { get; set; } = 560d;
 }
 
 /// <summary>

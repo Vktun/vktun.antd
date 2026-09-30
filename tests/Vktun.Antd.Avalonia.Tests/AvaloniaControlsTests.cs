@@ -318,4 +318,23 @@ public sealed class AvaloniaControlsTests
         modalTask.IsCompletedSuccessfully.Should().BeTrue();
         modalTask.Result.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void OverlayServices_ShouldPairEachModalWithItsOwnCompletion()
+    {
+        var root = new global::Avalonia.Controls.Grid();
+        var modalService = new ModalService();
+
+        var firstTask = modalService.ShowAsync(root, new ModalRequest { Title = "First", Content = "1" });
+        var secondTask = modalService.ShowAsync(root, new ModalRequest { Title = "Second", Content = "2" });
+
+        var host = OverlayHost.Get(root)!;
+
+        host.CloseLatestModal(false);
+
+        secondTask.IsCompletedSuccessfully.Should().BeTrue();
+        secondTask.Result.Should().BeFalse();
+        firstTask.IsCompleted.Should().BeFalse();
+        host.Items.Count.Should().Be(1);
+    }
 }
