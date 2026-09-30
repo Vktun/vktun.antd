@@ -224,6 +224,13 @@ public class Dropdown : ContentControl
     {
         base.OnApplyTemplate();
 
+        // Templates can be reapplied (theme switches); detach from the old popup
+        // first so handlers are not stacked and the old popup can be collected.
+        if (_popup is not null)
+        {
+            _popup.Closed -= OnPopupClosed;
+        }
+
         _popup = GetTemplateChild("PART_Popup") as Popup;
 
         if (_popup != null)
@@ -548,6 +555,13 @@ public class DropdownButton : Button
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
+
+        // Templates can be reapplied (theme switches); detach from the old popup
+        // first so handlers are not stacked and the old popup can be collected.
+        if (_popup is not null)
+        {
+            _popup.Closed -= OnPopupClosed;
+        }
 
         _popup = GetTemplateChild("PART_Popup") as Popup;
 

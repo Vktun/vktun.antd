@@ -170,6 +170,21 @@ public class FloatButton : Button
         }
     }
 
+    private void OnOverlayOwnerClosed(object? sender, EventArgs e)
+    {
+        if (sender is Window window)
+        {
+            window.Closed -= OnOverlayOwnerClosed;
+        }
+
+        // The host window closed. Drop the stale references so a reused button
+        // re-attaches in its next window instead of staying invisible because
+        // _overlayOwner is still set, and so the recorded original parent stops
+        // pinning the dead tree.
+        _overlayOwner = null;
+        _originalSite = null;
+    }
+
     private void AttachToOverlay()
     {
         if (_overlayOwner is not null)
@@ -206,6 +221,7 @@ public class FloatButton : Button
         });
 
         _overlayOwner = window;
+        window.Closed += OnOverlayOwnerClosed;
     }
 
     private void RestoreToOriginalParent()
@@ -217,6 +233,7 @@ public class FloatButton : Button
 
         var overlayOwner = _overlayOwner;
         _overlayOwner = null;
+        overlayOwner.Closed -= OnOverlayOwnerClosed;
 
         PerformInternalMove(() =>
         {

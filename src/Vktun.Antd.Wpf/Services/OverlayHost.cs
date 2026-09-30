@@ -276,8 +276,8 @@ internal sealed class OverlayHost
 
         var card = new Border
         {
-            Width = 420d,
-            MaxWidth = 560d,
+            Width = request.Width,
+            MaxWidth = request.MaxWidth,
             Background = owner.TryFindResource(AntdResourceKeys.BrushBgElevated) as Brush ?? Brushes.White,
             BorderBrush = owner.TryFindResource(AntdResourceKeys.BrushBorderSecondary) as Brush ?? Brushes.LightGray,
             BorderThickness = new Thickness(1d),
