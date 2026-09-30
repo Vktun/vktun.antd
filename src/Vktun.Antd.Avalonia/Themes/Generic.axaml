@@ -258,43 +258,59 @@
     <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Sm}" />
   </Style>
 
-  <!-- Tag preset colors follow the antd v5 preset palette and match the WPF
-       implementation; they are not token-derived yet. -->
+  <!-- Tag preset colors come from the Core AntdTagPresets palette and follow
+       the active theme mode automatically. -->
   <Style Selector="antd|Tag[Color=Blue]">
-    <Setter Property="Background" Value="#E6F4FF" />
-    <Setter Property="Foreground" Value="#1677FF" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Blue.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Blue.Foreground}" />
   </Style>
   <Style Selector="antd|Tag[Color=Green]">
-    <Setter Property="Background" Value="#F6FFED" />
-    <Setter Property="Foreground" Value="#52C41A" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Green.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Green.Foreground}" />
   </Style>
   <Style Selector="antd|Tag[Color=Red]">
-    <Setter Property="Background" Value="#FFF2F0" />
-    <Setter Property="Foreground" Value="#FF4D4F" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Red.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Red.Foreground}" />
   </Style>
   <Style Selector="antd|Tag[Color=Orange]">
-    <Setter Property="Background" Value="#FFF7E6" />
-    <Setter Property="Foreground" Value="#FA8C16" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Orange.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Orange.Foreground}" />
   </Style>
   <Style Selector="antd|Tag[Color=Yellow]">
-    <Setter Property="Background" Value="#FEFFE6" />
-    <Setter Property="Foreground" Value="#FADB14" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Yellow.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Yellow.Foreground}" />
   </Style>
   <Style Selector="antd|Tag[Color=Cyan]">
-    <Setter Property="Background" Value="#E6FFFB" />
-    <Setter Property="Foreground" Value="#13C2C2" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Cyan.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Cyan.Foreground}" />
   </Style>
   <Style Selector="antd|Tag[Color=Purple]">
-    <Setter Property="Background" Value="#F9F0FF" />
-    <Setter Property="Foreground" Value="#722ED1" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Purple.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Purple.Foreground}" />
   </Style>
   <Style Selector="antd|Tag[Color=Pink]">
-    <Setter Property="Background" Value="#FFF0F6" />
-    <Setter Property="Foreground" Value="#EB2F96" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Pink.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Pink.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Magenta]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Magenta.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Magenta.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Volcano]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Volcano.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Volcano.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=GeekBlue]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.GeekBlue.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.GeekBlue.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Lime]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Lime.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Lime.Foreground}" />
   </Style>
   <Style Selector="antd|Tag[Color=Gold]">
-    <Setter Property="Background" Value="#FFFBE6" />
-    <Setter Property="Foreground" Value="#FAAD14" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Gold.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Gold.Foreground}" />
   </Style>
   <Style Selector="antd|Tag[Color=Success]">
     <Setter Property="Background" Value="{DynamicResource Antd.Brush.Success}" />

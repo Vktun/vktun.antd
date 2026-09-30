@@ -45,6 +45,12 @@ internal static class AntdTokenFactory
         AddBrush(dictionary, AntdResourceKeys.BrushWhite, tokens.ColorWhite);
         AddBrush(dictionary, AntdResourceKeys.BrushTransparent, tokens.ColorTransparent);
 
+        foreach (var (color, preset) in AntdTagPresets.GetPalette(mode))
+        {
+            AddBrush(dictionary, AntdTagPresets.BackgroundKey(color), preset.Background);
+            AddBrush(dictionary, AntdTagPresets.ForegroundKey(color), preset.Foreground);
+        }
+
         dictionary[AntdResourceKeys.FontSizeBase] = tokens.FontSizeBase;
         dictionary[AntdResourceKeys.FontSizeSmall] = tokens.FontSizeSmall;
         dictionary[AntdResourceKeys.FontSizeLarge] = tokens.FontSizeLarge;

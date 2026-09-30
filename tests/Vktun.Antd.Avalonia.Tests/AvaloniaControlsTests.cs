@@ -266,6 +266,22 @@ public sealed class AvaloniaControlsTests
     }
 
     [TestMethod]
+    public void ThemeResources_ShouldExposeTagPresetBrushesPerMode()
+    {
+        var light = new AntdThemeResources();
+        var dark = new AntdThemeResources { Theme = AntdThemeMode.Dark };
+
+        light[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)].Should().BeOfType<SolidColorBrush>();
+        dark[AntdTagPresets.ForegroundKey(AntdTagColor.Blue)].Should().BeOfType<SolidColorBrush>();
+
+        var lightBlue = (SolidColorBrush)light[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)];
+        var darkBlue = (SolidColorBrush)dark[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)];
+        (lightBlue.Color.R + lightBlue.Color.G + lightBlue.Color.B)
+            .Should()
+            .BeGreaterThan(darkBlue.Color.R + darkBlue.Color.G + darkBlue.Color.B);
+    }
+
+    [TestMethod]
     public void ThemeManager_ShouldUpdateExistingThemeResources()
     {
         var application = new Application();

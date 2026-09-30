@@ -720,20 +720,56 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Color" Value="Blue">
-                            <Setter TargetName="Root" Property="Background" Value="#E6F4FF" />
-                            <Setter Property="Foreground" Value="#1677FF" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Blue.Background}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Blue.Foreground}" />
                         </Trigger>
                         <Trigger Property="Color" Value="Green">
-                            <Setter TargetName="Root" Property="Background" Value="#F6FFED" />
-                            <Setter Property="Foreground" Value="#52C41A" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Green.Background}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Green.Foreground}" />
                         </Trigger>
                         <Trigger Property="Color" Value="Red">
-                            <Setter TargetName="Root" Property="Background" Value="#FFF2F0" />
-                            <Setter Property="Foreground" Value="#FF4D4F" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Red.Background}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Red.Foreground}" />
                         </Trigger>
                         <Trigger Property="Color" Value="Orange">
-                            <Setter TargetName="Root" Property="Background" Value="#FFF7E6" />
-                            <Setter Property="Foreground" Value="#FA8C16" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Orange.Background}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Orange.Foreground}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="Yellow">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Yellow.Background}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Yellow.Foreground}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="Cyan">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Cyan.Background}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Cyan.Foreground}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="Purple">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Purple.Background}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Purple.Foreground}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="Pink">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Pink.Background}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Pink.Foreground}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="Gold">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Gold.Background}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Gold.Foreground}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="Magenta">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Magenta.Background}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Magenta.Foreground}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="Volcano">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Volcano.Background}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Volcano.Foreground}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="GeekBlue">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.Tag.GeekBlue.Background}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.GeekBlue.Foreground}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="Lime">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Lime.Background}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Lime.Foreground}" />
                         </Trigger>
                         <Trigger Property="Color" Value="Success">
                             <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccess}}" />

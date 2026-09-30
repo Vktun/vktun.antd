@@ -114,6 +114,12 @@ public sealed class AntdThemeResources : ResourceDictionary
         AddBrush(AntdResourceKeys.BrushWhite, tokens.ColorWhite);
         AddBrush(AntdResourceKeys.BrushTransparent, tokens.ColorTransparent);
 
+        foreach (var (color, preset) in AntdTagPresets.GetPalette(_theme))
+        {
+            AddBrush(AntdTagPresets.BackgroundKey(color), preset.Background);
+            AddBrush(AntdTagPresets.ForegroundKey(color), preset.Foreground);
+        }
+
         this[AntdResourceKeys.FontSizeBase] = tokens.FontSizeBase;
         this[AntdResourceKeys.FontSizeSmall] = tokens.FontSizeSmall;
         this[AntdResourceKeys.FontSizeLarge] = tokens.FontSizeLarge;
