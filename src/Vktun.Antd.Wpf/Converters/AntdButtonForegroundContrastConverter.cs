@@ -8,6 +8,12 @@ namespace Vktun.Antd.Wpf;
 
 public sealed class AntdButtonForegroundContrastConverter : IMultiValueConverter
 {
+    /// <summary>
+    /// Gets the shared stateless instance; button templates reference this
+    /// instead of instantiating a converter per template application.
+    /// </summary>
+    public static AntdButtonForegroundContrastConverter Instance { get; } = new();
+
     public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
     {
         if (values is null || values.Length < 4)
