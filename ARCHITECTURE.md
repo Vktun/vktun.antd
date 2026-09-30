@@ -149,22 +149,17 @@ Avalonia (Vktun.Antd.Avalonia): Core, Avalonia 11.3.2
 
 ## Recent Development
 
-Latest commits:
-1. 037eca6 - fix(theme): Cyber theme color values
-2. f69d665 - docs(README): Usage guides
-3. 9589acb - merge: Avalonia full port
-4. 5c9fe61 - feat: Port components to Avalonia
-5. d2862d4 - feat: Multi-platform refactor
+See `git log` for the current commit history; this document does not track individual commits.
 
-Status: Active development—Avalonia port complete, improving theme consistency.
+Status: Active development—WPF implementation is the reference; the Avalonia port covers shared tokens, core controls with ControlThemes, variant styles, and overlay services, with selected WPF-only features still being ported.
 
 ## Component Coverage
 
-60+ components across both platforms:
+~49 controls per platform (WPF is the reference implementation; the Avalonia package provides the subset listed in the README):
 - Generic: Button, FloatButton, Typography
-- Layout: Divider, Row, Col, Space, Flex, Layout
+- Layout: Divider, Row/Col (WPF), Space, Flex, Layout
 - Navigation: Breadcrumb, Dropdown, Menu, Pagination, Steps, Tabs
-- Data Input: Checkbox, Input, PasswordInput, ComboBox, Select, Form, etc.
+- Data Input: Checkbox, Input, PasswordInput, ComboBox, Form, etc.
 - Data Display: Avatar, Badge, Card, Collapse, Table, Tag, Timeline, etc.
 - Feedback: Alert, Drawer, Message, Modal, Notification, Spin, etc.
 
