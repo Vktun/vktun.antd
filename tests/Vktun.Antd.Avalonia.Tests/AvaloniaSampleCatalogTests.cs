@@ -109,8 +109,6 @@ public sealed class AvaloniaSampleCatalogTests
             "LayoutContent",
             "LayoutFooter",
             "BreadcrumbItem",
-            "DropdownMenu",
-            "DropdownItem",
             "DropdownButton",
             "MenuItem",
             "Submenu",

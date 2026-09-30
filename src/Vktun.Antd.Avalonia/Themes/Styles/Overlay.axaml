@@ -1,0 +1,78 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:antd="using:Vktun.Antd.Avalonia">
+
+  <!-- The dropdown overlay draws its own card, so strip the default flyout chrome. -->
+  <Style Selector="FlyoutPresenter.antd-dropdown">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+
+  <Styles.Resources>
+    <!-- DropdownMenu renders as an elevated card; the template Border carries
+         the shadow because BoxShadow only exists on Border. -->
+    <ControlTheme x:Key="{x:Type antd:DropdownMenu}" TargetType="antd:DropdownMenu">
+      <Setter Property="MinWidth" Value="160" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgElevated}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Md}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    BoxShadow="{DynamicResource Antd.Shadow.Popup}"
+                    Padding="{TemplateBinding Padding}">
+              <ItemsPresenter />
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
+  </Styles.Resources>
+
+  <!-- DropdownItem -->
+  <Style Selector="antd|DropdownItem">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="antd|DropdownItem:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
+  </Style>
+
+  <Style Selector="antd|DropdownItem[IsDisabled=True]">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <Style Selector="antd|DropdownItem[Danger=True]">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+
+  <Style Selector="antd|DropdownItem[Danger=True]:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Error}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
+  </Style>
+
+  <!-- Dividers render as a thin rule regardless of content. -->
+  <Style Selector="antd|DropdownItem[IsDivider=True]">
+    <Setter Property="MinHeight" Value="1" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="4,4" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+</Styles>

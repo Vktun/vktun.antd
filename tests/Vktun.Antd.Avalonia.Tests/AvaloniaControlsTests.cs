@@ -173,6 +173,49 @@ public sealed class AvaloniaControlsTests
     }
 
     [TestMethod]
+    public void DropdownFamily_ShouldExposeDropdownMenuAndDropdownItem()
+    {
+        var menu = new DropdownMenu
+        {
+            SelectedKey = "a",
+            Selectable = true,
+            Multiple = false,
+            ItemsSource = new[]
+            {
+                new DropdownItem { Key = "a", Header = "A", IsDisabled = false },
+                new DropdownItem { IsDivider = true, Danger = false },
+            },
+        };
+
+        menu.SelectedKey.Should().Be("a");
+        menu.Selectable.Should().BeTrue();
+        menu.Items.Should().HaveCount(2);
+    }
+
+    [TestMethod]
+    public void Dropdown_OpenWhileDetachedFromVisualTreeShouldBeNoOp()
+    {
+        var dropdown = new Dropdown
+        {
+            Content = "trigger",
+            Overlay = new DropdownMenu(),
+            Trigger = AntdDropdownTrigger.Click,
+            Placement = global::Avalonia.Controls.PlacementMode.Top,
+        };
+
+        dropdown.Open();
+        dropdown.IsOpen.Should().BeFalse();
+
+        dropdown.Toggle();
+        dropdown.IsOpen.Should().BeFalse();
+
+        dropdown.Close();
+        dropdown.IsOpen.Should().BeFalse();
+        dropdown.Placement.Should().Be(global::Avalonia.Controls.PlacementMode.Top);
+        dropdown.Trigger.Should().Be(AntdDropdownTrigger.Click);
+    }
+
+    [TestMethod]
     public void InputNumber_ShouldCoerceWhenSetThroughStyledProperty()
     {
         // Bindings and style setters bypass CLR wrappers; coercion must still apply.

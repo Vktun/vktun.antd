@@ -126,8 +126,8 @@ public static class CatalogControlCatalog
             Compatible("navigation", "Breadcrumb", "Breadcrumb", "Avalonia 同名 ItemsControl，使用 ItemsSource 展示路径。", BreadcrumbPreview),
             Incompatible("navigation", "BreadcrumbItem", "BreadcrumbItem", "WPF 的面包屑项类型暂未拆分；Avalonia 当前通过 Breadcrumb.ItemsSource 显示。"),
             Compatible("navigation", "Dropdown", "Dropdown", "Avalonia 同名控件，保留 Content 与 Overlay。", DropdownPreview),
-            Incompatible("navigation", "DropdownMenu", "DropdownMenu", "WPF 下拉菜单容器暂未拆成 Avalonia 独立控件。"),
-            Incompatible("navigation", "DropdownItem", "DropdownItem", "WPF 下拉菜单项暂未拆成 Avalonia 独立控件。"),
+            Compatible("navigation", "DropdownMenu", "DropdownMenu", "Avalonia 同名菜单容器，配合 DropdownItem 展示悬浮卡片。", DropdownMenuPreview),
+            Compatible("navigation", "DropdownItem", "DropdownItem", "Avalonia 同名菜单项，支持 Icon、IsDisabled、IsDivider、Danger。", DropdownItemPreview),
             Incompatible("navigation", "DropdownButton", "DropdownButton", "WPF 组合式 DropdownButton 暂无 Avalonia 同名控件，可先组合 Button + Dropdown。"),
             Compatible("navigation", "Menu", "Menu", "Avalonia 同名 ItemsControl，保留 Mode 与 Theme。", MenuPreview),
             Incompatible("navigation", "MenuItem", "MenuItem", "WPF 菜单项类型暂未拆分；Avalonia 当前通过 Menu.ItemsSource 显示。"),
@@ -867,7 +867,39 @@ public static class CatalogControlCatalog
 
     private static Control DropdownPreview()
     {
-        return new Dropdown { Content = "Dropdown trigger", Overlay = "Overlay content" };
+        return new Dropdown
+        {
+            Content = "Dropdown trigger",
+            Trigger = AntdDropdownTrigger.Click,
+            Overlay = new DropdownMenu
+            {
+                ItemsSource = new[]
+                {
+                    new DropdownItem { Header = "Save" },
+                    new DropdownItem { Header = "Duplicate" },
+                    new DropdownItem { IsDivider = true, Header = "-" },
+                    new DropdownItem { Header = "Delete", Danger = true },
+                },
+            },
+        };
+    }
+
+    private static Control DropdownMenuPreview()
+    {
+        return new DropdownMenu
+        {
+            ItemsSource = new[]
+            {
+                new DropdownItem { Header = "Save" },
+                new DropdownItem { Header = "Rename" },
+                new DropdownItem { Header = "Delete", Danger = true },
+            },
+        };
+    }
+
+    private static Control DropdownItemPreview()
+    {
+        return new DropdownItem { Header = "Menu item" };
     }
 
     private static Control MenuPreview()
