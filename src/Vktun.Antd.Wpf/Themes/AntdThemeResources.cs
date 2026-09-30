@@ -13,6 +13,11 @@ public sealed class AntdThemeResources : ResourceDictionary
         new("/Vktun.Antd.Wpf;component/Themes/Generic.xaml", UriKind.Relative),
     };
 
+    // WPF does not deduplicate ResourceDictionary instances by Source, so each
+    // "new ResourceDictionary { Source = ... }" reloads and parses every style
+    // file. Cache the loaded instance and share it across all scopes instead.
+    private static readonly Dictionary<Uri, ResourceDictionary> LoadedSharedDictionaries = [];
+
     private readonly ResourceDictionary _tokenDictionary = new();
     private AntdThemeMode _theme = AntdThemeMode.Light;
     private AntdSeedToken _seed = AntdSeedToken.Default;
@@ -24,7 +29,13 @@ public sealed class AntdThemeResources : ResourceDictionary
     {
         foreach (var dictionary in SharedDictionaries)
         {
-            MergedDictionaries.Add(new ResourceDictionary { Source = dictionary });
+            if (!LoadedSharedDictionaries.TryGetValue(dictionary, out var loaded))
+            {
+                loaded = new ResourceDictionary { Source = dictionary };
+                LoadedSharedDictionaries[dictionary] = loaded;
+            }
+
+            MergedDictionaries.Add(loaded);
         }
 
         MergedDictionaries.Add(_tokenDictionary);
@@ -57,7 +68,13 @@ public sealed class AntdThemeResources : ResourceDictionary
         get => _seed;
         set
         {
-            _seed = value ?? AntdSeedToken.Default;
+            var effectiveSeed = value ?? AntdSeedToken.Default;
+            if (_seed.Equals(effectiveSeed))
+            {
+                return;
+            }
+
+            _seed = effectiveSeed;
             ReloadTokens();
         }
     }
