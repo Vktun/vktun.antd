@@ -1160,8 +1160,8 @@ public class Statistic : TemplatedControl
         set => SetValue(SuffixProperty, value);
     }
 
-    public static readonly StyledProperty<string?> FormattedValueProperty =
-        AntdProperty.Register<Statistic, string?>(nameof(FormattedValue), string.Empty);
+    public static readonly StyledProperty<string> FormattedValueProperty =
+        AntdProperty.Register<Statistic, string>(nameof(FormattedValue), string.Empty);
 
     /// <summary>
     /// Gets the formatted value derived from <see cref="Value"/> and <see cref="ValueFormat"/>.
