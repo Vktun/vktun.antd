@@ -368,6 +368,41 @@ public sealed class AvaloniaControlsTests
     }
 
     [TestMethod]
+    public void Steps_CurrentShouldDriveItemStatusAndNumbers()
+    {
+        var draft = new Step { Title = "Draft" };
+        var review = new Step { Title = "Review" };
+        var ship = new Step { Title = "Ship" };
+        var steps = new Steps
+        {
+            ItemsSource = new[] { draft, review, ship },
+        };
+
+        draft.Status.Should().Be(AntdStepStatus.Process);
+        review.Status.Should().Be(AntdStepStatus.Wait);
+        draft.Number.Should().Be(1);
+        ship.IsLast.Should().BeTrue();
+        draft.IsCurrent.Should().BeTrue();
+
+        steps.Current = 1;
+
+        draft.Status.Should().Be(AntdStepStatus.Finish);
+        review.Status.Should().Be(AntdStepStatus.Process);
+        review.IsCurrent.Should().BeTrue();
+        draft.IsCurrent.Should().BeFalse();
+
+        steps.Status = AntdStepStatus.Error;
+
+        review.Status.Should().Be(AntdStepStatus.Error);
+
+        steps.MoveTo(99);
+        steps.Current.Should().Be(2);
+
+        steps.MoveTo(-5);
+        steps.Current.Should().Be(0);
+    }
+
+    [TestMethod]
     public void InputNumber_ShouldCoerceWhenSetThroughStyledProperty()
     {
         // Bindings and style setters bypass CLR wrappers; coercion must still apply.

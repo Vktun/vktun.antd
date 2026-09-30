@@ -133,8 +133,8 @@ public static class CatalogControlCatalog
             Compatible("navigation", "MenuItem", "MenuItem", "Avalonia 同名菜单项，支持 Key、Icon、Danger、嵌套子项内联展开。", MenuItemPreview),
             Compatible("navigation", "Submenu", "Submenu", "MenuItem 的子类别名，与 MenuItem 行为一致（弹出式子菜单暂未移植）。", SubmenuPreview),
             Compatible("navigation", "Pagination", "Pagination", "Avalonia 同名控件，保留 Total、PageSize、CurrentPage。", PaginationPreview),
-            Compatible("navigation", "Steps", "Steps", "Avalonia 同名 ItemsControl，支持 Direction。", StepsPreview),
-            Incompatible("navigation", "Step", "Step", "WPF 步骤项类型暂未拆分；Avalonia 当前通过 Steps.ItemsSource 显示。"),
+            Compatible("navigation", "Steps", "Steps", "Avalonia 同名步骤条，支持 Current、Initial、Status、Direction 与点击切换。", StepsPreview),
+            Compatible("navigation", "Step", "Step", "Avalonia 同名步骤项，支持 Title、Description、Icon、SubTitle、Disabled、Clickable。", StepPreview),
             Compatible("navigation", "Tabs", "Tabs", "Avalonia 同名控件，使用 TabPane 集合切换。", TabsPreview),
 
             Compatible("data-entry", "Checkbox", "Checkbox", "Avalonia 同名控件，保留 Status。", CheckboxPreview),
@@ -956,7 +956,22 @@ public static class CatalogControlCatalog
 
     private static Control StepsPreview()
     {
-        return new Steps { ItemsSource = new[] { "Start", "Review", "Ship" } };
+        return new Steps
+        {
+            Width = 420,
+            Current = 1,
+            ItemsSource = new[]
+            {
+                new Step { Title = "Draft", Description = "Describe the task" },
+                new Step { Title = "Review", Description = "Peer review" },
+                new Step { Title = "Ship", Description = "Release it" },
+            },
+        };
+    }
+
+    private static Control StepPreview()
+    {
+        return new Step { Title = "Draft", Description = "First stage", Width = 160 };
     }
 
     private static Control TabsPreview()

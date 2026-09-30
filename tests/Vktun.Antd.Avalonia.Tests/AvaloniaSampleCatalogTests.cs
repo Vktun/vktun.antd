@@ -108,7 +108,6 @@ public sealed class AvaloniaSampleCatalogTests
             "LayoutFooter",
             "BreadcrumbItem",
             "DropdownButton",
-            "Step",
             "CheckboxGroup",
             "FormItem",
             "RadioGroup",

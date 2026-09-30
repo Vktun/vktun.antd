@@ -102,6 +102,49 @@
         </Setter.Value>
       </Setter>
     </ControlTheme>
+  
+    <!-- Step: numbered circle, connector line, title and description. -->
+    <ControlTheme x:Key="{x:Type antd:Step}" TargetType="antd:Step">
+      <Setter Property="MinWidth" Value="140" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <StackPanel Spacing="6" Margin="0,0,16,0">
+              <Grid ColumnDefinitions="32,*">
+                <Border x:Name="PART_Circle"
+                        Width="32"
+                        Height="32"
+                        CornerRadius="16"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource Antd.Brush.Border}"
+                        Background="Transparent">
+                  <Panel>
+                    <TextBlock x:Name="PART_Number"
+                               Text="{TemplateBinding Number}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource Antd.Brush.TextSecondary}" />
+                    <ContentPresenter Content="{TemplateBinding Icon}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                  </Panel>
+                </Border>
+                <Border Grid.Column="1"
+                        x:Name="PART_Connector"
+                        Height="1"
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Center"
+                        Background="{DynamicResource Antd.Brush.BorderSecondary}"
+                        IsVisible="{Binding !IsLast, RelativeSource={RelativeSource TemplatedParent}}" />
+              </Grid>
+              <ContentPresenter Content="{TemplateBinding Title}" />
+              <ContentPresenter Content="{TemplateBinding SubTitle}" />
+              <ContentPresenter Content="{TemplateBinding Description}" />
+            </StackPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
   </Styles.Resources>
   <!-- Pagination -->
   <Style Selector="antd|Pagination">
@@ -159,5 +202,55 @@
 
   <Style Selector="antd|MenuItem[IsExpanded=True] /template/ TextBlock#PART_Arrow">
     <Setter Property="RenderTransform" Value="rotate(90deg)" />
+  </Style>
+
+  <!-- Steps container and item states -->
+  <Style Selector="antd|Steps[Direction=Horizontal]">
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <StackPanel Orientation="Horizontal" />
+      </ItemsPanelTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="antd|Steps[Direction=Vertical]">
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <StackPanel Orientation="Vertical" />
+      </ItemsPanelTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="antd|Step[Status=Process] /template/ Border#PART_Circle">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Primary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Primary}" />
+  </Style>
+
+  <Style Selector="antd|Step[Status=Process] /template/ TextBlock#PART_Number">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
+  </Style>
+
+  <Style Selector="antd|Step[Status=Finish] /template/ Border#PART_Circle">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Primary}" />
+  </Style>
+
+  <Style Selector="antd|Step[Status=Finish] /template/ TextBlock#PART_Number">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Primary}" />
+  </Style>
+
+  <Style Selector="antd|Step[Status=Finish] /template/ Border#PART_Connector">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Primary}" />
+  </Style>
+
+  <Style Selector="antd|Step[Status=Error] /template/ Border#PART_Circle">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+
+  <Style Selector="antd|Step[Status=Error] /template/ TextBlock#PART_Number">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+
+  <Style Selector="antd|Step[IsCurrent=True] /template/ ContentPresenter">
+    <Setter Property="TextElement.FontWeight" Value="SemiBold" />
   </Style>
 </Styles>
