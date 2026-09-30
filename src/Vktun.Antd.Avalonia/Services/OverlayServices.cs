@@ -13,7 +13,7 @@ namespace Vktun.Antd.Avalonia;
 /// </summary>
 public sealed class OverlayHost : Decorator
 {
-    private static readonly Dictionary<Panel, OverlayHost> Hosts = [];
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Panel, OverlayHost> Hosts = new();
 
     private readonly Panel _root;
     private readonly StackPanel _messagePanel;
@@ -88,7 +88,14 @@ public sealed class OverlayHost : Decorator
         }
 
         var host = new OverlayHost(root);
-        Hosts[root] = host;
+        var winner = Hosts.GetOrAdd(root, host);
+        if (!ReferenceEquals(winner, host))
+        {
+            // Another caller attached to this root first; discard our instance
+            // without parenting it.
+            return winner;
+        }
+
         root.Children.Add(host);
         return host;
     }
@@ -172,7 +179,7 @@ public sealed class OverlayHost : Decorator
         }
 
         _modals.Clear();
-        Hosts.Remove(_root);
+        Hosts.TryRemove(_root, out _);
     }
 
     private void CloseModal(ModalEntry entry, bool result)
