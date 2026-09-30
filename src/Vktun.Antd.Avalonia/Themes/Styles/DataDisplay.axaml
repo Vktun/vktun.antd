@@ -113,6 +113,71 @@
         </Setter.Value>
       </Setter>
     </ControlTheme>
+  
+    <!-- TimelineItem: dot column with connector plus label/content. -->
+    <ControlTheme x:Key="{x:Type antd:TimelineItem}" TargetType="antd:TimelineItem">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Grid ColumnDefinitions="Auto,*">
+              <Grid Grid.Column="0" Width="20">
+                <Panel>
+                  <Border x:Name="PART_Dot"
+                          Width="10"
+                          Height="10"
+                          CornerRadius="5"
+                          Margin="0,4,0,0"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Top"
+                          Background="{DynamicResource Antd.Brush.Primary}" />
+                  <ContentPresenter Content="{TemplateBinding Dot}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top" />
+                </Panel>
+                <Border x:Name="PART_Line"
+                        Width="2"
+                        Margin="0,18,0,0"
+                        VerticalAlignment="Stretch"
+                        Background="{DynamicResource Antd.Brush.BorderSecondary}"
+                        IsVisible="{Binding !IsLast, RelativeSource={RelativeSource TemplatedParent}}" />
+              </Grid>
+              <StackPanel Grid.Column="1" Margin="12,0,0,8" Spacing="2">
+                <ContentPresenter Content="{TemplateBinding Label}" />
+                <ContentPresenter />
+              </StackPanel>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
+
+    <!-- Timeline: items plus an optional pending tail node. -->
+    <ControlTheme x:Key="{x:Type antd:Timeline}" TargetType="antd:Timeline">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <StackPanel>
+              <ItemsPresenter />
+              <Grid ColumnDefinitions="Auto,*"
+                    IsVisible="{TemplateBinding Pending, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Grid Grid.Column="0" Width="20">
+                  <Border Width="10"
+                          Height="10"
+                          CornerRadius="5"
+                          Margin="0,4,0,0"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Top"
+                          BorderThickness="2"
+                          BorderBrush="{DynamicResource Antd.Brush.Primary}"
+                          Background="Transparent" />
+                </Grid>
+                <ContentPresenter Grid.Column="1" Content="{TemplateBinding Pending}" Margin="12,0,0,8" />
+              </Grid>
+            </StackPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
   </Styles.Resources>
   <!-- Tag -->
   <Style Selector="antd|Tag">
@@ -258,5 +323,22 @@
 
   <Style Selector="antd|CollapsePanel[IsExpanded=True] /template/ TextBlock#PART_Arrow">
     <Setter Property="RenderTransform" Value="rotate(90deg)" />
+  </Style>
+
+  <!-- Timeline item colors -->
+  <Style Selector="antd|TimelineItem[Color=Blue] /template/ Border#PART_Dot">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Primary}" />
+  </Style>
+
+  <Style Selector="antd|TimelineItem[Color=Green] /template/ Border#PART_Dot">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Success}" />
+  </Style>
+
+  <Style Selector="antd|TimelineItem[Color=Red] /template/ Border#PART_Dot">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+
+  <Style Selector="antd|TimelineItem[Color=Gray] /template/ Border#PART_Dot">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillQuaternary}" />
   </Style>
 </Styles>

@@ -403,6 +403,31 @@ public sealed class AvaloniaControlsTests
     }
 
     [TestMethod]
+    public void Timeline_ShouldMarkLastItemAndRoundTripItemProperties()
+    {
+        var first = new TimelineItem { Label = "09:00", Content = "Created" };
+        var second = new TimelineItem { Content = "Published", Color = AntdTimelineColor.Green, Position = AntdTimelinePosition.Right };
+        var timeline = new Timeline
+        {
+            Pending = "Uploading...",
+            ItemsSource = new[] { first, second },
+        };
+
+        first.IsLast.Should().BeFalse();
+        second.IsLast.Should().BeTrue();
+        timeline.Pending.Should().Be("Uploading...");
+        second.Color.Should().Be(AntdTimelineColor.Green);
+        second.Position.Should().Be(AntdTimelinePosition.Right);
+
+        var extra = new System.Collections.ObjectModel.ObservableCollection<TimelineItem> { first, second };
+        timeline.ItemsSource = extra;
+        second.IsLast.Should().BeTrue();
+
+        extra.Add(new TimelineItem());
+        second.IsLast.Should().BeFalse();
+    }
+
+    [TestMethod]
     public void InputNumber_ShouldCoerceWhenSetThroughStyledProperty()
     {
         // Bindings and style setters bypass CLR wrappers; coercion must still apply.

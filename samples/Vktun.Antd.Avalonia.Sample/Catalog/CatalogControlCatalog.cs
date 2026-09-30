@@ -168,7 +168,7 @@ public static class CatalogControlCatalog
             Compatible("data-display", "Table", "Table", "Avalonia 同名 ItemsControl，保留 Size。", TablePreview),
             Compatible("data-display", "Tag", "Tag", "Avalonia 同名控件，保留 Color、Checkable、Closable。", TagPreview),
             Compatible("data-display", "Timeline", "Timeline", "Avalonia 同名 ItemsControl，保留 Mode。", TimelinePreview),
-            Incompatible("data-display", "TimelineItem", "TimelineItem", "WPF 时间线项暂未拆分；Avalonia 当前通过 Timeline.ItemsSource 显示。"),
+            Compatible("data-display", "TimelineItem", "TimelineItem", "Avalonia 同名时间线项，支持 Color、Dot、Label、Position。", TimelineItemPreview),
             Compatible("data-display", "Calendar", "Calendar", "Avalonia 同名控件，保留 SelectedDate。", CalendarPreview),
             Compatible("data-display", "Segmented", "Segmented", "Avalonia 同名 ListBox，保留 Block。", SegmentedPreview),
             Compatible("data-display", "Statistic", "Statistic", "Avalonia 同名控件，保留 Title、Value、ValueFormat。", StatisticPreview),
@@ -1139,7 +1139,27 @@ public static class CatalogControlCatalog
 
     private static Control TimelinePreview()
     {
-        return new Timeline { ItemsSource = new[] { "Created", "Reviewed", "Published" } };
+        return new Timeline
+        {
+            Width = 300,
+            Pending = "Uploading...",
+            ItemsSource = new[]
+            {
+                new TimelineItem { Label = "09:00", Content = "Created a draft" },
+                new TimelineItem { Label = "11:30", Content = "Peer review finished", Color = AntdTimelineColor.Green },
+                new TimelineItem { Label = "14:05", Content = "Published", Color = AntdTimelineColor.Red },
+            },
+        };
+    }
+
+    private static Control TimelineItemPreview()
+    {
+        return new TimelineItem
+        {
+            Label = "09:00",
+            Content = "Created a draft",
+            Width = 200,
+        };
     }
 
     private static Control CalendarPreview()
