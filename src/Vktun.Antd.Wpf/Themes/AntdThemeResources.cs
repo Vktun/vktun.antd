@@ -101,7 +101,7 @@ public sealed class AntdThemeResources : ResourceDictionary
     private void ReloadTokens()
     {
         _tokenDictionary.Clear();
-        var tokens = AntdTokenFactory.Create(_theme, _seed);
+        var tokens = AntdTokenResourceBuilder.Create(_theme, _seed);
         foreach (System.Collections.DictionaryEntry entry in tokens)
         {
             _tokenDictionary[entry.Key] = entry.Value;

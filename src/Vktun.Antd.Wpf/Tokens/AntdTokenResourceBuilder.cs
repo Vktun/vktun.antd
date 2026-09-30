@@ -1,15 +1,18 @@
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
-using CoreTokenFactory = Vktun.Antd.AntdTokenFactory;
-
 namespace Vktun.Antd.Wpf;
 
-internal static class AntdTokenFactory
+/// <summary>
+/// Projects a Core <see cref="global::Vktun.Antd.AntdTokenSet"/> into WPF
+/// resources (brushes, corner radii, shadows). Named distinctly from the
+/// Core factory so it no longer shadows it inside this namespace.
+/// </summary>
+internal static class AntdTokenResourceBuilder
 {
     public static ResourceDictionary Create(AntdThemeMode mode, AntdSeedToken seed)
     {
-        var tokens = CoreTokenFactory.Create(mode, seed);
+        var tokens = global::Vktun.Antd.AntdTokenFactory.Create(mode, seed);
         var dictionary = new ResourceDictionary();
 
         AddColor(dictionary, AntdResourceKeys.ColorPrimary, tokens.ColorPrimary);

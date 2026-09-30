@@ -23,6 +23,26 @@ public sealed class AntdSeedTokenTests
     }
 
     [TestMethod]
+    public void EqualityOperators_CompareByValue()
+    {
+        var a = new AntdSeedToken { PrimaryColor = AntdColor.Parse("#FF0000") };
+        var b = new AntdSeedToken { PrimaryColor = AntdColor.Parse("#FF0000") };
+
+        (a == b).Should().BeTrue();
+        (a != b).Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void With_ProducesModifiedCopy()
+    {
+        var derived = AntdSeedToken.Default with { BorderRadius = 16d };
+
+        derived.BorderRadius.Should().Be(16d);
+        derived.FontSizeBase.Should().Be(AntdSeedToken.Default.FontSizeBase);
+        ReferenceEquals(derived, AntdSeedToken.Default).Should().BeFalse();
+    }
+
+    [TestMethod]
     public void Equals_SameValues_ReturnsTrue()
     {
         var a = new AntdSeedToken { PrimaryColor = AntdColor.Parse("#FF0000") };
