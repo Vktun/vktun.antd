@@ -182,14 +182,15 @@ public class Tag : ContentControl
     public bool IsChecked
     {
         get => GetValue(IsCheckedProperty);
-        set
+        set => SetValue(IsCheckedProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsCheckedProperty)
         {
-            var oldValue = IsChecked;
-            SetValue(IsCheckedProperty, value);
-            if (oldValue != value)
-            {
-                CheckedChanged?.Invoke(this, EventArgs.Empty);
-            }
+            CheckedChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 
@@ -354,11 +355,13 @@ public class Switch : ToggleButton
 /// <summary>
 /// Represents an Ant Design progress indicator.
 /// </summary>
-public class Progress : TemplatedControl
+/// <remarks>
+/// Derives from the native <see cref="global::Avalonia.Controls.ProgressBar"/> so it renders with a
+/// default theme and inherits Value/Minimum/Maximum clamping; styling it as a bare
+/// TemplatedControl left it blank.
+/// </remarks>
+public class Progress : global::Avalonia.Controls.ProgressBar
 {
-    public static readonly StyledProperty<double> ValueProperty =
-        AntdProperty.Register<Progress, double>(nameof(Value));
-
     public static readonly StyledProperty<AntdProgressType> TypeProperty =
         AntdProperty.Register<Progress, AntdProgressType>(nameof(Type), AntdProgressType.Line);
 
@@ -367,12 +370,6 @@ public class Progress : TemplatedControl
 
     public static readonly StyledProperty<bool> ShowInfoProperty =
         AntdProperty.Register<Progress, bool>(nameof(ShowInfo), true);
-
-    public double Value
-    {
-        get => GetValue(ValueProperty);
-        set => SetValue(ValueProperty, Math.Clamp(value, 0d, 100d));
-    }
 
     public AntdProgressType Type
     {
@@ -474,42 +471,47 @@ public class InputNumber : TemplatedControl
     public double Value
     {
         get => GetValue(ValueProperty);
-        set => SetValue(ValueProperty, CoerceValue(value));
+        set => SetValue(ValueProperty, value);
     }
 
     public double Minimum
     {
         get => GetValue(MinimumProperty);
-        set
-        {
-            SetValue(MinimumProperty, value);
-            Value = Value;
-        }
+        set => SetValue(MinimumProperty, value);
     }
 
     public double Maximum
     {
         get => GetValue(MaximumProperty);
-        set
-        {
-            SetValue(MaximumProperty, value);
-            Value = Value;
-        }
+        set => SetValue(MaximumProperty, value);
     }
 
     public double Step
     {
         get => GetValue(StepProperty);
-        set => SetValue(StepProperty, value <= 0d ? 1d : value);
+        set => SetValue(StepProperty, value);
     }
 
     public int Precision
     {
         get => GetValue(PrecisionProperty);
-        set
+        set => SetValue(PrecisionProperty, value);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        switch (change.Property)
         {
-            SetValue(PrecisionProperty, value);
-            Value = Value;
+            case var p when p == ValueProperty:
+                SetValue(ValueProperty, CoerceValue(GetValue(ValueProperty)));
+                break;
+            case var p when p == MinimumProperty || p == MaximumProperty || p == PrecisionProperty:
+                SetValue(ValueProperty, CoerceValue(GetValue(ValueProperty)));
+                break;
+            case var p when p == StepProperty && GetValue(StepProperty) <= 0d:
+                SetValue(StepProperty, 1d);
+                break;
         }
     }
 
@@ -653,33 +655,94 @@ public class Pagination : TemplatedControl
     public static readonly StyledProperty<int> CurrentPageProperty =
         AntdProperty.Register<Pagination, int>(nameof(CurrentPage), 1);
 
+    public static readonly StyledProperty<int> PageCountProperty =
+        AntdProperty.Register<Pagination, int>(nameof(PageCount), 1);
+
+    /// <summary>
+    /// Occurs after the current page changed through user interaction or assignment.
+    /// </summary>
+    public event EventHandler<int>? PageChanged;
+
+    public Pagination()
+    {
+        PrevPageCommand = new DelegateCommand<object?>(_ => CurrentPage--);
+        NextPageCommand = new DelegateCommand<object?>(_ => CurrentPage++);
+    }
+
+    public ICommand PrevPageCommand { get; }
+
+    public ICommand NextPageCommand { get; }
+
     public int Total
     {
         get => GetValue(TotalProperty);
-        set
-        {
-            SetValue(TotalProperty, Math.Max(0, value));
-            CurrentPage = CurrentPage;
-        }
+        set => SetValue(TotalProperty, value);
     }
 
     public int PageSize
     {
         get => GetValue(PageSizeProperty);
-        set
-        {
-            SetValue(PageSizeProperty, Math.Max(1, value));
-            CurrentPage = CurrentPage;
-        }
+        set => SetValue(PageSizeProperty, value);
     }
 
     public int CurrentPage
     {
         get => GetValue(CurrentPageProperty);
-        set => SetValue(CurrentPageProperty, Math.Clamp(value, 1, PageCount));
+        set => SetValue(CurrentPageProperty, value);
     }
 
-    public int PageCount => Math.Max(1, (int)Math.Ceiling(Total / (double)Math.Max(1, PageSize)));
+    public int PageCount => GetValue(PageCountProperty);
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        switch (change.Property)
+        {
+            case var p when p == TotalProperty:
+                if (GetValue(TotalProperty) < 0)
+                {
+                    SetValue(TotalProperty, 0);
+                }
+
+                RefreshDerivedValues(reclampPage: false);
+                break;
+            case var p when p == PageSizeProperty:
+                if (GetValue(PageSizeProperty) < 1)
+                {
+                    SetValue(PageSizeProperty, 1);
+                }
+
+                RefreshDerivedValues(reclampPage: true);
+                break;
+            case var p when p == CurrentPageProperty:
+                ReclampCurrentPage();
+                break;
+        }
+    }
+
+    private void RefreshDerivedValues(bool reclampPage)
+    {
+        var pageCount = Math.Max(1, (int)Math.Ceiling(Total / (double)Math.Max(1, PageSize)));
+        SetValue(PageCountProperty, pageCount);
+        if (reclampPage)
+        {
+            ReclampCurrentPage();
+        }
+    }
+
+    private void ReclampCurrentPage()
+    {
+        var page = GetValue(CurrentPageProperty);
+        var clamped = Math.Clamp(page, 1, GetValue(PageCountProperty));
+        if (clamped != page)
+        {
+            SetValue(CurrentPageProperty, clamped);
+        }
+        else
+        {
+            PageChanged?.Invoke(this, clamped);
+        }
+    }
 }
 
 /// <summary>
@@ -687,80 +750,111 @@ public class Pagination : TemplatedControl
 /// </summary>
 public class Tabs : TemplatedControl
 {
-    private IList<TabPane>? _items;
-    private int _selectedIndex = -1;
-    private TabPane? _selectedItem;
-    private string? _selectedKey;
+    public static readonly StyledProperty<System.Collections.IList?> ItemsProperty =
+        AntdProperty.Register<Tabs, System.Collections.IList?>(nameof(Items));
+
+    public static readonly StyledProperty<int> SelectedIndexProperty =
+        AntdProperty.Register<Tabs, int>(nameof(SelectedIndex), -1);
+
+    public static readonly StyledProperty<TabPane?> SelectedItemProperty =
+        AntdProperty.Register<Tabs, TabPane?>(nameof(SelectedItem));
+
+    public static readonly StyledProperty<string?> SelectedKeyProperty =
+        AntdProperty.Register<Tabs, string?>(nameof(SelectedKey));
+
+    private bool _updatingSelection;
 
     public Tabs()
     {
         SelectTabCommand = new DelegateCommand<TabPane>(SelectTab, static pane => pane is { IsEnabled: true });
     }
 
-    public IList<TabPane>? Items
+    public System.Collections.IList? Items
     {
-        get => _items;
-        set
-        {
-            _items = value;
-            SelectFirstEnabledPane();
-        }
+        get => GetValue(ItemsProperty);
+        set => SetValue(ItemsProperty, value);
     }
 
     public int SelectedIndex
     {
-        get => _selectedIndex;
-        set
-        {
-            if (_items is null || value < 0 || value >= _items.Count)
-            {
-                return;
-            }
-
-            SelectTab(_items[value]);
-        }
+        get => GetValue(SelectedIndexProperty);
+        set => SetValue(SelectedIndexProperty, value);
     }
 
     public TabPane? SelectedItem
     {
-        get => _selectedItem;
-        private set => _selectedItem = value;
+        get => GetValue(SelectedItemProperty);
+        set => SetValue(SelectedItemProperty, value);
     }
 
     public string? SelectedKey
     {
-        get => _selectedKey;
-        private set => _selectedKey = value;
+        get => GetValue(SelectedKeyProperty);
+        set => SetValue(SelectedKeyProperty, value);
     }
 
     public ICommand SelectTabCommand { get; }
 
-    private void SelectFirstEnabledPane()
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        if (_items is null)
+        base.OnPropertyChanged(change);
+        if (_updatingSelection)
         {
             return;
         }
 
-        SelectTab(_items.OfType<TabPane>().FirstOrDefault(static pane => pane.IsEnabled));
+        switch (change.Property)
+        {
+            case var p when p == ItemsProperty:
+                SelectFirstEnabledPane();
+                break;
+            case var p when p == SelectedIndexProperty:
+                if (Items is { } items)
+                {
+                    var index = GetValue(SelectedIndexProperty);
+                    if (index >= 0 && index < items.Count && items[index] is TabPane pane)
+                    {
+                        SelectTab(pane);
+                    }
+                }
+
+                break;
+            case var p when p == SelectedKeyProperty:
+                var key = GetValue(SelectedKeyProperty);
+                SelectTab(Items?.OfType<TabPane>().FirstOrDefault(pane => pane.Key == key));
+                break;
+        }
+    }
+
+    private void SelectFirstEnabledPane()
+    {
+        SelectTab(Items?.OfType<TabPane>().FirstOrDefault(static pane => pane.IsEnabled));
     }
 
     private void SelectTab(TabPane? pane)
     {
-        if (pane is null || _items is null || !pane.IsEnabled)
+        if (pane is null || !pane.IsEnabled)
         {
             return;
         }
 
-        foreach (var item in _items.OfType<TabPane>())
+        _updatingSelection = true;
+        try
         {
-            item.IsSelected = false;
-        }
+            foreach (var item in Items?.OfType<TabPane>() ?? Enumerable.Empty<TabPane>())
+            {
+                item.IsSelected = false;
+            }
 
-        pane.IsSelected = true;
-        SelectedItem = pane;
-        SelectedKey = pane.Key;
-        _selectedIndex = _items.IndexOf(pane);
+            pane.IsSelected = true;
+            SetCurrentValue(SelectedItemProperty, pane);
+            SetCurrentValue(SelectedKeyProperty, pane.Key);
+            SetCurrentValue(SelectedIndexProperty, Items?.IndexOf(pane) ?? -1);
+        }
+        finally
+        {
+            _updatingSelection = false;
+        }
     }
 }
 
@@ -862,8 +956,10 @@ public class Menu : ItemsControl
     public static readonly StyledProperty<AntdMenuMode> ModeProperty =
         AntdProperty.Register<Menu, AntdMenuMode>(nameof(Mode), AntdMenuMode.Vertical);
 
-    public static readonly new StyledProperty<AntdMenuTheme> ThemeProperty =
-        AntdProperty.Register<Menu, AntdMenuTheme>(nameof(Theme), AntdMenuTheme.Light);
+    // Named MenuTheme instead of Theme: TemplatedControl already defines Theme
+    // (ControlTheme), and hiding it broke ControlTheme assignment on menus.
+    public static readonly StyledProperty<AntdMenuTheme> MenuThemeProperty =
+        AntdProperty.Register<Menu, AntdMenuTheme>(nameof(MenuTheme), AntdMenuTheme.Light);
 
     public AntdMenuMode Mode
     {
@@ -871,10 +967,10 @@ public class Menu : ItemsControl
         set => SetValue(ModeProperty, value);
     }
 
-    public new AntdMenuTheme Theme
+    public AntdMenuTheme MenuTheme
     {
-        get => GetValue(ThemeProperty);
-        set => SetValue(ThemeProperty, value);
+        get => GetValue(MenuThemeProperty);
+        set => SetValue(MenuThemeProperty, value);
     }
 }
 
@@ -1064,9 +1160,29 @@ public class Statistic : TemplatedControl
         set => SetValue(SuffixProperty, value);
     }
 
-    public string FormattedValue => ValueFormat is { Length: > 0 }
-        ? string.Format(System.Globalization.CultureInfo.InvariantCulture, ValueFormat, Value)
-        : Convert.ToString(Value, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
+    public static readonly StyledProperty<string?> FormattedValueProperty =
+        AntdProperty.Register<Statistic, string?>(nameof(FormattedValue), string.Empty);
+
+    /// <summary>
+    /// Gets the formatted value derived from <see cref="Value"/> and <see cref="ValueFormat"/>.
+    /// </summary>
+    public string FormattedValue => GetValue(FormattedValueProperty);
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ValueProperty || change.Property == ValueFormatProperty)
+        {
+            SetValue(FormattedValueProperty, FormatValue());
+        }
+    }
+
+    private string FormatValue()
+    {
+        return ValueFormat is { Length: > 0 }
+            ? string.Format(System.Globalization.CultureInfo.InvariantCulture, ValueFormat, Value)
+            : Convert.ToString(Value, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
+    }
 }
 
 /// <summary>

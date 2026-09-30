@@ -173,6 +173,99 @@ public sealed class AvaloniaControlsTests
     }
 
     [TestMethod]
+    public void InputNumber_ShouldCoerceWhenSetThroughStyledProperty()
+    {
+        // Bindings and style setters bypass CLR wrappers; coercion must still apply.
+        var inputNumber = new InputNumber();
+        inputNumber.SetValue(InputNumber.MinimumProperty, 0);
+        inputNumber.SetValue(InputNumber.MaximumProperty, 10);
+        inputNumber.SetValue(InputNumber.PrecisionProperty, 1);
+
+        inputNumber.SetValue(InputNumber.ValueProperty, 42d);
+
+        inputNumber.Value.Should().Be(10d);
+
+        inputNumber.SetValue(InputNumber.ValueProperty, 3.14159d);
+
+        inputNumber.Value.Should().Be(3.1d);
+    }
+
+    [TestMethod]
+    public void Tag_CheckedChangedShouldFireWhenSetThroughStyledProperty()
+    {
+        var tag = new Tag();
+        var fired = false;
+        tag.CheckedChanged += (_, _) => fired = true;
+
+        tag.SetValue(Tag.IsCheckedProperty, true);
+
+        fired.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void Pagination_CommandsShouldMoveCurrentPage()
+    {
+        var pagination = new Pagination { Total = 45, PageSize = 10, CurrentPage = 2 };
+
+        pagination.NextPageCommand.Execute(null);
+
+        pagination.CurrentPage.Should().Be(3);
+
+        pagination.PrevPageCommand.Execute(null);
+        pagination.PrevPageCommand.Execute(null);
+        pagination.PrevPageCommand.Execute(null);
+
+        pagination.CurrentPage.Should().Be(1);
+        pagination.PageCount.Should().Be(5);
+    }
+
+    [TestMethod]
+    public void Statistic_FormattedValueShouldTrackValueChanges()
+    {
+        var statistic = new Statistic { Title = "Conversion", Value = 0.2734, ValueFormat = "{0:P1}" };
+
+        statistic.FormattedValue.Should().Be("27.3 %");
+
+        statistic.SetValue(Statistic.ValueProperty, 0.5);
+
+        statistic.FormattedValue.Should().Be("50.0 %");
+    }
+
+    [TestMethod]
+    public void Menu_MenuThemeShouldNotShadowControlTheme()
+    {
+        var menu = new Menu
+        {
+            MenuTheme = AntdMenuTheme.Dark,
+            Mode = AntdMenuMode.Inline,
+        };
+
+        menu.MenuTheme.Should().Be(AntdMenuTheme.Dark);
+
+        // The inherited ControlTheme Theme property must remain assignable.
+        var controlTheme = new global::Avalonia.Styling.ControlTheme(typeof(Menu));
+        menu.Theme = controlTheme;
+
+        menu.Theme.Should().BeSameAs(controlTheme);
+    }
+
+    [TestMethod]
+    public void Tabs_SelectionShouldUpdateThroughStyledProperties()
+    {
+        var designPane = new TabPane { Key = "design", Header = "Design" };
+        var codePane = new TabPane { Key = "code", Header = "Code" };
+        var tabs = new Tabs();
+        tabs.SetValue(Tabs.ItemsProperty, new ObservableCollection<TabPane> { designPane, codePane });
+
+        tabs.GetValue(Tabs.SelectedItemProperty).Should().Be(designPane);
+
+        tabs.SetValue(Tabs.SelectedIndexProperty, 1);
+
+        tabs.SelectedKey.Should().Be("code");
+        codePane.IsSelected.Should().BeTrue();
+    }
+
+    [TestMethod]
     public void ThemeManager_ShouldUpdateExistingThemeResources()
     {
         var application = new Application();
