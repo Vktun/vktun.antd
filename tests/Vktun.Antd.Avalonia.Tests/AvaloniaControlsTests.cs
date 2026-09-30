@@ -323,6 +323,51 @@ public sealed class AvaloniaControlsTests
     }
 
     [TestMethod]
+    public void Menu_SelectShouldDeselectOtherItemsAndTrackKey()
+    {
+        var inbox = new MenuItem { Key = "inbox", Header = "Inbox" };
+        var users = new MenuItem { Key = "users", Header = "Users" };
+        var mail = new Submenu
+        {
+            Key = "mail",
+            Header = "Mail",
+            ItemsSource = new[] { inbox, users },
+        };
+        var menu = new Menu
+        {
+            ItemsSource = new object[] { mail },
+        };
+
+        menu.SelectedKey.Should().BeNull();
+
+        menu.Select(inbox);
+        inbox.IsSelected.Should().BeTrue();
+        menu.SelectedKey.Should().Be("inbox");
+
+        menu.Select(users);
+        users.IsSelected.Should().BeTrue();
+        inbox.IsSelected.Should().BeFalse();
+        menu.SelectedKey.Should().Be("users");
+    }
+
+    [TestMethod]
+    public void MenuItem_HasSubmenuShouldTrackItemsSource()
+    {
+        var item = new MenuItem { Header = "Group" };
+        item.HasSubmenu.Should().BeFalse();
+
+        var children = new System.Collections.ObjectModel.ObservableCollection<MenuItem>
+        {
+            new() { Header = "Child" },
+        };
+        item.ItemsSource = children;
+        item.HasSubmenu.Should().BeTrue();
+
+        children.Clear();
+        item.HasSubmenu.Should().BeFalse();
+    }
+
+    [TestMethod]
     public void InputNumber_ShouldCoerceWhenSetThroughStyledProperty()
     {
         // Bindings and style setters bypass CLR wrappers; coercion must still apply.

@@ -65,6 +65,43 @@
         </Setter.Value>
       </Setter>
     </ControlTheme>
+  
+    <!-- MenuItem: header row plus indented inline children. -->
+    <ControlTheme x:Key="{x:Type antd:MenuItem}" TargetType="antd:MenuItem">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <StackPanel>
+              <Border x:Name="PART_Header"
+                      MinHeight="40"
+                      Padding="16,0"
+                      CornerRadius="6"
+                      Margin="8,1"
+                      Background="Transparent">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <ContentPresenter Grid.Column="0"
+                                    Content="{TemplateBinding Icon}"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,8,0" />
+                  <ContentPresenter Grid.Column="1"
+                                    Content="{TemplateBinding Header}"
+                                    VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2"
+                             x:Name="PART_Arrow"
+                             Text="&#x203A;"
+                             FontSize="14"
+                             VerticalAlignment="Center"
+                             IsVisible="{TemplateBinding HasSubmenu}"
+                             RenderTransform="rotate(0deg)" />
+                </Grid>
+              </Border>
+              <ItemsPresenter Margin="16,0,0,0"
+                              IsVisible="{TemplateBinding IsExpanded}" />
+            </StackPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
   </Styles.Resources>
   <!-- Pagination -->
   <Style Selector="antd|Pagination">
@@ -88,5 +125,39 @@
   <Style Selector="ToggleButton.antd-tab-header:checked">
     <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Primary}" />
     <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- Menu container -->
+  <Style Selector="antd|Menu">
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Md}" />
+  </Style>
+
+  <!-- Menu item states -->
+  <Style Selector="antd|MenuItem:pointerover /template/ Border#PART_Header">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
+  </Style>
+
+  <Style Selector="antd|MenuItem[IsSelected=True] /template/ Border#PART_Header">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Primary}" />
+  </Style>
+
+  <Style Selector="antd|MenuItem[IsSelected=True] /template/ Border#PART_Header ContentPresenter#ContentPresenter">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Antd.Brush.White}" />
+  </Style>
+
+  <Style Selector="antd|MenuItem[IsDisabled=True] /template/ Border#PART_Header">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <Style Selector="antd|MenuItem[Danger=True] /template/ Border#PART_Header ContentPresenter#ContentPresenter">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+
+  <Style Selector="antd|MenuItem[IsExpanded=True] /template/ TextBlock#PART_Arrow">
+    <Setter Property="RenderTransform" Value="rotate(90deg)" />
   </Style>
 </Styles>

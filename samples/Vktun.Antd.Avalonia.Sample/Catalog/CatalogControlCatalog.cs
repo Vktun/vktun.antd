@@ -129,9 +129,9 @@ public static class CatalogControlCatalog
             Compatible("navigation", "DropdownMenu", "DropdownMenu", "Avalonia 同名菜单容器，配合 DropdownItem 展示悬浮卡片。", DropdownMenuPreview),
             Compatible("navigation", "DropdownItem", "DropdownItem", "Avalonia 同名菜单项，支持 Icon、IsDisabled、IsDivider、Danger。", DropdownItemPreview),
             Incompatible("navigation", "DropdownButton", "DropdownButton", "WPF 组合式 DropdownButton 暂无 Avalonia 同名控件，可先组合 Button + Dropdown。"),
-            Compatible("navigation", "Menu", "Menu", "Avalonia 同名 ItemsControl，保留 Mode 与 Theme。", MenuPreview),
-            Incompatible("navigation", "MenuItem", "MenuItem", "WPF 菜单项类型暂未拆分；Avalonia 当前通过 Menu.ItemsSource 显示。"),
-            Incompatible("navigation", "Submenu", "Submenu", "WPF 子菜单类型暂未拆分；Avalonia 当前通过 Menu.ItemsSource 显示。"),
+            Compatible("navigation", "Menu", "Menu", "Avalonia 同名内联菜单，支持 Mode、MenuTheme、SelectedKey 与 Select。", MenuPreview),
+            Compatible("navigation", "MenuItem", "MenuItem", "Avalonia 同名菜单项，支持 Key、Icon、Danger、嵌套子项内联展开。", MenuItemPreview),
+            Compatible("navigation", "Submenu", "Submenu", "MenuItem 的子类别名，与 MenuItem 行为一致（弹出式子菜单暂未移植）。", SubmenuPreview),
             Compatible("navigation", "Pagination", "Pagination", "Avalonia 同名控件，保留 Total、PageSize、CurrentPage。", PaginationPreview),
             Compatible("navigation", "Steps", "Steps", "Avalonia 同名 ItemsControl，支持 Direction。", StepsPreview),
             Incompatible("navigation", "Step", "Step", "WPF 步骤项类型暂未拆分；Avalonia 当前通过 Steps.ItemsSource 显示。"),
@@ -898,7 +898,55 @@ public static class CatalogControlCatalog
 
     private static Control MenuPreview()
     {
-        return new Menu { ItemsSource = new[] { "Overview", "General", "Feedback" } };
+        return new Menu
+        {
+            Width = 220,
+            ItemsSource = new[]
+            {
+                new Submenu
+                {
+                    Key = "mail",
+                    Header = "Mail",
+                    IsExpanded = true,
+                    ItemsSource = new[]
+                    {
+                        new MenuItem { Key = "inbox", Header = "Inbox" },
+                        new MenuItem { Key = "sent", Header = "Sent", IsSelected = true },
+                    },
+                },
+                new Submenu
+                {
+                    Key = "admin",
+                    Header = "Administration",
+                    ItemsSource = new[]
+                    {
+                        new MenuItem { Key = "users", Header = "Users" },
+                        new MenuItem { Key = "purge", Header = "Purge", Danger = true },
+                        new MenuItem { Key = "locked", Header = "Locked", IsDisabled = true },
+                    },
+                },
+            },
+        };
+    }
+
+    private static Control MenuItemPreview()
+    {
+        return new MenuItem { Header = "Inbox", Key = "inbox", Width = 160, IsSelected = true };
+    }
+
+    private static Control SubmenuPreview()
+    {
+        return new Submenu
+        {
+            Header = "Group",
+            IsExpanded = true,
+            Width = 180,
+            ItemsSource = new[]
+            {
+                new MenuItem { Header = "Child one" },
+                new MenuItem { Header = "Child two" },
+            },
+        };
     }
 
     private static Control PaginationPreview()
