@@ -483,7 +483,7 @@
                                               Height="14"
                                               Margin="0,2,8,0"
                                               Data="M 12 2 L 22 20 L 2 20 Z M 12 8 L 12 13 M 12 16 L 12 16.01"
-                                              Stroke="#FAAD14"
+                                              Stroke="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarning}}"
                                               StrokeThickness="2"
                                               Stretch="Uniform"
                                               Visibility="Collapsed" />

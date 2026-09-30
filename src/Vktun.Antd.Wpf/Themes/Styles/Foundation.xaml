@@ -128,7 +128,7 @@
                     <Grid>
                         <!-- Code style -->
                         <Border x:Name="CodeBorder"
-                                Background="#F5F5F5"
+                                Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillTertiary}}"
                                 BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorder}}"
                                 BorderThickness="1"
                                 CornerRadius="3"

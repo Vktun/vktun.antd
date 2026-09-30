@@ -139,8 +139,13 @@
 
                         <!-- Loading Overlay -->
                         <Border x:Name="LoadingOverlay"
-                                Background="#80FFFFFF"
                                 Visibility="Collapsed">
+                            <Grid>
+                                <!-- Scrim follows the container token so dark themes
+                                     dim with a dark mask instead of a white one. -->
+                                <Border x:Name="ScrimBorder"
+                                        Background="{DynamicResource Antd.Brush.BgContainer}"
+                                        Opacity="0.8" />
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <!-- Default Spinner -->
                                 <Grid x:Name="DefaultSpinner" Width="32" Height="32">
@@ -170,6 +175,7 @@
                                            Margin="0,8,0,0"
                                            Visibility="Collapsed" />
                             </StackPanel>
+                            </Grid>
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -203,7 +209,7 @@
                         <!-- Has Content Trigger -->
                         <Trigger Property="Content" Value="{x:Null}">
                             <Setter TargetName="ContentPresenter" Property="Visibility" Value="Collapsed" />
-                            <Setter TargetName="LoadingOverlay" Property="Background" Value="Transparent" />
+                            <Setter TargetName="ScrimBorder" Property="Visibility" Value="Collapsed" />
                         </Trigger>
 
                         <!-- Has Custom Indicator -->

@@ -29,7 +29,7 @@
                     <Grid>
                         <Border x:Name="SwitchBorder"
                                 CornerRadius="10"
-                                Background="#BFBFBF"
+                                Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorder}}"
                                 BorderThickness="0">
                             <Grid>
                                 <TextBlock x:Name="CheckedText"
@@ -87,7 +87,7 @@
                             <Setter TargetName="UncheckedText" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="False">
-                            <Setter TargetName="SwitchBorder" Property="Background" Value="#BFBFBF" />
+                            <Setter TargetName="SwitchBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorder}}" />
                             <Setter TargetName="CheckedText" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="UncheckedText" Property="Visibility" Value="Visible" />
                         </Trigger>
