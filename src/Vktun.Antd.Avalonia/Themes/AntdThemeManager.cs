@@ -21,6 +21,12 @@ public sealed class AntdThemeManager : IAntdThemeManager
     {
         ArgumentNullException.ThrowIfNull(application);
 
+        // Mirror the mode onto the platform variant so native FluentTheme
+        // controls follow the antd light/dark switch; Compact maps to Light.
+        application.RequestedThemeVariant = theme == AntdThemeMode.Dark
+            ? global::Avalonia.Styling.ThemeVariant.Dark
+            : global::Avalonia.Styling.ThemeVariant.Light;
+
         var resources = application.Resources as AntdThemeResources
             ?? application.Resources.MergedDictionaries
             .OfType<AntdThemeResources>()

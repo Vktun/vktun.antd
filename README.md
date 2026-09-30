@@ -115,7 +115,7 @@ xmlns:antd="clr-namespace:Vktun.Antd.Avalonia;assembly=Vktun.Antd.Avalonia"
 
 ### 4. 运行时切换主题
 
-使用 `AntdThemeManager` 切换 Light/Dark 或自定义 seed token：
+使用 `AntdThemeManager` 切换 Light/Dark 或自定义 seed token。`Apply` 会同时把 `Application.RequestedThemeVariant` 同步为对应的明暗，让 FluentTheme 样式的原生控件（滚动条、下拉弹层、文本光标等）跟随同一套明暗切换（Compact 按浅色映射）：
 
 ```csharp
 AntdThemeManager.Current.Apply(Application.Current!, AntdThemeMode.Dark);

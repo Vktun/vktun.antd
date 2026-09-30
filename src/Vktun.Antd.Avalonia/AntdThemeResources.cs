@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Styling;
 
 namespace Vktun.Antd.Avalonia;
 
@@ -34,6 +35,7 @@ public sealed class AntdThemeResources : ResourceDictionary
             }
 
             _theme = value;
+            SyncPlatformThemeVariant();
             ReloadTokens();
         }
     }
@@ -54,7 +56,25 @@ public sealed class AntdThemeResources : ResourceDictionary
 
         _theme = theme;
         _seed = effectiveSeed;
+        SyncPlatformThemeVariant();
         ReloadTokens();
+    }
+
+    /// <summary>
+    /// Mirrors the antd theme mode onto the platform theme variant so
+    /// FluentTheme-styled native controls (scrollbars, combo popups, text
+    /// carets) follow the same light/dark switch as the antd tokens.
+    /// Compact shares the Light color scheme and maps to Light.
+    /// </summary>
+    private void SyncPlatformThemeVariant()
+    {
+        var application = Application.Current;
+        if (application is null)
+        {
+            return;
+        }
+
+        application.RequestedThemeVariant = _theme == AntdThemeMode.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
     }
 
     /// <summary>

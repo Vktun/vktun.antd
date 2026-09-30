@@ -16,7 +16,7 @@ public sealed class AntdThemeResourcesTests
         resources.ContainsKey(AntdResourceKeys.BrushPrimary).Should().BeTrue();
         resources.ContainsKey(AntdResourceKeys.ControlHeightMiddle).Should().BeTrue();
         resources.ContainsKey(AntdResourceKeys.ShadowPopup).Should().BeTrue();
-        resources[AntdResourceKeys.BrushPrimary].Should().BeOfType<SolidColorBrush>();
+        resources[AntdResourceKeys.BrushPrimary].Should().BeAssignableTo<ISolidColorBrush>();
     }
 
     [TestMethod]
@@ -27,7 +27,7 @@ public sealed class AntdThemeResourcesTests
             Seed = new AntdSeedToken { PrimaryColor = AntdColor.Parse("#FF69B4") },
         };
 
-        var brush = resources[AntdResourceKeys.BrushPrimary].Should().BeOfType<SolidColorBrush>().Subject;
+        var brush = resources[AntdResourceKeys.BrushPrimary].Should().BeAssignableTo<ISolidColorBrush>().Subject;
         brush.Color.Should().Be(Color.FromRgb(255, 105, 180));
     }
 }

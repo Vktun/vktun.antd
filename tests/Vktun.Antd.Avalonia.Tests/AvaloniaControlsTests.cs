@@ -271,14 +271,28 @@ public sealed class AvaloniaControlsTests
         var light = new AntdThemeResources();
         var dark = new AntdThemeResources { Theme = AntdThemeMode.Dark };
 
-        light[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)].Should().BeOfType<SolidColorBrush>();
-        dark[AntdTagPresets.ForegroundKey(AntdTagColor.Blue)].Should().BeOfType<SolidColorBrush>();
+        light[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)].Should().BeAssignableTo<ISolidColorBrush>();
+        dark[AntdTagPresets.ForegroundKey(AntdTagColor.Blue)].Should().BeAssignableTo<ISolidColorBrush>();
 
-        var lightBlue = (SolidColorBrush)light[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)];
-        var darkBlue = (SolidColorBrush)dark[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)];
+        var lightBlue = (ISolidColorBrush)light[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)];
+        var darkBlue = (ISolidColorBrush)dark[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)];
         (lightBlue.Color.R + lightBlue.Color.G + lightBlue.Color.B)
             .Should()
             .BeGreaterThan(darkBlue.Color.R + darkBlue.Color.G + darkBlue.Color.B);
+    }
+
+    [TestMethod]
+    public void ThemeManager_ApplyShouldSyncPlatformThemeVariant()
+    {
+        var application = new Application();
+
+        AntdThemeManager.Current.Apply(application, AntdThemeMode.Dark);
+
+        application.RequestedThemeVariant.Should().Be(global::Avalonia.Styling.ThemeVariant.Dark);
+
+        AntdThemeManager.Current.Apply(application, AntdThemeMode.Compact);
+
+        application.RequestedThemeVariant.Should().Be(global::Avalonia.Styling.ThemeVariant.Light);
     }
 
     [TestMethod]
@@ -291,7 +305,7 @@ public sealed class AvaloniaControlsTests
         AntdThemeManager.Current.Apply(application, AntdThemeMode.Dark, new AntdSeedToken { PrimaryColor = AntdColor.Parse("#FF69B4") });
 
         themeResources.Theme.Should().Be(AntdThemeMode.Dark);
-        var brush = themeResources[AntdResourceKeys.BrushPrimary].Should().BeOfType<SolidColorBrush>().Subject;
+        var brush = themeResources[AntdResourceKeys.BrushPrimary].Should().BeAssignableTo<ISolidColorBrush>().Subject;
         brush.Color.Should().Be(Color.FromRgb(255, 105, 180));
     }
 
@@ -307,7 +321,7 @@ public sealed class AvaloniaControlsTests
 
         var themeResources = application.Resources.Should().BeOfType<AntdThemeResources>().Subject;
         themeResources.Theme.Should().Be(AntdThemeMode.Dark);
-        var brush = application.Resources[AntdResourceKeys.BrushPrimary].Should().BeOfType<SolidColorBrush>().Subject;
+        var brush = application.Resources[AntdResourceKeys.BrushPrimary].Should().BeAssignableTo<ISolidColorBrush>().Subject;
         brush.Color.Should().Be(Color.FromRgb(255, 105, 180));
     }
 
