@@ -58,7 +58,7 @@ dotnet add package Avalonia.Themes.Fluent --version 11.3.2
 
 ### 2. 在 `App.axaml` 中加载主题和样式
 
-在 Avalonia 应用的 `App.axaml` 中引入命名空间、基础主题、组件样式和 Ant Design token 资源：
+在 Avalonia 应用的 `App.axaml` 中引入命名空间、基础主题、组件样式和 Ant Design token 资源（`antd:AntdTheme` 是组件样式的入口，也可以用 `<StyleInclude Source="avares://Vktun.Antd.Avalonia/Themes/Generic.axaml" />` 等效引入）：
 
 ```xml
 <Application x:Class="YourApp.App"
@@ -67,7 +67,7 @@ dotnet add package Avalonia.Themes.Fluent --version 11.3.2
              xmlns:antd="clr-namespace:Vktun.Antd.Avalonia;assembly=Vktun.Antd.Avalonia">
   <Application.Styles>
     <FluentTheme />
-    <StyleInclude Source="avares://Vktun.Antd.Avalonia/Themes/Generic.axaml" />
+    <antd:AntdTheme />
   </Application.Styles>
 
   <Application.Resources>

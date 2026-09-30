@@ -1,0 +1,92 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:antd="using:Vktun.Antd.Avalonia">
+
+  <!-- ControlThemes for controls deriving directly from TemplatedControl. -->
+  <Styles.Resources>
+    <ControlTheme x:Key="{x:Type antd:Pagination}" TargetType="antd:Pagination">
+      <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button Width="32"
+                      Height="32"
+                      Padding="0"
+                      Content="&#x2039;"
+                      Command="{Binding PrevPageCommand, RelativeSource={RelativeSource TemplatedParent}}" />
+              <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource Antd.Brush.Text}">
+                <TextBlock.Text>
+                  <MultiBinding StringFormat="{}{0} / {1}">
+                    <Binding Path="CurrentPage" RelativeSource="{RelativeSource TemplatedParent}" />
+                    <Binding Path="PageCount" RelativeSource="{RelativeSource TemplatedParent}" />
+                  </MultiBinding>
+                </TextBlock.Text>
+              </TextBlock>
+              <Button Width="32"
+                      Height="32"
+                      Padding="0"
+                      Content="&#x203A;"
+                      Command="{Binding NextPageCommand, RelativeSource={RelativeSource TemplatedParent}}" />
+            </StackPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type antd:Tabs}" TargetType="antd:Tabs">
+      <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <DockPanel>
+              <ItemsControl DockPanel.Dock="Top"
+                            ItemsSource="{Binding Items, RelativeSource={RelativeSource TemplatedParent}}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <ToggleButton Classes="antd-tab-header"
+                                  IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                  Command="{Binding $parent[antd:Tabs].SelectTabCommand}"
+                                  CommandParameter="{Binding}"
+                                  Content="{Binding Header}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource Antd.Brush.BorderSecondary}" />
+              <ContentPresenter Margin="12,8,0,0"
+                                Content="{Binding SelectedItem, RelativeSource={RelativeSource TemplatedParent}}" />
+            </DockPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
+  </Styles.Resources>
+  <!-- Pagination -->
+  <Style Selector="antd|Pagination">
+    <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
+  </Style>
+
+  <!-- Tabs -->
+  <Style Selector="ToggleButton.antd-tab-header">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="6,6,0,0" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.TextSecondary}" />
+  </Style>
+
+  <Style Selector="ToggleButton.antd-tab-header:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
+  </Style>
+
+  <Style Selector="ToggleButton.antd-tab-header:checked">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Primary}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+</Styles>

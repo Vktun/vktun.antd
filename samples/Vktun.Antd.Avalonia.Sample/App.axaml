@@ -4,7 +4,7 @@
              xmlns:antd="clr-namespace:Vktun.Antd.Avalonia;assembly=Vktun.Antd.Avalonia">
   <Application.Styles>
     <FluentTheme />
-    <StyleInclude Source="avares://Vktun.Antd.Avalonia/Themes/Generic.axaml" />
+    <antd:AntdTheme />
   </Application.Styles>
 
   <Application.Resources>

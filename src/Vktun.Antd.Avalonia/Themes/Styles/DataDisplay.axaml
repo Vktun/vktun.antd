@@ -1,0 +1,177 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:antd="using:Vktun.Antd.Avalonia">
+
+  <!-- ControlThemes for controls deriving directly from TemplatedControl. -->
+  <Styles.Resources>
+    <ControlTheme x:Key="{x:Type antd:Skeleton}" TargetType="antd:Skeleton">
+      <Setter Property="MinHeight" Value="16" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Border CornerRadius="{DynamicResource Antd.BorderRadius.Sm}"
+                    Background="{DynamicResource Antd.Brush.FillSecondary}" />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type antd:Statistic}" TargetType="antd:Statistic">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}}"
+                         Foreground="{DynamicResource Antd.Brush.TextSecondary}"
+                         FontSize="{DynamicResource Antd.FontSize.Small}" />
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <ContentPresenter Content="{Binding Prefix, RelativeSource={RelativeSource TemplatedParent}}"
+                                  VerticalAlignment="Center" />
+                <TextBlock Text="{Binding FormattedValue, RelativeSource={RelativeSource TemplatedParent}}"
+                           FontSize="24"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource Antd.Brush.Text}" />
+                <ContentPresenter Content="{Binding Suffix, RelativeSource={RelativeSource TemplatedParent}}"
+                                  VerticalAlignment="Center" />
+              </StackPanel>
+            </StackPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type antd:Card}" TargetType="antd:Card">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    BoxShadow="{DynamicResource Antd.Shadow.Card}"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter />
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
+  </Styles.Resources>
+  <!-- Tag -->
+  <Style Selector="antd|Tag">
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.TagDefaultBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.TagDefaultForeground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Transparent}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Sm}" />
+  </Style>
+
+  <!-- Tag preset colors come from the Core AntdTagPresets palette and follow
+       the active theme mode automatically. -->
+  <Style Selector="antd|Tag[Color=Blue]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Blue.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Blue.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Green]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Green.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Green.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Red]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Red.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Red.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Orange]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Orange.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Orange.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Yellow]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Yellow.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Yellow.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Cyan]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Cyan.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Cyan.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Purple]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Purple.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Purple.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Pink]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Pink.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Pink.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Magenta]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Magenta.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Magenta.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Volcano]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Volcano.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Volcano.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=GeekBlue]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.GeekBlue.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.GeekBlue.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Lime]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Lime.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Lime.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Gold]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Tag.Gold.Background}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Tag.Gold.Foreground}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Success]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Success}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Warning]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Warning}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
+  </Style>
+  <Style Selector="antd|Tag[Color=Error]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Error}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
+  </Style>
+
+  <!-- Badge -->
+  <Style Selector="antd|Badge">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.BadgeBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
+  </Style>
+
+  <!-- Card -->
+  <Style Selector="antd|Card">
+    <Setter Property="Padding" Value="18" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Md}" />
+  </Style>
+
+  <!-- Alert -->
+  <Style Selector="antd|Alert">
+    <Setter Property="Padding" Value="12" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgSpotlight}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Md}" />
+  </Style>
+
+  <Style Selector="antd|Alert[Type=Success]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Success}" />
+  </Style>
+  <Style Selector="antd|Alert[Type=Warning]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Warning}" />
+  </Style>
+  <Style Selector="antd|Alert[Type=Error]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+
+  <!-- Skeleton -->
+  <Style Selector="antd|Skeleton">
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
+  </Style>
+</Styles>

@@ -1,0 +1,82 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:antd="using:Vktun.Antd.Avalonia">
+
+  <!-- Input / PasswordInput -->
+  <Style Selector="antd|Input, antd|PasswordInput">
+    <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Md}" />
+  </Style>
+
+  <Style Selector="antd|Input:focus-within, antd|PasswordInput:focus-within">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
+  </Style>
+
+  <Style Selector="antd|Input[Status=Error], antd|PasswordInput[Status=Error]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+
+  <Style Selector="antd|Input[Status=Warning], antd|PasswordInput[Status=Warning]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Warning}" />
+  </Style>
+
+  <Style Selector="antd|Input[Status=Success], antd|PasswordInput[Status=Success]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Success}" />
+  </Style>
+
+  <Style Selector="antd|Input[Variant=Filled], antd|PasswordInput[Variant=Filled]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillQuaternary}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="antd|Input[Variant=Borderless], antd|PasswordInput[Variant=Borderless]">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="antd|Input[Size=Small], antd|PasswordInput[Size=Small]">
+    <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Sm}" />
+    <Setter Property="FontSize" Value="{DynamicResource Antd.FontSize.Small}" />
+  </Style>
+
+  <Style Selector="antd|Input[Size=Large], antd|PasswordInput[Size=Large]">
+    <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Lg}" />
+    <Setter Property="FontSize" Value="{DynamicResource Antd.FontSize.Large}" />
+  </Style>
+
+  <!-- ComboBox -->
+  <Style Selector="antd|ComboBox">
+    <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Md}" />
+  </Style>
+
+  <Style Selector="antd|ComboBox[Status=Error]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+
+  <Style Selector="antd|ComboBox[Variant=Filled]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillQuaternary}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- Switch -->
+  <Style Selector="antd|Switch">
+    <Setter Property="Width" Value="52" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillQuaternary}" />
+    <Setter Property="CornerRadius" Value="14" />
+  </Style>
+
+  <Style Selector="antd|Switch:checked">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Primary}" />
+  </Style>
+</Styles>

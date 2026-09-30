@@ -1,0 +1,118 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:antd="using:Vktun.Antd.Avalonia">
+
+  <!-- Button -->
+  <Style Selector="antd|Button">
+    <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Md}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.2" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.2" />
+        <BrushTransition Property="Foreground" Duration="0:0:0.2" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="antd|Button:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
+  </Style>
+
+  <Style Selector="antd|Button:pressed">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillTertiary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryActive}" />
+  </Style>
+
+  <Style Selector="antd|Button:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.FocusOutline}" />
+  </Style>
+
+  <Style Selector="antd|Button:disabled">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+
+  <Style Selector="antd|Button[Type=Primary]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="antd|Button[Type=Primary]:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
+  </Style>
+
+  <Style Selector="antd|Button[Type=Primary]:pressed">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.PrimaryActive}" />
+  </Style>
+
+  <Style Selector="antd|Button[Type=Dashed]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Border}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+  </Style>
+
+  <Style Selector="antd|Button[Type=Dashed]:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
+  </Style>
+
+  <Style Selector="antd|Button[Type=Text]">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="antd|Button[Type=Text]:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
+  </Style>
+
+  <Style Selector="antd|Button[Type=Link]">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Primary}" />
+  </Style>
+
+  <Style Selector="antd|Button[Type=Link]:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
+  </Style>
+
+  <Style Selector="antd|Button[Size=Small]">
+    <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Sm}" />
+    <Setter Property="FontSize" Value="{DynamicResource Antd.FontSize.Small}" />
+    <Setter Property="Padding" Value="12,0" />
+  </Style>
+
+  <Style Selector="antd|Button[Size=Large]">
+    <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Lg}" />
+    <Setter Property="FontSize" Value="{DynamicResource Antd.FontSize.Large}" />
+    <Setter Property="Padding" Value="20,0" />
+  </Style>
+
+  <Style Selector="antd|Button[Status=Success]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Success}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Success}" />
+  </Style>
+
+  <Style Selector="antd|Button[Status=Warning]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Warning}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Warning}" />
+  </Style>
+
+  <Style Selector="antd|Button[Status=Error]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Error}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+
+  <Style Selector="antd|Button[Status=Success][Type=Primary],
+                     antd|Button[Status=Warning][Type=Primary],
+                     antd|Button[Status=Error][Type=Primary]">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
+  </Style>
+</Styles>

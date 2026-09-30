@@ -1,0 +1,27 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:antd="using:Vktun.Antd.Avalonia">
+
+  <!-- ControlThemes for controls deriving directly from TemplatedControl. -->
+  <Styles.Resources>
+    <ControlTheme x:Key="{x:Type antd:Splitter}" TargetType="antd:Splitter">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Border MinHeight="1" MinWidth="1" Background="{DynamicResource Antd.Brush.Border}" />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
+  </Styles.Resources>
+  <!-- Progress (native ProgressBar) -->
+  <Style Selector="antd|Progress">
+    <Setter Property="MinHeight" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Primary}" />
+  </Style>
+
+  <!-- Spin -->
+  <Style Selector="antd|Spin">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Primary}" />
+  </Style>
+</Styles>
