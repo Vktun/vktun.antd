@@ -139,7 +139,7 @@
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
                             <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
                         </Trigger>
-                        <!-- �� Primary �����£�״̬ɫֻ��������ǿ������Ӧ������������ť�ĸ߶ԱȶȰ��֡� -->
+                            <!-- Under the Primary type, status-colored variants keep a white foreground for contrast. -->
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="Type" Value="Primary" />

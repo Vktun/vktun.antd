@@ -36,34 +36,6 @@
         </Setter>
     </Style>
 
-    <Style TargetType="{x:Type local:Tag}">
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="{x:Type local:Tag}">
-                    <Border x:Name="Root"
-                            Padding="10,4"
-                            CornerRadius="999"
-                            Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushTagDefaultBackground}}">
-                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="Color" Value="Success">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccess}}" />
-                            <Setter Property="Foreground" Value="White" />
-                        </Trigger>
-                        <Trigger Property="Color" Value="Warning">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarning}}" />
-                            <Setter Property="Foreground" Value="White" />
-                        </Trigger>
-                        <Trigger Property="Color" Value="Error">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
-                            <Setter Property="Foreground" Value="White" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
 
     <Style TargetType="{x:Type local:Badge}">
         <Setter Property="Template">

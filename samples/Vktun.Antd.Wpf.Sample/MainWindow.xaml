@@ -10,7 +10,8 @@
         Height="960"
         MinWidth="1240"
         MinHeight="780"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        Style="{DynamicResource Antd.WindowStyle}">
     <Window.Resources>
         <Style x:Key="CatalogNavigationListBoxStyle" TargetType="ListBox">
             <Setter Property="Background" Value="Transparent" />

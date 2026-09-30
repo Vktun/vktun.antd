@@ -13,8 +13,7 @@
                     <Grid>
                         <!-- Mask Overlay -->
                         <Border x:Name="Mask"
-                                Background="#000000"
-                                Opacity="0.45"
+                                Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushMask}}"
                                 Visibility="Collapsed"
                                 Cursor="Arrow">
                         </Border>

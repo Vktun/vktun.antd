@@ -16,17 +16,13 @@
         </Setter>
     </Style>
 
-    <Style TargetType="Window">
+    <!-- Opt-in themed window style; kept keyed so the library never restyles host windows implicitly. -->
+    <Style x:Key="Antd.WindowStyle" TargetType="Window">
         <Setter Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgLayout}}" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
-        <Setter Property="FontFamily" Value="Segoe UI" />
         <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
         <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
         <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
-    </Style>
-
-    <Style TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
     </Style>
 
     <Style TargetType="ToolTip">
@@ -69,7 +65,7 @@
                                 Height="20"
                                 Margin="4,0,0,0"
                                 Cursor="Hand"
-                                ToolTip="����">
+                                ToolTip="Copy">
                             <Path Width="14"
                                   Height="14"
                                   Data="M 8 2 h 8 a 2 2 0 0 1 2 2 v 8 a 2 2 0 0 1 -2 2 h -8 a 2 2 0 0 1 -2 -2 v -8 a 2 2 0 0 1 2 -2 z M 4 6 v 10 a 2 2 0 0 0 2 2 h 10 v -2 h -10 v -10 z"
@@ -174,7 +170,7 @@
                                 Height="16"
                                 Margin="2,0,0,0"
                                 Cursor="Hand"
-                                ToolTip="����">
+                                ToolTip="Copy">
                             <Path Width="12"
                                   Height="12"
                                   Data="M 8 2 h 8 a 2 2 0 0 1 2 2 v 8 a 2 2 0 0 1 -2 2 h -8 a 2 2 0 0 1 -2 -2 v -8 a 2 2 0 0 1 2 -2 z M 4 6 v 10 a 2 2 0 0 0 2 2 h 10 v -2 h -10 v -10 z"
@@ -262,7 +258,7 @@
                                 Height="16"
                                 Margin="2,0,0,0"
                                 Cursor="Hand"
-                                ToolTip="����">
+                                ToolTip="Copy">
                             <Path Width="12"
                                   Height="12"
                                   Data="M 8 2 h 8 a 2 2 0 0 1 2 2 v 8 a 2 2 0 0 1 -2 2 h -8 a 2 2 0 0 1 -2 -2 v -8 a 2 2 0 0 1 2 -2 z M 4 6 v 10 a 2 2 0 0 0 2 2 h 10 v -2 h -10 v -10 z"
