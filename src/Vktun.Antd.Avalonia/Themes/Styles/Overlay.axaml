@@ -35,7 +35,57 @@
         </Setter.Value>
       </Setter>
     </ControlTheme>
+    <!-- Drawer: covers its layout container while open; the whole surface is
+         collapsed when closed. The panel alignment comes from placement styles. -->
+    <ControlTheme x:Key="{x:Type antd:Drawer}" TargetType="antd:Drawer">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Panel IsVisible="{TemplateBinding IsOpen}">
+              <Border x:Name="PART_Mask"
+                      Background="{DynamicResource Antd.Brush.Mask}"
+                      IsVisible="{TemplateBinding ShowMask}" />
+              <Border x:Name="PART_Panel"
+                      Background="{DynamicResource Antd.Brush.BgContainer}"
+                      BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}"
+                      BorderThickness="1"
+                      BoxShadow="{DynamicResource Antd.Shadow.Modal}">
+                <DockPanel>
+                  <ContentPresenter DockPanel.Dock="Top"
+                                    Content="{TemplateBinding Title}"
+                                    Margin="20,16,20,12" />
+                  <ContentPresenter Margin="20,0,20,20" />
+                </DockPanel>
+              </Border>
+            </Panel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
   </Styles.Resources>
+
+  <!-- Drawer panel placement: alignment + size per edge, addressing the
+       themed panel through the template. -->
+  <Style Selector="antd|Drawer[Placement=Left] /template/ Border#PART_Panel">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Width" Value="{Binding PanelWidth, RelativeSource={RelativeSource TemplatedParent}}" />
+    <Setter Property="BorderThickness" Value="0,1,1,0" />
+  </Style>
+  <Style Selector="antd|Drawer[Placement=Right] /template/ Border#PART_Panel">
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="Width" Value="{Binding PanelWidth, RelativeSource={RelativeSource TemplatedParent}}" />
+    <Setter Property="BorderThickness" Value="1,1,0,0" />
+  </Style>
+  <Style Selector="antd|Drawer[Placement=Top] /template/ Border#PART_Panel">
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Height" Value="{Binding PanelHeight, RelativeSource={RelativeSource TemplatedParent}}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="antd|Drawer[Placement=Bottom] /template/ Border#PART_Panel">
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Height" Value="{Binding PanelHeight, RelativeSource={RelativeSource TemplatedParent}}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
 
   <!-- DropdownItem -->
   <Style Selector="antd|DropdownItem">

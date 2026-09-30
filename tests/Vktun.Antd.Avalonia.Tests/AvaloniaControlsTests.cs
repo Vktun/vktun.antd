@@ -216,6 +216,35 @@ public sealed class AvaloniaControlsTests
     }
 
     [TestMethod]
+    public void Drawer_ShouldToggleStateAndRoundTripProperties()
+    {
+        var drawer = new Drawer
+        {
+            Title = "Settings",
+            Placement = AntdDrawerPlacement.Left,
+            PanelWidth = 320,
+            PanelHeight = 200,
+            ShowMask = false,
+            MaskClosable = false,
+        };
+
+        drawer.IsOpen.Should().BeFalse();
+
+        drawer.Open();
+        drawer.IsOpen.Should().BeTrue();
+
+        drawer.Toggle();
+        drawer.IsOpen.Should().BeFalse();
+
+        drawer.Title.Should().Be("Settings");
+        drawer.Placement.Should().Be(AntdDrawerPlacement.Left);
+        drawer.PanelWidth.Should().Be(320d);
+        drawer.PanelHeight.Should().Be(200d);
+        drawer.ShowMask.Should().BeFalse();
+        drawer.MaskClosable.Should().BeFalse();
+    }
+
+    [TestMethod]
     public void InputNumber_ShouldCoerceWhenSetThroughStyledProperty()
     {
         // Bindings and style setters bypass CLR wrappers; coercion must still apply.

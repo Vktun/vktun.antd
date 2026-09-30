@@ -174,7 +174,7 @@ public static class CatalogControlCatalog
             Compatible("data-display", "Statistic", "Statistic", "Avalonia 同名控件，保留 Title、Value、ValueFormat。", StatisticPreview),
 
             Compatible("feedback", "Alert", "Alert", "Avalonia 同名控件，保留 Type、Message、Description、Closable。", AlertPreview),
-            Compatible("feedback", "Drawer", "Drawer", "Avalonia 同名控件，保留 IsOpen 与 Placement。", DrawerPreview),
+            Compatible("feedback", "Drawer", "Drawer", "Avalonia 同名控件，支持 IsOpen、Placement、Title、PanelWidth、MaskClosable。", DrawerPreview),
             Incompatible("feedback", "Message", "MessageService", "Avalonia 已有 MessageService，但没有 WPF sample 中同名可视控件入口；此处标注为服务型缺口。"),
             Incompatible("feedback", "Modal", "ModalService", "Avalonia 已有 ModalService，但没有 WPF sample 中同名可视控件入口；此处标注为服务型缺口。"),
             Incompatible("feedback", "Notification", "NotificationService", "Avalonia 已有 NotificationService，但没有 WPF sample 中同名可视控件入口；此处标注为服务型缺口。"),
@@ -1094,7 +1094,19 @@ public static class CatalogControlCatalog
 
     private static Control DrawerPreview()
     {
-        return new Drawer { IsOpen = true, Content = "Drawer content" };
+        return new Drawer
+        {
+            IsOpen = true,
+            Title = "Drawer title",
+            Placement = AntdDrawerPlacement.Right,
+            PanelWidth = 240,
+            Height = 160,
+            Content = new global::Avalonia.Controls.TextBlock
+            {
+                Text = "Drawer content",
+                TextWrapping = global::Avalonia.Media.TextWrapping.Wrap,
+            },
+        };
     }
 
     private static Control PopconfirmPreview()
