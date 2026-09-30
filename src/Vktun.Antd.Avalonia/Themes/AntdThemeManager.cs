@@ -32,7 +32,6 @@ public sealed class AntdThemeManager : IAntdThemeManager
             application.Resources.MergedDictionaries.Add(resources);
         }
 
-        resources.Theme = theme;
-        resources.Seed = seed ?? AntdSeedToken.Default;
+        resources.ApplyTheme(theme, seed);
     }
 }

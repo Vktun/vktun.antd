@@ -18,8 +18,7 @@ public sealed class AntdThemeManager : IAntdThemeManager
     {
         ArgumentNullException.ThrowIfNull(application);
         var resources = FindOrCreate(application.Resources);
-        resources.Theme = mode;
-        resources.Seed = seed ?? AntdSeedToken.Default;
+        resources.ApplyTheme(mode, seed);
     }
 
     /// <inheritdoc />
@@ -27,8 +26,7 @@ public sealed class AntdThemeManager : IAntdThemeManager
     {
         ArgumentNullException.ThrowIfNull(scope);
         var resources = FindOrCreate(scope.Resources);
-        resources.Theme = mode;
-        resources.Seed = seed ?? AntdSeedToken.Default;
+        resources.ApplyTheme(mode, seed);
     }
 
     private static AntdThemeResources FindOrCreate(ResourceDictionary resources)

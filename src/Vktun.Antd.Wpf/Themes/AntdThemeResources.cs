@@ -61,6 +61,25 @@ public sealed class AntdThemeResources : ResourceDictionary
     }
 
     /// <summary>
+    /// Applies theme mode and seed token in a single update so the token
+    /// dictionary is rebuilt at most once; a no-op when both values are unchanged.
+    /// </summary>
+    /// <param name="theme">The theme mode.</param>
+    /// <param name="seed">The seed token, or null to use the default.</param>
+    public void ApplyTheme(AntdThemeMode theme, AntdSeedToken? seed)
+    {
+        var effectiveSeed = seed ?? AntdSeedToken.Default;
+        if (_theme == theme && _seed.Equals(effectiveSeed))
+        {
+            return;
+        }
+
+        _theme = theme;
+        _seed = effectiveSeed;
+        ReloadTokens();
+    }
+
+    /// <summary>
     /// Gets or sets the seed token used to generate runtime resources.
     /// </summary>
     public AntdSeedToken Seed
