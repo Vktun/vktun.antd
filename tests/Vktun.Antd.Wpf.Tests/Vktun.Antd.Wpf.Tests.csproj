@@ -3,8 +3,6 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <IsPackable>false</IsPackable>
-    <!-- WPF UI tests drive windows on STA threads; keep them sequential. -->
-    <MSTestEnableParallelization>false</MSTestEnableParallelization>
   </PropertyGroup>
 
   <ItemGroup>
