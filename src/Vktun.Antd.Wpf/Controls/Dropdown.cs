@@ -88,17 +88,34 @@ public class DropdownItem : HeaderedContentControl
 }
 
 [TemplatePart(Name = "PART_Popup", Type = typeof(Popup))]
-public class Dropdown : ContentControl
+public class Dropdown : ContentControl, IDropdownInteractionOwner
 {
-    private Popup? _popup;
-    private bool _isPopupClosing;
-    private DispatcherTimer? _hoverCloseTimer;
+    private readonly DropdownInteraction _interaction;
 
     static Dropdown()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(Dropdown),
             new FrameworkPropertyMetadata(typeof(Dropdown)));
     }
+
+    public Dropdown()
+    {
+        _interaction = new DropdownInteraction(this);
+    }
+
+    FrameworkElement IDropdownInteractionOwner.Element => this;
+
+    AntdDropdownTrigger IDropdownInteractionOwner.Trigger => Trigger;
+
+    bool IDropdownInteractionOwner.Disabled => Disabled;
+
+    bool IDropdownInteractionOwner.IsOpen => IsOpen;
+
+    RoutedEvent IDropdownInteractionOwner.ItemClickEvent => ItemClickEvent;
+
+    RoutedEvent IDropdownInteractionOwner.VisibleChangeEvent => VisibleChangeEvent;
+
+    void IDropdownInteractionOwner.SetIsOpen(bool value) => SetCurrentValue(IsOpenProperty, value);
 
     public static readonly DependencyProperty MenuProperty =
         DependencyProperty.Register(nameof(Menu), typeof(DropdownMenu), typeof(Dropdown),
@@ -223,43 +240,19 @@ public class Dropdown : ContentControl
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
-
-        // Templates can be reapplied (theme switches); detach from the old popup
-        // first so handlers are not stacked and the old popup can be collected.
-        if (_popup is not null)
-        {
-            _popup.Closed -= OnPopupClosed;
-        }
-
-        _popup = GetTemplateChild("PART_Popup") as Popup;
-
-        if (_popup != null)
-        {
-            _popup.Closed += OnPopupClosed;
-        }
+        _interaction.ApplyTemplate(this);
     }
 
     protected override void OnMouseEnter(MouseEventArgs e)
     {
         base.OnMouseEnter(e);
-
-        if (Disabled) return;
-
-        if (Trigger == AntdDropdownTrigger.Hover)
-        {
-            StopHoverCloseTimer();
-            IsOpen = true;
-        }
+        _interaction.HandleMouseEnter();
     }
 
     protected override void OnMouseLeave(MouseEventArgs e)
     {
         base.OnMouseLeave(e);
-
-        if (Trigger == AntdDropdownTrigger.Hover)
-        {
-            StartHoverCloseTimer();
-        }
+        _interaction.HandleMouseLeave();
     }
 
     protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
@@ -270,12 +263,12 @@ public class Dropdown : ContentControl
 
         if (Trigger == AntdDropdownTrigger.Click)
         {
-            if (_isPopupClosing) return;
+            if (_interaction.IsClosing) return;
             e.Handled = true;
             var targetIsOpen = !IsOpen;
             Dispatcher.BeginInvoke(() =>
             {
-                IsOpen = targetIsOpen;
+                SetCurrentValue(IsOpenProperty, targetIsOpen);
             }, DispatcherPriority.Input);
         }
     }
@@ -283,100 +276,17 @@ public class Dropdown : ContentControl
     protected override void OnPreviewMouseRightButtonDown(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseRightButtonDown(e);
-
-        if (Disabled) return;
-
-        if (Trigger == AntdDropdownTrigger.ContextMenu)
-        {
-            e.Handled = true;
-            var targetIsOpen = !IsOpen;
-            Dispatcher.BeginInvoke(() =>
-            {
-                IsOpen = targetIsOpen;
-            }, DispatcherPriority.Input);
-        }
-    }
-
-    private void OnPopupClosed(object? sender, EventArgs e)
-    {
-        SetCurrentValue(IsOpenProperty, false);
-        _isPopupClosing = true;
-        Dispatcher.BeginInvoke(() => _isPopupClosing = false, DispatcherPriority.Background);
+        _interaction.ToggleForContextMenu(e);
     }
 
     private static void OnMenuChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        var dropdown = (Dropdown)d;
-
-        if (e.OldValue is DropdownMenu oldMenu)
-        {
-            oldMenu.RemoveHandler(DropdownItem.ClickEvent, new RoutedEventHandler(dropdown.OnDropdownItemClick));
-            oldMenu.MouseEnter -= dropdown.OnPopupChildMouseEnter;
-            oldMenu.MouseLeave -= dropdown.OnPopupChildMouseLeave;
-        }
-
-        if (e.NewValue is DropdownMenu newMenu)
-        {
-            newMenu.AddHandler(DropdownItem.ClickEvent, new RoutedEventHandler(dropdown.OnDropdownItemClick));
-            newMenu.MouseEnter += dropdown.OnPopupChildMouseEnter;
-            newMenu.MouseLeave += dropdown.OnPopupChildMouseLeave;
-        }
-    }
-
-    private void OnPopupChildMouseEnter(object sender, MouseEventArgs e)
-    {
-        if (Trigger == AntdDropdownTrigger.Hover)
-        {
-            StopHoverCloseTimer();
-        }
-    }
-
-    private void OnPopupChildMouseLeave(object sender, MouseEventArgs e)
-    {
-        if (Trigger == AntdDropdownTrigger.Hover)
-        {
-            StartHoverCloseTimer();
-        }
-    }
-
-    private void StartHoverCloseTimer()
-    {
-        StopHoverCloseTimer();
-        _hoverCloseTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
-        _hoverCloseTimer.Tick += OnHoverCloseTimerTick;
-        _hoverCloseTimer.Start();
-    }
-
-    private void StopHoverCloseTimer()
-    {
-        if (_hoverCloseTimer != null)
-        {
-            _hoverCloseTimer.Stop();
-            _hoverCloseTimer.Tick -= OnHoverCloseTimerTick;
-            _hoverCloseTimer = null;
-        }
-    }
-
-    private void OnHoverCloseTimerTick(object? sender, EventArgs e)
-    {
-        StopHoverCloseTimer();
-        IsOpen = false;
-    }
-
-    private void OnDropdownItemClick(object sender, RoutedEventArgs e)
-    {
-        if (e.OriginalSource is DropdownItem item)
-        {
-            RaiseEvent(new DropdownItemClickRoutedEventArgs(ItemClickEvent, this, item));
-            IsOpen = false;
-        }
+        ((Dropdown)d)._interaction.HandleMenuChanged(e.OldValue as DropdownMenu, e.NewValue as DropdownMenu);
     }
 
     private static void OnIsOpenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        var dropdown = (Dropdown)d;
-        var isOpen = (bool)e.NewValue;
-        dropdown.RaiseEvent(new DropdownVisibleChangeRoutedEventArgs(VisibleChangeEvent, dropdown, isOpen));
+        ((Dropdown)d)._interaction.HandleIsOpenChanged((bool)e.NewValue);
     }
 
     public void Show()
@@ -430,17 +340,34 @@ public class DropdownMenu : ItemsControl
 }
 
 [TemplatePart(Name = "PART_Popup", Type = typeof(Popup))]
-public class DropdownButton : Button
+public class DropdownButton : Button, IDropdownInteractionOwner
 {
-    private Popup? _popup;
-    private bool _isPopupClosing;
-    private DispatcherTimer? _hoverCloseTimer;
+    private readonly DropdownInteraction _interaction;
 
     static DropdownButton()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(DropdownButton),
             new FrameworkPropertyMetadata(typeof(DropdownButton)));
     }
+
+    public DropdownButton()
+    {
+        _interaction = new DropdownInteraction(this);
+    }
+
+    FrameworkElement IDropdownInteractionOwner.Element => this;
+
+    AntdDropdownTrigger IDropdownInteractionOwner.Trigger => Trigger;
+
+    bool IDropdownInteractionOwner.Disabled => Disabled;
+
+    bool IDropdownInteractionOwner.IsOpen => IsOpen;
+
+    RoutedEvent IDropdownInteractionOwner.ItemClickEvent => ItemClickEvent;
+
+    RoutedEvent IDropdownInteractionOwner.VisibleChangeEvent => VisibleChangeEvent;
+
+    void IDropdownInteractionOwner.SetIsOpen(bool value) => SetCurrentValue(IsOpenProperty, value);
 
     public static readonly DependencyProperty MenuProperty =
         DependencyProperty.Register(nameof(Menu), typeof(DropdownMenu), typeof(DropdownButton),
@@ -555,20 +482,7 @@ public class DropdownButton : Button
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
-
-        // Templates can be reapplied (theme switches); detach from the old popup
-        // first so handlers are not stacked and the old popup can be collected.
-        if (_popup is not null)
-        {
-            _popup.Closed -= OnPopupClosed;
-        }
-
-        _popup = GetTemplateChild("PART_Popup") as Popup;
-
-        if (_popup != null)
-        {
-            _popup.Closed += OnPopupClosed;
-        }
+        _interaction.ApplyTemplate(this);
     }
 
     protected override void OnClick()
@@ -577,131 +491,37 @@ public class DropdownButton : Button
 
         if (Trigger == AntdDropdownTrigger.Click)
         {
-            if (_isPopupClosing) return;
-            IsOpen = !IsOpen;
+            if (_interaction.IsClosing) return;
+            SetCurrentValue(IsOpenProperty, !IsOpen);
         }
     }
 
     protected override void OnMouseEnter(MouseEventArgs e)
     {
         base.OnMouseEnter(e);
-
-        if (Disabled) return;
-
-        if (Trigger == AntdDropdownTrigger.Hover)
-        {
-            StopHoverCloseTimer();
-            IsOpen = true;
-        }
+        _interaction.HandleMouseEnter();
     }
 
     protected override void OnMouseLeave(MouseEventArgs e)
     {
         base.OnMouseLeave(e);
-
-        if (Trigger == AntdDropdownTrigger.Hover)
-        {
-            StartHoverCloseTimer();
-        }
+        _interaction.HandleMouseLeave();
     }
 
     protected override void OnPreviewMouseRightButtonDown(MouseButtonEventArgs e)
     {
         base.OnPreviewMouseRightButtonDown(e);
-
-        if (Disabled) return;
-
-        if (Trigger == AntdDropdownTrigger.ContextMenu)
-        {
-            e.Handled = true;
-            var targetIsOpen = !IsOpen;
-            Dispatcher.BeginInvoke(() =>
-            {
-                IsOpen = targetIsOpen;
-            }, DispatcherPriority.Input);
-        }
-    }
-
-    private void OnPopupClosed(object? sender, EventArgs e)
-    {
-        SetCurrentValue(IsOpenProperty, false);
-        _isPopupClosing = true;
-        Dispatcher.BeginInvoke(() => _isPopupClosing = false, DispatcherPriority.Background);
+        _interaction.ToggleForContextMenu(e);
     }
 
     private static void OnMenuChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        var button = (DropdownButton)d;
-
-        if (e.OldValue is DropdownMenu oldMenu)
-        {
-            oldMenu.RemoveHandler(DropdownItem.ClickEvent, new RoutedEventHandler(button.OnDropdownItemClick));
-            oldMenu.MouseEnter -= button.OnPopupChildMouseEnter;
-            oldMenu.MouseLeave -= button.OnPopupChildMouseLeave;
-        }
-
-        if (e.NewValue is DropdownMenu newMenu)
-        {
-            newMenu.AddHandler(DropdownItem.ClickEvent, new RoutedEventHandler(button.OnDropdownItemClick));
-            newMenu.MouseEnter += button.OnPopupChildMouseEnter;
-            newMenu.MouseLeave += button.OnPopupChildMouseLeave;
-        }
-    }
-
-    private void OnPopupChildMouseEnter(object sender, MouseEventArgs e)
-    {
-        if (Trigger == AntdDropdownTrigger.Hover)
-        {
-            StopHoverCloseTimer();
-        }
-    }
-
-    private void OnPopupChildMouseLeave(object sender, MouseEventArgs e)
-    {
-        if (Trigger == AntdDropdownTrigger.Hover)
-        {
-            StartHoverCloseTimer();
-        }
-    }
-
-    private void StartHoverCloseTimer()
-    {
-        StopHoverCloseTimer();
-        _hoverCloseTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
-        _hoverCloseTimer.Tick += OnHoverCloseTimerTick;
-        _hoverCloseTimer.Start();
-    }
-
-    private void StopHoverCloseTimer()
-    {
-        if (_hoverCloseTimer != null)
-        {
-            _hoverCloseTimer.Stop();
-            _hoverCloseTimer.Tick -= OnHoverCloseTimerTick;
-            _hoverCloseTimer = null;
-        }
-    }
-
-    private void OnHoverCloseTimerTick(object? sender, EventArgs e)
-    {
-        StopHoverCloseTimer();
-        IsOpen = false;
-    }
-
-    private void OnDropdownItemClick(object sender, RoutedEventArgs e)
-    {
-        if (e.OriginalSource is DropdownItem item)
-        {
-            RaiseEvent(new DropdownItemClickRoutedEventArgs(ItemClickEvent, this, item));
-            IsOpen = false;
-        }
+        ((DropdownButton)d)._interaction.HandleMenuChanged(e.OldValue as DropdownMenu, e.NewValue as DropdownMenu);
     }
 
     private static void OnIsOpenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        var button = (DropdownButton)d;
-        var isOpen = (bool)e.NewValue;
-        button.RaiseEvent(new DropdownVisibleChangeRoutedEventArgs(VisibleChangeEvent, button, isOpen));
+        ((DropdownButton)d)._interaction.HandleIsOpenChanged((bool)e.NewValue);
     }
 }
 

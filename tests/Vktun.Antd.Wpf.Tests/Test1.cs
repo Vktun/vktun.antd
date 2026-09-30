@@ -462,6 +462,63 @@ public class AntdThemeTests
     }
 
     [TestMethod]
+    public void Dropdown_MenuItemWiringRaisesItemClickAndCloses()
+    {
+        WpfTestHost.Run(() =>
+        {
+            Application.Current!.Resources = new ResourceDictionary();
+            Application.Current.Resources.MergedDictionaries.Add(new AntdThemeResources());
+
+            var item = new DropdownItem { Key = "save", Content = "Save" };
+            var menu = new DropdownMenu();
+            menu.Items.Add(item);
+
+            // The dropdown itself stays out of the visual tree so its template
+            // popup never opens a real HWND; the menu wiring under test is
+            // independent of the template.
+            var dropdown = new Dropdown
+            {
+                Content = "Actions",
+                Menu = menu,
+                Trigger = AntdDropdownTrigger.Click,
+            };
+
+            var window = new Window
+            {
+                Content = new Grid
+                {
+                    Children =
+                    {
+                        menu,
+                    },
+                },
+                Width = 400,
+                Height = 300,
+            };
+
+            window.Show();
+            WpfTestHost.Pump();
+
+            var visibleStates = new List<bool>();
+            dropdown.VisibleChange += (_, e) => visibleStates.Add(e.Visible);
+            var clickedItems = new List<DropdownItem?>();
+            dropdown.ItemClick += (_, e) => clickedItems.Add(e.Item);
+
+            dropdown.Show();
+            WpfTestHost.Pump();
+            dropdown.IsOpen.Should().BeTrue();
+
+            item.RaiseEvent(new RoutedEventArgs(DropdownItem.ClickEvent, item));
+            WpfTestHost.Pump();
+
+            clickedItems.Should().ContainSingle().Which.Should().BeSameAs(item);
+            dropdown.IsOpen.Should().BeFalse();
+            visibleStates.Should().ContainInOrder(true, false);
+            window.Close();
+        });
+    }
+
+    [TestMethod]
     public void FloatButton_ShouldAttachToOverlayHostWhenGlobalInsideContentPresenter()
     {
         WpfTestHost.Run(() =>
