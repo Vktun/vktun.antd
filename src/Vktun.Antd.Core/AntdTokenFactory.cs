@@ -135,43 +135,57 @@ public static class AntdTokenFactory
         };
     }
 
+    // Constant alias palettes are parsed once; only ColorBgSpotlight and
+    // ColorFocusOutline derive from the seed and are filled per call.
+    private static readonly AntdAliasToken DarkAliasTemplate = new(
+        ColorText: AntdColor.Parse("#F3F5F7"),
+        ColorTextSecondary: AntdColor.Parse("#C5CDD5"),
+        ColorTextTertiary: AntdColor.Parse("#95A0AD"),
+        ColorBgBase: AntdColor.Parse("#111A22"),
+        ColorBgLayout: AntdColor.Parse("#0B1118"),
+        ColorBgContainer: AntdColor.Parse("#16202B"),
+        ColorBgElevated: AntdColor.Parse("#1C2936"),
+        ColorBgSpotlight: Black,
+        ColorFillSecondary: AntdColor.Parse("#243241"),
+        ColorFillTertiary: AntdColor.Parse("#21303E"),
+        ColorFillQuaternary: AntdColor.Parse("#1B2733"),
+        ColorBorder: AntdColor.Parse("#304050"),
+        ColorBorderSecondary: AntdColor.Parse("#22303D"),
+        ColorMask: AntdColorMath.WithOpacity(Black, DarkMaskOpacity),
+        ColorFocusOutline: Black);
+
+    private static readonly AntdAliasToken LightAliasTemplate = new(
+        ColorText: AntdColor.Parse("#1F2329"),
+        ColorTextSecondary: AntdColor.Parse("#5B6470"),
+        ColorTextTertiary: AntdColor.Parse("#88919D"),
+        ColorBgBase: White,
+        ColorBgLayout: AntdColor.Parse("#F5F7FA"),
+        ColorBgContainer: White,
+        ColorBgElevated: White,
+        ColorBgSpotlight: White,
+        ColorFillSecondary: AntdColor.Parse("#F0F4F8"),
+        ColorFillTertiary: AntdColor.Parse("#E8EDF3"),
+        ColorFillQuaternary: AntdColor.Parse("#DEE5EE"),
+        ColorBorder: AntdColor.Parse("#D0D7E2"),
+        ColorBorderSecondary: AntdColor.Parse("#E2E8F0"),
+        ColorMask: AntdColorMath.WithOpacity(Black, LightMaskOpacity),
+        ColorFocusOutline: White);
+
     private static AntdAliasToken CreateAlias(AntdThemeMode mode, AntdSeedToken seed)
     {
         // Compact mode uses Light color scheme with tighter spacing (handled in CreateComponent)
         return mode switch
         {
-            AntdThemeMode.Dark => new AntdAliasToken(
-                ColorText: AntdColor.Parse("#F3F5F7"),
-                ColorTextSecondary: AntdColor.Parse("#C5CDD5"),
-                ColorTextTertiary: AntdColor.Parse("#95A0AD"),
-                ColorBgBase: AntdColor.Parse("#111A22"),
-                ColorBgLayout: AntdColor.Parse("#0B1118"),
-                ColorBgContainer: AntdColor.Parse("#16202B"),
-                ColorBgElevated: AntdColor.Parse("#1C2936"),
-                ColorBgSpotlight: AntdColorMath.Blend(seed.PrimaryColor, Black, DarkSpotlightBlendRatio),
-                ColorFillSecondary: AntdColor.Parse("#243241"),
-                ColorFillTertiary: AntdColor.Parse("#21303E"),
-                ColorFillQuaternary: AntdColor.Parse("#1B2733"),
-                ColorBorder: AntdColor.Parse("#304050"),
-                ColorBorderSecondary: AntdColor.Parse("#22303D"),
-                ColorMask: AntdColorMath.WithOpacity(Black, DarkMaskOpacity),
-                ColorFocusOutline: AntdColorMath.Blend(seed.PrimaryColor, White, DarkFocusOutlineBlendRatio)),
-            AntdThemeMode.Light or AntdThemeMode.Compact => new AntdAliasToken(
-                ColorText: AntdColor.Parse("#1F2329"),
-                ColorTextSecondary: AntdColor.Parse("#5B6470"),
-                ColorTextTertiary: AntdColor.Parse("#88919D"),
-                ColorBgBase: White,
-                ColorBgLayout: AntdColor.Parse("#F5F7FA"),
-                ColorBgContainer: White,
-                ColorBgElevated: White,
-                ColorBgSpotlight: AntdColorMath.Blend(seed.PrimaryColor, White, LightSpotlightBlendRatio),
-                ColorFillSecondary: AntdColor.Parse("#F0F4F8"),
-                ColorFillTertiary: AntdColor.Parse("#E8EDF3"),
-                ColorFillQuaternary: AntdColor.Parse("#DEE5EE"),
-                ColorBorder: AntdColor.Parse("#D0D7E2"),
-                ColorBorderSecondary: AntdColor.Parse("#E2E8F0"),
-                ColorMask: AntdColorMath.WithOpacity(Black, LightMaskOpacity),
-                ColorFocusOutline: AntdColorMath.Blend(seed.PrimaryColor, White, LightFocusOutlineBlendRatio)),
+            AntdThemeMode.Dark => DarkAliasTemplate with
+            {
+                ColorBgSpotlight = AntdColorMath.Blend(seed.PrimaryColor, Black, DarkSpotlightBlendRatio),
+                ColorFocusOutline = AntdColorMath.Blend(seed.PrimaryColor, White, DarkFocusOutlineBlendRatio),
+            },
+            AntdThemeMode.Light or AntdThemeMode.Compact => LightAliasTemplate with
+            {
+                ColorBgSpotlight = AntdColorMath.Blend(seed.PrimaryColor, White, LightSpotlightBlendRatio),
+                ColorFocusOutline = AntdColorMath.Blend(seed.PrimaryColor, White, LightFocusOutlineBlendRatio),
+            },
             _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unsupported theme mode."),
         };
     }

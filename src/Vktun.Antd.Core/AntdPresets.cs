@@ -33,6 +33,11 @@ public static class AntdPresets
     /// <summary>
     /// Gets a compact seed token preset with smaller control heights.
     /// </summary>
+    /// <remarks>
+    /// These heights are already reduced by the preset. Pairing it with
+    /// <see cref="AntdThemeMode.Compact"/> (as <see cref="AntdThemePresets.CompactLight"/> does)
+    /// applies the compact-mode offset on top, reducing control heights by a further 4 units.
+    /// </remarks>
     public static AntdSeedToken Compact { get; } = new AntdSeedToken
     {
         PrimaryColor = Colors.AntdBlue,

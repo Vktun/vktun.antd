@@ -7,25 +7,32 @@ namespace Vktun.Antd;
 /// </summary>
 public sealed class AntdSeedToken : IEquatable<AntdSeedToken>
 {
+    // Parsed once; the property initializers below used to re-parse these
+    // literals for every instance, including ones that override all colors.
+    private static readonly AntdColor DefaultPrimary = AntdColor.Parse("#1677FF");
+    private static readonly AntdColor DefaultSuccess = AntdColor.Parse("#52C41A");
+    private static readonly AntdColor DefaultWarning = AntdColor.Parse("#FAAD14");
+    private static readonly AntdColor DefaultError = AntdColor.Parse("#FF4D4F");
+
     /// <summary>
     /// Gets or sets the primary brand color.
     /// </summary>
-    public AntdColor PrimaryColor { get; init; } = AntdColor.Parse("#1677FF");
+    public AntdColor PrimaryColor { get; init; } = DefaultPrimary;
 
     /// <summary>
     /// Gets or sets the success color.
     /// </summary>
-    public AntdColor SuccessColor { get; init; } = AntdColor.Parse("#52C41A");
+    public AntdColor SuccessColor { get; init; } = DefaultSuccess;
 
     /// <summary>
     /// Gets or sets the warning color.
     /// </summary>
-    public AntdColor WarningColor { get; init; } = AntdColor.Parse("#FAAD14");
+    public AntdColor WarningColor { get; init; } = DefaultWarning;
 
     /// <summary>
     /// Gets or sets the error color.
     /// </summary>
-    public AntdColor ErrorColor { get; init; } = AntdColor.Parse("#FF4D4F");
+    public AntdColor ErrorColor { get; init; } = DefaultError;
 
     /// <summary>
     /// Gets or sets the base font size.
