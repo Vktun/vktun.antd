@@ -26,11 +26,20 @@ public static class AntdTokenFactory
     private const double LightTagBgBlendRatio = 0.92d;
     private const double CompactHeightOffset = 4d;
     private const double CompactPaddingOffset = 2d;
+    private const double RadiusSmallOffset = 2d;
+    private const double RadiusLargeOffset = 4d;
+    private const double FontSizeSmallOffset = 1d;
+    private const double FontSizeLargeOffset = 2d;
+    private const double MinimumControlHeight = 1d;
+    private const double MinimumFontSize = 1d;
+    private const int MaxCacheEntries = 64;
 
     private static readonly ConcurrentDictionary<(AntdThemeMode, AntdSeedToken), AntdTokenSet> _cache = new();
 
     /// <summary>
-    /// Creates a resolved token set. Results are cached by mode and seed token.
+    /// Creates a resolved token set. Results are cached by mode and seed token
+    /// until the cache reaches <see cref="MaxCacheEntries"/> entries, after which
+    /// new seeds are resolved without being cached.
     /// </summary>
     /// <param name="mode">The theme mode.</param>
     /// <param name="seed">The seed token.</param>
@@ -39,19 +48,34 @@ public static class AntdTokenFactory
     {
         ArgumentNullException.ThrowIfNull(seed);
         ValidateSeed(seed);
-        return _cache.GetOrAdd((mode, seed), static key => CreateCore(key.Item1, key.Item2));
+
+        var key = (mode, seed);
+        if (_cache.TryGetValue(key, out var cached))
+        {
+            return cached;
+        }
+
+        var created = CreateCore(mode, seed);
+        if (_cache.Count < MaxCacheEntries)
+        {
+            _cache.TryAdd(key, created);
+        }
+
+        return created;
     }
 
     private static void ValidateSeed(AntdSeedToken seed)
     {
-        if (seed.FontSizeBase <= 0)
-            throw new ArgumentOutOfRangeException(nameof(seed), "FontSizeBase must be positive.");
-        if (seed.ControlHeightSmall <= 0 || seed.ControlHeightMiddle <= 0 || seed.ControlHeightLarge <= 0)
-            throw new ArgumentOutOfRangeException(nameof(seed), "Control heights must be positive.");
+        // NaN bypasses plain comparisons (NaN <= 0 is false), so finiteness must be checked explicitly.
+        if (!double.IsFinite(seed.FontSizeBase) || seed.FontSizeBase <= 0d)
+            throw new ArgumentOutOfRangeException(nameof(seed.FontSizeBase), seed.FontSizeBase, "FontSizeBase must be a positive finite number.");
+        if (!double.IsFinite(seed.ControlHeightSmall) || !double.IsFinite(seed.ControlHeightMiddle) || !double.IsFinite(seed.ControlHeightLarge)
+            || seed.ControlHeightSmall <= 0d || seed.ControlHeightMiddle <= 0d || seed.ControlHeightLarge <= 0d)
+            throw new ArgumentOutOfRangeException(nameof(seed), seed, "Control heights must be positive finite numbers.");
         if (seed.ControlHeightSmall >= seed.ControlHeightMiddle || seed.ControlHeightMiddle >= seed.ControlHeightLarge)
-            throw new ArgumentOutOfRangeException(nameof(seed), "Control heights must satisfy Small < Middle < Large.");
-        if (seed.BorderRadius < 0)
-            throw new ArgumentOutOfRangeException(nameof(seed), "BorderRadius must be non-negative.");
+            throw new ArgumentOutOfRangeException(nameof(seed), seed, "Control heights must satisfy Small < Middle < Large.");
+        if (!double.IsFinite(seed.BorderRadius) || seed.BorderRadius < 0d)
+            throw new ArgumentOutOfRangeException(nameof(seed.BorderRadius), seed.BorderRadius, "BorderRadius must be a non-negative finite number.");
     }
 
     /// <summary>
@@ -98,9 +122,9 @@ public static class AntdTokenFactory
             FontSizeBase = seed.FontSizeBase,
             FontSizeSmall = component.FontSizeSmall,
             FontSizeLarge = component.FontSizeLarge,
-            ControlHeightSmall = mode == AntdThemeMode.Compact ? seed.ControlHeightSmall - CompactHeightOffset : seed.ControlHeightSmall,
-            ControlHeightMiddle = mode == AntdThemeMode.Compact ? seed.ControlHeightMiddle - CompactHeightOffset : seed.ControlHeightMiddle,
-            ControlHeightLarge = mode == AntdThemeMode.Compact ? seed.ControlHeightLarge - CompactHeightOffset : seed.ControlHeightLarge,
+            ControlHeightSmall = mode == AntdThemeMode.Compact ? Math.Max(MinimumControlHeight, seed.ControlHeightSmall - CompactHeightOffset) : seed.ControlHeightSmall,
+            ControlHeightMiddle = mode == AntdThemeMode.Compact ? Math.Max(MinimumControlHeight, seed.ControlHeightMiddle - CompactHeightOffset) : seed.ControlHeightMiddle,
+            ControlHeightLarge = mode == AntdThemeMode.Compact ? Math.Max(MinimumControlHeight, seed.ControlHeightLarge - CompactHeightOffset) : seed.ControlHeightLarge,
             BorderRadiusSmall = component.BorderRadiusSmall,
             BorderRadiusMiddle = component.BorderRadiusMiddle,
             BorderRadiusLarge = component.BorderRadiusLarge,
@@ -156,14 +180,16 @@ public static class AntdTokenFactory
     {
         var compactOffset = mode == AntdThemeMode.Compact ? CompactPaddingOffset : 0d;
         return new AntdComponentToken(
-            BorderRadiusSmall: seed.BorderRadius - 2d,
+            // Derived values are clamped: a radius of 0/1 must not produce negative
+            // CornerRadius values, which throw on the platform side.
+            BorderRadiusSmall: Math.Max(0d, seed.BorderRadius - RadiusSmallOffset),
             BorderRadiusMiddle: seed.BorderRadius,
-            BorderRadiusLarge: seed.BorderRadius + 4d,
+            BorderRadiusLarge: seed.BorderRadius + RadiusLargeOffset,
             PaddingXs: 4d,
             PaddingSm: 8d - compactOffset,
             PaddingMd: 12d - compactOffset,
             PaddingLg: 16d - compactOffset,
-            FontSizeSmall: seed.FontSizeBase - 1d,
-            FontSizeLarge: seed.FontSizeBase + 2d);
+            FontSizeSmall: Math.Max(MinimumFontSize, seed.FontSizeBase - FontSizeSmallOffset),
+            FontSizeLarge: seed.FontSizeBase + FontSizeLargeOffset);
     }
 }

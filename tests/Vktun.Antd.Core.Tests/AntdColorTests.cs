@@ -46,6 +46,13 @@ public sealed class AntdColorTests
     }
 
     [TestMethod]
+    public void Parse_InvalidHexCharacters_ThrowsArgumentException()
+    {
+        var act = () => AntdColor.Parse("#ZZZZZZ");
+        act.Should().Throw<ArgumentException>();
+    }
+
+    [TestMethod]
     public void Parse_NullOrEmpty_Throws()
     {
         var actNull = () => AntdColor.Parse(null!);

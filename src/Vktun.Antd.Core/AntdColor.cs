@@ -72,6 +72,11 @@ public readonly record struct AntdColor(byte A, byte R, byte G, byte B)
 
     private static byte ParseByte(string value, int startIndex)
     {
-        return byte.Parse(value.AsSpan(startIndex, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        if (byte.TryParse(value.AsSpan(startIndex, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var result))
+        {
+            return result;
+        }
+
+        throw new ArgumentException("Color text must contain valid hexadecimal pairs.", "hex");
     }
 }

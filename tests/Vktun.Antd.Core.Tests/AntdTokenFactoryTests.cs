@@ -178,6 +178,77 @@ public sealed class AntdTokenFactoryTests
     }
 
     [TestMethod]
+    public void Create_InvalidSeed_NonFiniteFontSize_Throws()
+    {
+        var nanSeed = new AntdSeedToken { FontSizeBase = double.NaN };
+        var infinitySeed = new AntdSeedToken { FontSizeBase = double.PositiveInfinity };
+
+        var actNan = () => AntdTokenFactory.Create(AntdThemeMode.Light, nanSeed);
+        var actInfinity = () => AntdTokenFactory.Create(AntdThemeMode.Light, infinitySeed);
+
+        actNan.Should().Throw<ArgumentOutOfRangeException>();
+        actInfinity.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [TestMethod]
+    public void Create_InvalidSeed_NonFiniteControlHeight_Throws()
+    {
+        var invalidSeed = new AntdSeedToken { ControlHeightMiddle = double.NaN };
+        var act = () => AntdTokenFactory.Create(AntdThemeMode.Light, invalidSeed);
+        act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [TestMethod]
+    public void Create_InvalidSeed_NonFiniteBorderRadius_Throws()
+    {
+        var invalidSeed = new AntdSeedToken { BorderRadius = double.PositiveInfinity };
+        var act = () => AntdTokenFactory.Create(AntdThemeMode.Light, invalidSeed);
+        act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [TestMethod]
+    public void Create_TinyBorderRadius_ClampsDerivedRadiusToZero()
+    {
+        var flatSeed = new AntdSeedToken { BorderRadius = 0d };
+        var tinySeed = new AntdSeedToken { BorderRadius = 1d };
+
+        var flatTokens = AntdTokenFactory.Create(AntdThemeMode.Light, flatSeed);
+        var tinyTokens = AntdTokenFactory.Create(AntdThemeMode.Light, tinySeed);
+
+        flatTokens.BorderRadiusSmall.Should().Be(0d);
+        tinyTokens.BorderRadiusSmall.Should().Be(0d);
+        tinyTokens.BorderRadiusMiddle.Should().Be(1d);
+    }
+
+    [TestMethod]
+    public void Create_CompactMode_TinyHeights_StayPositive()
+    {
+        var tinySeed = new AntdSeedToken
+        {
+            ControlHeightSmall = 3d,
+            ControlHeightMiddle = 4d,
+            ControlHeightLarge = 5d
+        };
+
+        var tokens = AntdTokenFactory.Create(AntdThemeMode.Compact, tinySeed);
+
+        tokens.ControlHeightSmall.Should().BeGreaterThanOrEqualTo(1d);
+        tokens.ControlHeightMiddle.Should().BeGreaterThanOrEqualTo(1d);
+        tokens.ControlHeightLarge.Should().BeGreaterThanOrEqualTo(1d);
+    }
+
+    [TestMethod]
+    public void Create_TinyFontSize_ClampsDerivedFontSize()
+    {
+        var tinySeed = new AntdSeedToken { FontSizeBase = 0.5d };
+
+        var tokens = AntdTokenFactory.Create(AntdThemeMode.Light, tinySeed);
+
+        tokens.FontSizeSmall.Should().BeGreaterThanOrEqualTo(1d);
+        tokens.FontSizeLarge.Should().Be(2.5d);
+    }
+
+    [TestMethod]
     public void ClearCache_InvalidatesCachedResults()
     {
         var result1 = AntdTokenFactory.Create(AntdThemeMode.Light, AntdSeedToken.Default);
