@@ -245,6 +245,56 @@ public sealed class AvaloniaControlsTests
     }
 
     [TestMethod]
+    public void CollapsePanel_ShouldToggleAndRaiseExpandedChanged()
+    {
+        var panel = new CollapsePanel { Key = "a", Header = "A", Extra = "x", Content = "body" };
+        var fired = 0;
+        panel.IsExpandedChanged += (_, _) => fired++;
+
+        panel.IsExpanded.Should().BeFalse();
+
+        panel.Toggle();
+        panel.IsExpanded.Should().BeTrue();
+        fired.Should().Be(1);
+
+        panel.Disabled = true;
+        panel.Toggle();
+        panel.IsExpanded.Should().BeTrue();
+        fired.Should().Be(1);
+    }
+
+    [TestMethod]
+    public void Collapse_AccordionShouldCollapseSiblingPanels()
+    {
+        var first = new CollapsePanel { Key = "a", Header = "A" };
+        var second = new CollapsePanel { Key = "b", Header = "B" };
+        var third = new CollapsePanel { Key = "c", Header = "C" };
+        var collapse = new Collapse
+        {
+            Accordion = true,
+            ItemsSource = new[] { first, second, third },
+        };
+
+        first.IsExpanded = true;
+
+        first.IsExpanded.Should().BeTrue();
+        second.IsExpanded.Should().BeFalse();
+
+        second.IsExpanded = true;
+
+        second.IsExpanded.Should().BeTrue();
+        first.IsExpanded.Should().BeFalse();
+        third.IsExpanded.Should().BeFalse();
+
+        // Non-accordion collapses keep independent state.
+        collapse.SetValue(Collapse.AccordionProperty, false);
+        third.IsExpanded = true;
+
+        second.IsExpanded.Should().BeTrue();
+        third.IsExpanded.Should().BeTrue();
+    }
+
+    [TestMethod]
     public void InputNumber_ShouldCoerceWhenSetThroughStyledProperty()
     {
         // Bindings and style setters bypass CLR wrappers; coercion must still apply.

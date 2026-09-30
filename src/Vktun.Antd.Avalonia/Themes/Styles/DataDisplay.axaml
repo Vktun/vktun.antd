@@ -56,6 +56,63 @@
         </Setter.Value>
       </Setter>
     </ControlTheme>
+  
+    <!-- CollapsePanel: header toggle drives IsExpanded; arrow rotates when checked. -->
+    <ControlTheme x:Key="{x:Type antd:CollapsePanel}" TargetType="antd:CollapsePanel">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <StackPanel>
+              <ToggleButton Classes="antd-collapse-header"
+                            IsEnabled="{Binding !Disabled, RelativeSource={RelativeSource TemplatedParent}}"
+                            IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <TextBlock Grid.Column="0"
+                             x:Name="PART_Arrow"
+                             Text="&#x203A;"
+                             FontSize="16"
+                             VerticalAlignment="Center" />
+                  <ContentPresenter Grid.Column="1"
+                                    Content="{TemplateBinding Header}"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Center" />
+                  <ContentPresenter Grid.Column="2"
+                                    Content="{TemplateBinding Extra}"
+                                    VerticalAlignment="Center" />
+                </Grid>
+              </ToggleButton>
+              <Border BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}"
+                      BorderThickness="0,1,0,1"
+                      Background="{DynamicResource Antd.Brush.BgContainer}">
+                <ContentPresenter Margin="16"
+                                  IsVisible="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}" />
+              </Border>
+            </StackPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
+
+    <!-- Collapse container renders items on an elevated card. -->
+    <ControlTheme x:Key="{x:Type antd:Collapse}" TargetType="antd:Collapse">
+      <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Md}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    Padding="1">
+              <ItemsPresenter />
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
   </Styles.Resources>
   <!-- Tag -->
   <Style Selector="antd|Tag">
@@ -173,5 +230,33 @@
   <Style Selector="antd|Skeleton">
     <Setter Property="MinHeight" Value="48" />
     <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
+  </Style>
+
+  <!-- Collapse header and arrow -->
+  <Style Selector="ToggleButton.antd-collapse-header">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillQuaternary}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="ToggleButton.antd-collapse-header:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillTertiary}" />
+  </Style>
+
+  <!-- The arrow rotates with the IsExpanded property, not the button state.
+       (No transform transition: TransformTransition ships in newer Avalonia.) -->
+  <Style Selector="antd|CollapsePanel /template/ TextBlock#PART_Arrow">
+    <Setter Property="RenderTransform" Value="rotate(0deg)" />
+  </Style>
+
+  <Style Selector="antd|CollapsePanel[IsExpanded=True] /template/ TextBlock#PART_Arrow">
+    <Setter Property="RenderTransform" Value="rotate(90deg)" />
   </Style>
 </Styles>

@@ -157,7 +157,7 @@ public static class CatalogControlCatalog
             Compatible("data-display", "Badge", "Badge", "Avalonia 同名控件，保留 Count 与 Status。", BadgePreview),
             Compatible("data-display", "Card", "Card", "Avalonia 同名控件，保留 Title 与 Extra。", CardPreview),
             Compatible("data-display", "Collapse", "Collapse", "Avalonia 同名 ItemsControl。", CollapsePreview),
-            Incompatible("data-display", "CollapsePanel", "CollapsePanel", "WPF 折叠面板项暂未拆分；Avalonia 当前通过 Collapse.ItemsSource 显示。"),
+            Compatible("data-display", "CollapsePanel", "CollapsePanel", "Avalonia 同名折叠面板项，支持 IsExpanded、Extra、Disabled 与标题交互。", CollapsePanelPreview),
             Compatible("data-display", "Descriptions", "Descriptions", "Avalonia 同名 ItemsControl，保留 Layout。", DescriptionsPreview),
             Incompatible("data-display", "DescriptionItem", "DescriptionItem", "WPF 描述项暂未拆分；Avalonia 当前通过 Descriptions.ItemsSource 显示。"),
             Compatible("data-display", "Empty", "Empty", "Avalonia 同名控件，保留 Description。", EmptyPreview),
@@ -491,12 +491,6 @@ public static class CatalogControlCatalog
                 new global::Avalonia.Controls.DatePicker { SelectedDate = DateTimeOffset.Now.Date },
                 new TextBlock { Text = "to", VerticalAlignment = VerticalAlignment.Center, Foreground = SecondaryTextBrush() },
                 new global::Avalonia.Controls.DatePicker { SelectedDate = DateTimeOffset.Now.Date.AddDays(7) }),
-            "CollapsePanel" => new global::Avalonia.Controls.Expander
-            {
-                Header = "Native Expander",
-                IsExpanded = true,
-                Content = "Panel content",
-            },
             "DescriptionItem" => NativeDescriptionItemPreview(),
             "ListItem" => new global::Avalonia.Controls.ListBox
             {
@@ -1023,7 +1017,29 @@ public static class CatalogControlCatalog
 
     private static Control CollapsePreview()
     {
-        return new Collapse { ItemsSource = new[] { "Panel 1", "Panel 2" } };
+        return new Collapse
+        {
+            Accordion = true,
+            Width = 320,
+            ItemsSource = new[]
+            {
+                new CollapsePanel { Key = "a", Header = "Panel one", IsExpanded = true, Content = "First panel body." },
+                new CollapsePanel { Key = "b", Header = "Panel two", Content = "Second panel body." },
+                new CollapsePanel { Key = "c", Header = "Disabled", Disabled = true, Content = "Not reachable." },
+            },
+        };
+    }
+
+    private static Control CollapsePanelPreview()
+    {
+        return new CollapsePanel
+        {
+            Header = "Panel header",
+            IsExpanded = true,
+            Extra = "extra",
+            Content = "Panel content",
+            Width = 240,
+        };
     }
 
     private static Control DescriptionsPreview()

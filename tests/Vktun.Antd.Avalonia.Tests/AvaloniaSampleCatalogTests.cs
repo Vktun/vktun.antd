@@ -117,7 +117,6 @@ public sealed class AvaloniaSampleCatalogTests
             "FormItem",
             "RadioGroup",
             "RangePicker",
-            "CollapsePanel",
             "DescriptionItem",
             "ListItem",
             "Popover",
