@@ -1127,7 +1127,13 @@ public static class CatalogControlCatalog
 
     private static Control PopconfirmPreview()
     {
-        return new Popconfirm { IsOpen = true, Title = "Confirm?", Content = "Delete" };
+        return new Popconfirm
+        {
+            Title = "Are you sure to delete this task?",
+            OkText = "Yes",
+            CancelText = "No",
+            Content = new Button { Content = "Delete", Type = AntdButtonType.Default },
+        };
     }
 
     private static Control ProgressPreview()

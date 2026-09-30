@@ -295,6 +295,34 @@ public sealed class AvaloniaControlsTests
     }
 
     [TestMethod]
+    public void Popconfirm_RaiseMethodsShouldFireEventsWithoutPopup()
+    {
+        var confirmed = 0;
+        var cancelled = 0;
+        var popconfirm = new Popconfirm
+        {
+            Title = "Delete?",
+            OkText = "Yes",
+            CancelText = "No",
+            Content = "Delete",
+        };
+        popconfirm.Confirm += (_, _) => confirmed++;
+        popconfirm.Cancel += (_, _) => cancelled++;
+
+        popconfirm.Open();
+        popconfirm.IsOpen.Should().BeFalse(); // detached from the tree: no-op
+
+        popconfirm.RaiseConfirm();
+        popconfirm.RaiseCancel();
+
+        confirmed.Should().Be(1);
+        cancelled.Should().Be(1);
+        popconfirm.IsOpen.Should().BeFalse();
+        popconfirm.OkText.Should().Be("Yes");
+        popconfirm.CancelText.Should().Be("No");
+    }
+
+    [TestMethod]
     public void InputNumber_ShouldCoerceWhenSetThroughStyledProperty()
     {
         // Bindings and style setters bypass CLR wrappers; coercion must still apply.
