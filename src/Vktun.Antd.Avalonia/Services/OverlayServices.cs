@@ -19,6 +19,7 @@ public sealed class OverlayHost : Decorator
     private readonly StackPanel _messagePanel;
     private readonly StackPanel _notificationRightPanel;
     private readonly StackPanel _notificationLeftPanel;
+    private readonly Grid _floatButtonLayer;
     private readonly Grid _modalLayer;
     private readonly List<DispatcherTimer> _timers = [];
     private readonly List<ModalEntry> _modals = [];
@@ -50,6 +51,11 @@ public sealed class OverlayHost : Decorator
             Spacing = 12,
         };
 
+        _floatButtonLayer = new Grid
+        {
+            IsHitTestVisible = true,
+        };
+
         _modalLayer = new Grid
         {
             IsVisible = false,
@@ -65,6 +71,7 @@ public sealed class OverlayHost : Decorator
             Children =
             {
                 passiveOverlay,
+                _floatButtonLayer,
                 _modalLayer,
             },
         };
@@ -149,6 +156,50 @@ public sealed class OverlayHost : Decorator
         _modalLayer.Children.Add(layer);
         _modalLayer.IsVisible = true;
         return entry.Completion.Task;
+    }
+
+    /// <summary>
+    /// Hosts a <see cref="FloatButton"/> in the floating layer above the content.
+    /// </summary>
+    /// <param name="button">The button to host.</param>
+    public void AddFloatButton(FloatButton button)
+    {
+        ArgumentNullException.ThrowIfNull(button);
+
+        if (!_floatButtonLayer.Children.Contains(button))
+        {
+            _floatButtonLayer.Children.Add(button);
+        }
+
+        UpdateFloatButton(button);
+    }
+
+    /// <summary>
+    /// Removes a <see cref="FloatButton"/> from the floating layer.
+    /// </summary>
+    /// <param name="button">The button to remove.</param>
+    public void RemoveFloatButton(FloatButton button)
+    {
+        ArgumentNullException.ThrowIfNull(button);
+        _floatButtonLayer.Children.Remove(button);
+    }
+
+    /// <summary>
+    /// Re-applies placement and margin for a hosted floating button.
+    /// </summary>
+    /// <param name="button">The button to refresh.</param>
+    public void UpdateFloatButton(FloatButton button)
+    {
+        ArgumentNullException.ThrowIfNull(button);
+
+        button.Margin = button.GlobalMargin;
+        (button.HorizontalAlignment, button.VerticalAlignment) = button.Placement switch
+        {
+            AntdFloatButtonPlacement.TopLeft => (HorizontalAlignment.Left, VerticalAlignment.Top),
+            AntdFloatButtonPlacement.TopRight => (HorizontalAlignment.Right, VerticalAlignment.Top),
+            AntdFloatButtonPlacement.BottomLeft => (HorizontalAlignment.Left, VerticalAlignment.Bottom),
+            _ => (HorizontalAlignment.Right, VerticalAlignment.Bottom),
+        };
     }
 
     /// <summary>

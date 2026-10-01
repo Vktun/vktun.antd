@@ -115,4 +115,19 @@
                      antd|Button[Status=Error][Type=Primary]">
     <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
   </Style>
+
+  <!-- FloatButton -->
+  <Style Selector="antd|FloatButton">
+    <Setter Property="Width" Value="48" />
+    <Setter Property="Height" Value="48" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="24" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="antd|FloatButton[Shape=Square]">
+    <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Md}" />
+  </Style>
 </Styles>

@@ -453,6 +453,33 @@ public sealed class AvaloniaControlsTests
     }
 
     [TestMethod]
+    public void OverlayHost_FloatButtonPlacementShouldFollowPlacementProperty()
+    {
+        var root = new global::Avalonia.Controls.Grid();
+        var host = OverlayHost.Attach(root);
+        var button = new FloatButton
+        {
+            Placement = AntdFloatButtonPlacement.TopLeft,
+            GlobalMargin = new global::Avalonia.Thickness(8),
+        };
+
+        host.AddFloatButton(button);
+
+        button.HorizontalAlignment.Should().Be(global::Avalonia.Layout.HorizontalAlignment.Left);
+        button.VerticalAlignment.Should().Be(global::Avalonia.Layout.VerticalAlignment.Top);
+        button.Margin.Should().Be(new global::Avalonia.Thickness(8));
+
+        button.Placement = AntdFloatButtonPlacement.BottomRight;
+        host.UpdateFloatButton(button);
+
+        button.HorizontalAlignment.Should().Be(global::Avalonia.Layout.HorizontalAlignment.Right);
+        button.VerticalAlignment.Should().Be(global::Avalonia.Layout.VerticalAlignment.Bottom);
+
+        host.RemoveFloatButton(button);
+        button.Parent.Should().NotBeSameAs(host);
+    }
+
+    [TestMethod]
     public void InputNumber_ShouldCoerceWhenSetThroughStyledProperty()
     {
         // Bindings and style setters bypass CLR wrappers; coercion must still apply.
