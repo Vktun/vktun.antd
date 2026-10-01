@@ -79,4 +79,36 @@
   <Style Selector="antd|Switch:checked">
     <Setter Property="Background" Value="{DynamicResource Antd.Brush.Primary}" />
   </Style>
+
+  <!-- DatePicker (native picker with antd surface) -->
+  <Style Selector="antd|DatePicker">
+    <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Md}" />
+  </Style>
+
+  <Style Selector="antd|DatePicker[Status=Error]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+
+  <Style Selector="antd|DatePicker[Status=Warning]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Warning}" />
+  </Style>
+
+  <Style Selector="antd|DatePicker[Status=Success]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Success}" />
+  </Style>
+
+  <Style Selector="antd|DatePicker[Variant=Filled]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillQuaternary}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="antd|DatePicker[Variant=Borderless]">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
 </Styles>
