@@ -79,9 +79,20 @@ public class Row : Panel
         DependencyProperty.Register(nameof(Align), typeof(VerticalAlignment), typeof(Row),
             new FrameworkPropertyMetadata(VerticalAlignment.Top, FrameworkPropertyMetadataOptions.AffectsArrange));
 
+    private List<RowLine>? _measuredLines;
+    private double _measuredWidth;
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var lines = BuildLines(availableSize, measureChildren: true);
+
+        // Cache the measured line layout: arrange runs right after measure with
+        // the same width, so rebuilding all lines on every arrange pass (e.g.
+        // during window resize) is wasted allocation. Width mismatches fall
+        // back to a rebuild below.
+        _measuredLines = lines;
+        _measuredWidth = double.IsInfinity(availableSize.Width) ? double.PositiveInfinity : availableSize.Width;
+
         var desiredHeight = 0d;
         foreach (var line in lines)
         {
@@ -93,7 +104,10 @@ public class Row : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var lines = BuildLines(finalSize, measureChildren: false);
+        var arrangeWidth = double.IsInfinity(finalSize.Width) ? double.PositiveInfinity : finalSize.Width;
+        var lines = _measuredLines is not null && _measuredWidth == arrangeWidth
+            ? _measuredLines
+            : BuildLines(finalSize, measureChildren: false);
         var y = 0d;
         foreach (var line in lines)
         {
