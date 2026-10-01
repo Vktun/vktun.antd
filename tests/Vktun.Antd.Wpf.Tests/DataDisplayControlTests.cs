@@ -248,4 +248,45 @@ public sealed class DataDisplayControlTests
             }
         });
     }
+
+    [TestMethod]
+    public void Tag_PresetColors_ShouldApplyTokenBrushesFromTemplate()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+
+            var tag = new Tag { Content = "preset" };
+            var window = CreateWindow(tag);
+            try
+            {
+                window.Show();
+                WpfTestHost.Pump();
+
+                var root = FindVisualChildren<Border>(tag).FirstOrDefault(static b => b.Name == "Root");
+                root.Should().NotBeNull("the antd template defines Root");
+
+                foreach (var (color, key) in new (AntdTagColor, string)[]
+                         {
+                             (AntdTagColor.Blue, "Antd.Brush.Tag.Blue.Background"),
+                             (AntdTagColor.Green, "Antd.Brush.Tag.Green.Background"),
+                             (AntdTagColor.Red, "Antd.Brush.Tag.Red.Background"),
+                             (AntdTagColor.Gold, "Antd.Brush.Tag.Gold.Background"),
+                             (AntdTagColor.Volcano, "Antd.Brush.Tag.Volcano.Background"),
+                         })
+                {
+                    tag.Color = color;
+                    WpfTestHost.Pump();
+
+                    var expected = (SolidColorBrush)System.Windows.Application.Current.Resources[key];
+                    var actual = root!.Background.Should().BeOfType<SolidColorBrush>().Subject;
+                    actual.Color.Should().Be(expected.Color, $"preset {color} should paint from token {key}");
+                }
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
 }

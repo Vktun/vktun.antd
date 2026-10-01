@@ -232,15 +232,17 @@ AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new Ant
 
 Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空间为准）：
 
-- 通用：`Button`、`IconButton`（已废弃）、`Typography`、`FloatButton`、`Tag`。
+- 通用：`Button`、`IconButton`（已废弃）、`Typography`、`FloatButton`、`Tag`（13 个预设色走 Core token）。
 - 布局：`Divider`、`Grid`、`Space`、`Flex`、`Layout`、`Splitter`。
-- 导航：`Breadcrumb`、`Dropdown`、`Menu`、`Pagination`、`Steps`、`Tabs`、`TabPane`。
+- 导航：`Breadcrumb`、`Dropdown`（Flyout 弹出）+ `DropdownMenu`/`DropdownItem`、`Menu`（内联手风琴）+ `MenuItem`/`Submenu`、`Pagination`、`Steps` + `Step`、`Tabs` + `TabPane`。
 - 数据录入：`Checkbox`、`Input`、`PasswordInput`、`InputNumber`、`ComboBox`、`DatePicker`、`Form`、`Radio`、`Slider`。
-- 数据展示：`Avatar`、`Badge`、`Card`、`Collapse`、`Descriptions`、`Empty`、`List`、`Tooltip`、`Table`、`Timeline`、`Calendar`、`Segmented`、`Statistic`。
-- 反馈：`Alert`、`Drawer`、`Message`、`Modal`、`Notification`、`Popconfirm`、`Progress`、`Result`、`Skeleton`、`Spin`、`Watermark`。
+- 数据展示：`Avatar`、`Badge`、`Card`、`Collapse` + `CollapsePanel`（手风琴）、`Descriptions`、`Empty`、`List`、`Tooltip`、`Table`、`Timeline` + `TimelineItem`、`Calendar`、`Segmented`、`Statistic`。
+- 反馈：`Alert`、`Drawer`（开合 + 四向放置）、`Message`、`Modal`、`Notification`、`Popconfirm`（确认气泡）、`Progress`、`Result`、`Skeleton`、`Spin`、`Watermark`（平铺水印）。
 
-注意：WPF 版中的 `Row`/`Col`、`Select`、`RangePicker`、`Popover`、`TypographyTitle/Text/Paragraph`、
-`MenuItem`/`Submenu` 等尚未在 Avalonia 包中提供同名实现；Avalonia sample 对这些项使用原生控件或组合控件做原生适配展示。
+Avalonia 版的行为说明：`Dropdown`/`Popconfirm` 基于 Avalonia `Flyout`（自动获得定位与点击外部关闭）；
+`Menu` 为内联手风琴模式（WPF 版的弹出式子菜单未移植）；`FloatButton` 通过 `OverlayHost` 浮动层钉边；
+主题切换会同步 `Application.RequestedThemeVariant`，让 FluentTheme 原生控件跟随明暗。
+尚未移植的 WPF 项：`Row`/`Col`、`Select`、`RangePicker`、`Popover`、`TypographyTitle/Text/Paragraph` 等。
 另外 Avalonia `Menu` 的配色属性为 `MenuTheme`（避免与 `TemplatedControl.Theme` 冲突）。
 
 ## 构建和测试
