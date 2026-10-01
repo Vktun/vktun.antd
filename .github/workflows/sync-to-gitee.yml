@@ -21,7 +21,9 @@ jobs:
     - name: Mirror to Gitee via SSH
       uses: wearerequired/git-mirror-action@v1.2.0
       env:
-        SSH_PRIVATE_KEY: ${{ secrets.GITEE_PRIVIATE_KEY }}
+        # Prefer the corrected secret name; fall back to the legacy
+        # GITEE_PRIVIATE_KEY spelling until it is replaced in repo settings.
+        SSH_PRIVATE_KEY: ${{ secrets.GITEE_PRIVATE_KEY || secrets.GITEE_PRIVIATE_KEY }}
       with:
         source-repo: "https://github.com/${{ github.repository }}.git"
         destination-repo: "git@gitee.com:${{ env.GITEE_REPO }}.git"

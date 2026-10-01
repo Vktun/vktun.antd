@@ -13,6 +13,9 @@
     <RepositoryUrl>https://github.com/vktun/vktun.antd</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
 
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageIconUrl>https://github.com/Vktun/vktun.antd/raw/main/assets/icon.png</PackageIconUrl>
+
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
@@ -20,8 +23,9 @@
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(IsPackable)' != 'false'">
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All" />
+    <None Include="$(MSBuildThisFileDirectory)assets\icon.png" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
 </Project>
