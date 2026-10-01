@@ -125,13 +125,6 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:Spin}">
-                    <ControlTemplate.Resources>
-                        <Storyboard x:Key="SpinRotationStoryboard" RepeatBehavior="Forever">
-                            <DoubleAnimation Storyboard.TargetName="SpinnerRotate"
-                                             Storyboard.TargetProperty="Angle"
-                                             From="0" To="360" Duration="0:0:1" />
-                        </Storyboard>
-                    </ControlTemplate.Resources>
                     <Grid>
                         <!-- Content Layer -->
                         <ContentPresenter x:Name="ContentPresenter"
@@ -150,15 +143,26 @@
                                 <!-- Default Spinner -->
                                 <Grid x:Name="DefaultSpinner" Width="32" Height="32">
                                     <Ellipse Width="32" Height="32" Stroke="{DynamicResource Antd.Brush.Border}" StrokeThickness="3" />
-                                    <Path Fill="{DynamicResource Antd.Brush.Primary}">
+                                    <Path Fill="{DynamicResource Antd.Brush.Primary}"
+                                          RenderTransformOrigin="0.5,0.5">
+                                        <Path.RenderTransform>
+                                            <RotateTransform x:Name="SpinnerRotate" Angle="0" />
+                                        </Path.RenderTransform>
                                         <Path.Data>
-                                            <PathGeometry Figures="M16 0 A16 16 0 0 1 32 16">
-                                                <PathGeometry.Transform>
-                                                    <RotateTransform x:Name="SpinnerRotate" CenterX="16" CenterY="16" Angle="0" />
-                                                </PathGeometry.Transform>
-                                            </PathGeometry>
+                                            <PathGeometry Figures="M16 0 A16 16 0 0 1 32 16" />
                                         </Path.Data>
                                     </Path>
+                                <Grid.Triggers>
+                                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                        <BeginStoryboard x:Name="SpinLoadedBegin">
+                                            <Storyboard RepeatBehavior="Forever">
+                                                <DoubleAnimation Storyboard.TargetName="SpinnerRotate"
+                                                                 Storyboard.TargetProperty="Angle"
+                                                                 From="0" To="360" Duration="0:0:1" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Grid.Triggers>
                                 </Grid>
 
                                 <!-- Custom Indicator -->
@@ -179,18 +183,16 @@
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <!-- Start the storyboard once loaded so a default-spinning control animates
-                             immediately; trigger enter actions alone do not fire on template apply. -->
-                        <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                            <BeginStoryboard x:Name="SpinLoadedBegin"
-                                             Storyboard="{StaticResource SpinRotationStoryboard}" />
-                        </EventTrigger>
-
                         <!-- IsSpinning Trigger -->
                         <Trigger Property="IsSpinning" Value="True">
                             <Trigger.EnterActions>
-                                <BeginStoryboard x:Name="SpinResumeBegin"
-                                                 Storyboard="{StaticResource SpinRotationStoryboard}" />
+                                <BeginStoryboard x:Name="SpinResumeBegin">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="SpinnerRotate"
+                                                         Storyboard.TargetProperty="Angle"
+                                                         From="0" To="360" Duration="0:0:1" />
+                                    </Storyboard>
+                                </BeginStoryboard>
                             </Trigger.EnterActions>
                             <Trigger.ExitActions>
                                 <StopStoryboard BeginStoryboardName="SpinResumeBegin" />
