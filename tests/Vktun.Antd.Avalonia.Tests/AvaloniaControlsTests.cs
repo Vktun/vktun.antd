@@ -428,6 +428,31 @@ public sealed class AvaloniaControlsTests
     }
 
     [TestMethod]
+    public void Watermark_ShouldRoundTripPropertiesWithWpfDefaults()
+    {
+        var watermark = new Watermark
+        {
+            Text = "Vktun.Antd",
+            Angle = -30d,
+            GapX = 220d,
+            GapY = 140d,
+            Content = "body",
+        };
+
+        watermark.Text.Should().Be("Vktun.Antd");
+        watermark.Angle.Should().Be(-30d);
+        watermark.GapX.Should().Be(220d);
+        watermark.GapY.Should().Be(140d);
+
+        var defaults = new Watermark();
+        defaults.Angle.Should().Be(-24d);
+        defaults.GapX.Should().Be(180d);
+        defaults.GapY.Should().Be(120d);
+        defaults.Opacity.Should().Be(0.12d);
+        defaults.FontSize.Should().Be(18d);
+    }
+
+    [TestMethod]
     public void InputNumber_ShouldCoerceWhenSetThroughStyledProperty()
     {
         // Bindings and style setters bypass CLR wrappers; coercion must still apply.

@@ -178,6 +178,21 @@
         </Setter.Value>
       </Setter>
     </ControlTheme>
+  
+    <!-- Watermark: content with a tiled text layer above it. -->
+    <ControlTheme x:Key="{x:Type antd:Watermark}" TargetType="antd:Watermark">
+      <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Panel>
+              <ContentPresenter />
+              <Border x:Name="PART_WatermarkLayer" IsHitTestVisible="False" />
+            </Panel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </ControlTheme>
   </Styles.Resources>
   <!-- Tag -->
   <Style Selector="antd|Tag">

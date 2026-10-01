@@ -183,7 +183,7 @@ public static class CatalogControlCatalog
             Compatible("feedback", "Result", "Result", "Avalonia 同名控件，保留 Status 与 Title。", ResultPreview),
             Compatible("feedback", "Skeleton", "Skeleton", "Avalonia 同名控件，保留 Active。", SkeletonPreview),
             Compatible("feedback", "Spin", "Spin", "Avalonia 同名控件，保留 IsSpinning 与 Tip。", SpinPreview),
-            Compatible("feedback", "Watermark", "Watermark", "Avalonia 同名控件，保留 Text 与 Content。", WatermarkPreview),
+            Compatible("feedback", "Watermark", "Watermark", "Avalonia 同名控件，支持 Text、Angle、GapX、GapY 的平铺水印。", WatermarkPreview),
         ];
     }
 
@@ -1241,7 +1241,23 @@ public static class CatalogControlCatalog
 
     private static Control WatermarkPreview()
     {
-        return new Watermark { Text = "Vktun", Content = "Watermark content" };
+        return new Watermark
+        {
+            Text = "Vktun.Antd",
+            Content = new Border
+            {
+                Width = 280,
+                Height = 120,
+                CornerRadius = new global::Avalonia.CornerRadius(8),
+                Background = BrushFor(AntdResourceKeys.BrushBgContainer, "#FFFFFF"),
+                Child = new global::Avalonia.Controls.TextBlock
+                {
+                    Text = "Protected content",
+                    Margin = new global::Avalonia.Thickness(16),
+                    VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+                },
+            },
+        };
     }
 
     private static Control Inline(params Control[] controls)
