@@ -298,7 +298,7 @@ public class InputNumber : Control
         e.Handled = true;
     }
 
-    private void CommitText()
+    internal void CommitText()
     {
         if (_textBox is null)
         {

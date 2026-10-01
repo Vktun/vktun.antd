@@ -13,7 +13,7 @@ namespace Vktun.Antd.Wpf.Sample;
 public partial class MainWindow : Window
 {
     private readonly ResourceDictionary _sceneOverrides = new();
-    private readonly List<ThemePreset> _themePresets = CreateThemePresets();
+    internal readonly List<ThemePreset> _themePresets = CreateThemePresets();
     private readonly Dictionary<string, UserControl> _pageCache = new();
     private readonly List<CatalogNavigationItem> _navigationItems = CreateNavigationItems();
 
@@ -61,7 +61,7 @@ public partial class MainWindow : Window
         NavigateTo(item.Key);
     }
 
-    private void ApplyPreset(ThemePreset preset)
+    internal void ApplyPreset(ThemePreset preset)
     {
         if (Application.Current is null)
         {
@@ -596,7 +596,7 @@ public partial class MainWindow : Window
         return Color.FromArgb((byte)Math.Clamp(opacity * 255d, 0d, 255d), color.R, color.G, color.B);
     }
 
-    private enum ThemePresetKind
+    internal enum ThemePresetKind
     {
         Default,
         Dark,
@@ -609,7 +609,7 @@ public partial class MainWindow : Window
         Geek,
     }
 
-    private enum ThemeSceneKind
+    internal enum ThemeSceneKind
     {
         Neutral,
         DarkConsole,
@@ -620,7 +620,7 @@ public partial class MainWindow : Window
         Cyber,
     }
 
-    private enum ThemePatternKind
+    internal enum ThemePatternKind
     {
         None,
         Grid,
@@ -628,7 +628,7 @@ public partial class MainWindow : Window
         Matrix,
     }
 
-    private sealed class ThemePreset(
+    internal sealed class ThemePreset(
         ThemePresetKind kind,
         ThemeSceneKind sceneKind,
         ThemePatternKind patternKind,

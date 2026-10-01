@@ -110,8 +110,8 @@ public class Tabs : Control
     private bool _isSynchronizingSelection;
     private FrameworkElement? _tabContentHost;
     private ItemsControl? _tabHeadersItemsControl;
-    private Border? _activeIndicator;
-    private TranslateTransform? _activeIndicatorTransform;
+    internal Border? _activeIndicator;
+    internal TranslateTransform? _activeIndicatorTransform;
     private WeakReference<Button>? _cachedHeaderButton;
     private double _indicatorX = double.NaN;
     private double _indicatorWidth = double.NaN;
@@ -800,7 +800,7 @@ public class Tabs : Control
         _indicatorWidth = targetWidth;
     }
 
-    private void ResetActiveIndicator()
+    internal void ResetActiveIndicator()
     {
         if (_activeIndicator is null || _activeIndicatorTransform is null)
         {

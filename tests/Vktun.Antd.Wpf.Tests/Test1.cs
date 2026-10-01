@@ -67,20 +67,9 @@ public class AntdThemeTests
 
             try
             {
-                var themePresetsField = typeof(Vktun.Antd.Wpf.Sample.MainWindow).GetField("_themePresets", BindingFlags.Instance | BindingFlags.NonPublic);
-                themePresetsField.Should().NotBeNull();
+                var geekPreset = window._themePresets.First(static preset => preset.Kind.ToString() == "Geek");
 
-                var geekPreset = ((IEnumerable)themePresetsField!.GetValue(window)!)
-                    .Cast<object>()
-                    .First(static preset =>
-                    {
-                        var kind = preset.GetType().GetProperty("Kind", BindingFlags.Instance | BindingFlags.Public);
-                        return string.Equals(kind?.GetValue(preset)?.ToString(), "Geek", StringComparison.Ordinal);
-                    });
-
-                var applyPresetMethod = typeof(Vktun.Antd.Wpf.Sample.MainWindow).GetMethod("ApplyPreset", BindingFlags.Instance | BindingFlags.NonPublic);
-                applyPresetMethod.Should().NotBeNull();
-                applyPresetMethod!.Invoke(window, [geekPreset]);
+                window.ApplyPreset(geekPreset);
 
                 var bodyText = ((SolidColorBrush)Application.Current.Resources[AntdResourceKeys.BrushText]).Color;
                 var secondaryText = ((SolidColorBrush)Application.Current.Resources[AntdResourceKeys.BrushTextSecondary]).Color;
@@ -1154,17 +1143,12 @@ public class AntdThemeTests
                 Opacity = 0.95,
                 RenderTransform = frozenTransform,
             };
-            var tabs = new Tabs();
-            var activeIndicatorField = typeof(Tabs).GetField("_activeIndicator", BindingFlags.Instance | BindingFlags.NonPublic);
-            activeIndicatorField.Should().NotBeNull();
-            activeIndicatorField!.SetValue(tabs, indicator);
-            var activeIndicatorTransformField = typeof(Tabs).GetField("_activeIndicatorTransform", BindingFlags.Instance | BindingFlags.NonPublic);
-            activeIndicatorTransformField.Should().NotBeNull();
-            activeIndicatorTransformField!.SetValue(tabs, frozenTransform);
-            var resetActiveIndicator = typeof(Tabs).GetMethod("ResetActiveIndicator", BindingFlags.Instance | BindingFlags.NonPublic);
-            resetActiveIndicator.Should().NotBeNull();
-
-            resetActiveIndicator!.Invoke(tabs, null);
+            var tabs = new Tabs
+            {
+                _activeIndicator = indicator,
+                _activeIndicatorTransform = frozenTransform,
+            };
+            tabs.ResetActiveIndicator();
 
             var transform = indicator.RenderTransform.Should().BeOfType<TranslateTransform>().Subject;
             transform.IsFrozen.Should().BeFalse();
@@ -1192,9 +1176,7 @@ public class AntdThemeTests
 
     private static void CommitInputNumberText(InputNumber inputNumber)
     {
-        var commitTextMethod = typeof(InputNumber).GetMethod("CommitText", BindingFlags.Instance | BindingFlags.NonPublic);
-        commitTextMethod.Should().NotBeNull();
-        commitTextMethod!.Invoke(inputNumber, null);
+        inputNumber.CommitText();
 
         WpfTestHost.Pump();
     }
