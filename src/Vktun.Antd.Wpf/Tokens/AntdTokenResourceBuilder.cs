@@ -67,9 +67,9 @@ internal static class AntdTokenResourceBuilder
         dictionary[AntdResourceKeys.PaddingSm] = tokens.PaddingSm;
         dictionary[AntdResourceKeys.PaddingMd] = tokens.PaddingMd;
         dictionary[AntdResourceKeys.PaddingLg] = tokens.PaddingLg;
-        dictionary[AntdResourceKeys.ShadowCard] = CreateShadow(mode, 10d, 2d, 0.16d);
-        dictionary[AntdResourceKeys.ShadowPopup] = CreateShadow(mode, 16d, 4d, 0.22d);
-        dictionary[AntdResourceKeys.ShadowModal] = CreateShadow(mode, 26d, 8d, 0.28d);
+        AddShadow(dictionary, mode, AntdResourceKeys.ShadowCard, AntdShadowLevel.Card);
+        AddShadow(dictionary, mode, AntdResourceKeys.ShadowPopup, AntdShadowLevel.Popup);
+        AddShadow(dictionary, mode, AntdResourceKeys.ShadowModal, AntdShadowLevel.Modal);
 
         return dictionary;
     }
@@ -84,18 +84,19 @@ internal static class AntdTokenResourceBuilder
         dictionary[key] = AntdColorHelper.Brush(color);
     }
 
-    private static DropShadowEffect CreateShadow(AntdThemeMode mode, double blurRadius, double depth, double opacity)
+    private static void AddShadow(ResourceDictionary dictionary, AntdThemeMode mode, string key, AntdShadowLevel level)
     {
+        var spec = AntdShadows.Get(mode, level);
         var effect = new DropShadowEffect
         {
-            BlurRadius = blurRadius,
+            BlurRadius = spec.BlurRadius,
             Direction = 270d,
-            ShadowDepth = depth,
-            Opacity = mode == AntdThemeMode.Dark ? opacity * 0.8d : opacity,
+            ShadowDepth = spec.OffsetY,
+            Opacity = spec.Opacity,
             Color = Colors.Black,
         };
 
         effect.Freeze();
-        return effect;
+        dictionary[key] = effect;
     }
 }

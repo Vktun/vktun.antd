@@ -153,9 +153,9 @@ public sealed class AntdThemeResources : ResourceDictionary
         this[AntdResourceKeys.PaddingSm] = tokens.PaddingSm;
         this[AntdResourceKeys.PaddingMd] = tokens.PaddingMd;
         this[AntdResourceKeys.PaddingLg] = tokens.PaddingLg;
-        this[AntdResourceKeys.ShadowCard] = CreateShadow(tokens.ColorText, 0.10d, 0d, 6d, 16d);
-        this[AntdResourceKeys.ShadowPopup] = CreateShadow(tokens.ColorText, 0.14d, 0d, 8d, 24d);
-        this[AntdResourceKeys.ShadowModal] = CreateShadow(tokens.ColorText, 0.18d, 0d, 12d, 32d);
+        this[AntdResourceKeys.ShadowCard] = CreateShadow(_theme, AntdShadowLevel.Card);
+        this[AntdResourceKeys.ShadowPopup] = CreateShadow(_theme, AntdShadowLevel.Popup);
+        this[AntdResourceKeys.ShadowModal] = CreateShadow(_theme, AntdShadowLevel.Modal);
     }
 
     private void AddColor(string key, AntdColor color)
@@ -168,14 +168,15 @@ public sealed class AntdThemeResources : ResourceDictionary
         this[key] = AntdColorHelper.Brush(color);
     }
 
-    private static BoxShadows CreateShadow(AntdColor color, double opacity, double offsetX, double offsetY, double blur)
+    private static BoxShadows CreateShadow(AntdThemeMode mode, AntdShadowLevel level)
     {
+        // Shared Core spec so both platforms render matching elevations.
+        var spec = AntdShadows.Get(mode, level);
         return new BoxShadows(new BoxShadow
         {
-            Color = Color.FromArgb((byte)Math.Clamp(opacity * 255d, 0d, 255d), color.R, color.G, color.B),
-            OffsetX = offsetX,
-            OffsetY = offsetY,
-            Blur = blur,
+            Color = Color.FromArgb((byte)Math.Clamp(spec.Opacity * 255d, 0d, 255d), 0, 0, 0),
+            OffsetY = spec.OffsetY,
+            Blur = spec.BlurRadius,
         });
     }
 }
