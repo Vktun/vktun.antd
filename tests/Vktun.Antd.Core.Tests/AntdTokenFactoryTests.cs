@@ -273,4 +273,23 @@ public sealed class AntdTokenFactoryTests
             tokens.PaddingXs.Should().BeGreaterThanOrEqualTo(0);
         }
     }
+
+    [TestMethod]
+    public void Create_LightAndDark_ResolveDistinctSemanticSurfaceTokens()
+    {
+        var light = AntdTokenFactory.Create(AntdThemeMode.Light, AntdSeedToken.Default);
+        var dark = AntdTokenFactory.Create(AntdThemeMode.Dark, AntdSeedToken.Default);
+
+        light.ColorPrimaryBg.Should().NotBe(dark.ColorPrimaryBg);
+        light.ColorSuccessBg.Should().NotBe(dark.ColorSuccessBg);
+        light.ColorWarningBg.Should().NotBe(dark.ColorWarningBg);
+        light.ColorErrorBg.Should().NotBe(dark.ColorErrorBg);
+        light.ColorErrorBorder.Should().NotBe(dark.ColorErrorBorder);
+        light.ColorTooltipBg.Should().NotBe(dark.ColorTooltipBg);
+        light.ColorMarkBg.Should().NotBe(dark.ColorMarkBg);
+
+        // Light semantic tints stay bright; dark semantic tints stay low-luminance.
+        light.ColorPrimaryBg.R.Should().BeGreaterThan(200);
+        dark.ColorPrimaryBg.R.Should().BeLessThan(80);
+    }
 }

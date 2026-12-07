@@ -3,11 +3,12 @@
                     xmlns:local="clr-namespace:Vktun.Antd.Wpf"
                     xmlns:core="clr-namespace:Vktun.Antd;assembly=Vktun.Antd.Core">
 
-    <!-- Timeline Styles -->
+    <!-- Timeline Styles (Ant Design v5: hollow ring dots, clean spacing, visible pending tail) -->
     <Style TargetType="{x:Type local:TimelineItem}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource Antd.FocusVisualStyle}" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+        <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:TimelineItem}">
@@ -17,54 +18,51 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <!-- Label (Left) -->
+                        <!-- Label -->
                         <ContentPresenter x:Name="LabelPresenter"
                                           Grid.Column="0"
-                                          Margin="0,0,16,0"
+                                          Margin="0,0,16,18"
                                           VerticalAlignment="Top"
+                                          TextElement.Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}"
                                           Content="{TemplateBinding Label}" />
-                        <!-- Dot + Line -->
+                        <!-- Hollow Dot + Vertical Connector Line -->
                         <Grid Grid.Column="1" Margin="0,4,0,0">
-                            <!-- Dot -->
+                            <Border x:Name="LineBorder"
+                                    Width="2"
+                                    Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Stretch"
+                                    Margin="0,12,0,0" />
                             <Border x:Name="DotBorder"
                                     Width="10"
                                     Height="10"
-                                    Background="{DynamicResource Antd.Brush.Primary}"
-                                    BorderBrush="{DynamicResource Antd.Brush.Primary}"
+                                    Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}"
+                                    BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}"
                                     BorderThickness="2"
                                     CornerRadius="5"
-                                    VerticalAlignment="Top">
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    SnapsToDevicePixels="True">
                                 <ContentPresenter x:Name="CustomDot"
                                                   Content="{TemplateBinding Dot}" />
                             </Border>
-                            <!-- Line -->
-                            <Border x:Name="LineBorder"
-                                    Width="2"
-                                    Height="Auto"
-                                    Background="{DynamicResource Antd.Brush.BorderSecondary}"
-                                    Visibility="Visible"
-                                    VerticalAlignment="Stretch"
-                                    Margin="0,12,0,0" />
                         </Grid>
                         <!-- Content -->
                         <ContentPresenter x:Name="ContentPresenter"
                                           Grid.Column="2"
-                                          Margin="16,0,0,0"
+                                          Margin="14,0,0,18"
                                           VerticalAlignment="Top"
                                           Content="{TemplateBinding Content}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Color" Value="Red">
-                            <Setter TargetName="DotBorder" Property="Background" Value="{DynamicResource Antd.Brush.Error}" />
-                            <Setter TargetName="DotBorder" Property="BorderBrush" Value="{DynamicResource Antd.Brush.Error}" />
+                            <Setter TargetName="DotBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
                         </Trigger>
                         <Trigger Property="Color" Value="Green">
-                            <Setter TargetName="DotBorder" Property="Background" Value="{DynamicResource Antd.Brush.Success}" />
-                            <Setter TargetName="DotBorder" Property="BorderBrush" Value="{DynamicResource Antd.Brush.Success}" />
+                            <Setter TargetName="DotBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccess}}" />
                         </Trigger>
                         <Trigger Property="Color" Value="Gray">
-                            <Setter TargetName="DotBorder" Property="Background" Value="{DynamicResource Antd.Brush.TextTertiary}" />
-                            <Setter TargetName="DotBorder" Property="BorderBrush" Value="{DynamicResource Antd.Brush.TextTertiary}" />
+                            <Setter TargetName="DotBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextTertiary}}" />
                         </Trigger>
                         <Trigger Property="Dot" Value="{x:Null}">
                             <Setter TargetName="CustomDot" Property="Visibility" Value="Collapsed" />
@@ -74,12 +72,13 @@
                         </Trigger>
                         <Trigger Property="IsLast" Value="True">
                             <Setter TargetName="LineBorder" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ContentPresenter" Property="Margin" Value="14,0,0,0" />
                         </Trigger>
                         <Trigger Property="Position" Value="Right">
                             <Setter TargetName="LabelPresenter" Property="Grid.Column" Value="2" />
                             <Setter TargetName="ContentPresenter" Property="Grid.Column" Value="0" />
-                            <Setter TargetName="LabelPresenter" Property="Margin" Value="16,0,0,0" />
-                            <Setter TargetName="ContentPresenter" Property="Margin" Value="0,0,16,0" />
+                            <Setter TargetName="LabelPresenter" Property="Margin" Value="14,0,0,18" />
+                            <Setter TargetName="ContentPresenter" Property="Margin" Value="0,0,14,18" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -100,29 +99,29 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:Timeline}">
-                    <StackPanel Orientation="Vertical" Margin="0,0,0,20">
+                    <StackPanel Orientation="Vertical">
                         <ItemsPresenter />
-                        <!-- Pending Ghost -->
-                        <Grid x:Name="PendingContainer" Visibility="Collapsed">
+                        <!-- Pending Ghost Item -->
+                        <Grid x:Name="PendingContainer" Margin="0,12,0,0" Visibility="Visible">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <ContentPresenter Grid.Column="0"
-                                              Margin="0,0,16,0" />
                             <Border Grid.Column="1"
                                     Width="10"
                                     Height="10"
-                                    Background="{DynamicResource Antd.Brush.TextTertiary}"
-                                    BorderBrush="{DynamicResource Antd.Brush.TextTertiary}"
+                                    Margin="0,4,0,0"
+                                    Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}"
+                                    BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}"
                                     BorderThickness="2"
                                     CornerRadius="5"
                                     VerticalAlignment="Top">
                                 <ContentPresenter Content="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=PendingDot}" />
                             </Border>
                             <ContentPresenter Grid.Column="2"
-                                              Margin="16,0,0,0"
+                                              Margin="14,0,0,0"
+                                              TextElement.Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}"
                                               Content="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=Pending}" />
                         </Grid>
                     </StackPanel>
@@ -136,20 +135,22 @@
         </Setter>
     </Style>
 
-    <!-- List Styles -->
+    <!-- List Styles (Ant Design v5: visible Header/Footer/LoadMore, proper item padding) -->
     <Style TargetType="{x:Type local:ListItem}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource Antd.FocusVisualStyle}" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
-        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+        <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
+        <Setter Property="Padding" Value="16,12" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:ListItem}">
                     <Border x:Name="RootBorder"
                             Background="{TemplateBinding Background}"
                             Padding="{TemplateBinding Padding}"
-                            BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}"
-                            BorderThickness="0,0,0,1">
+                            BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
+                            BorderThickness="0,0,0,1"
+                            SnapsToDevicePixels="True">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -161,7 +162,9 @@
                                               Content="{TemplateBinding Content}" />
                             <ContentPresenter x:Name="ExtraPresenter"
                                               Grid.Column="1"
+                                              Margin="16,0,0,0"
                                               VerticalAlignment="Center"
+                                              TextElement.Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}"
                                               Content="{TemplateBinding Extra}" />
                         </Grid>
                     </Border>
@@ -177,7 +180,7 @@
                                 <Condition Property="IsHoverable" Value="True" />
                                 <Condition Property="IsMouseOver" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
                         </MultiTrigger>
                         <DataTrigger Binding="{Binding Split, RelativeSource={RelativeSource AncestorType=local:List}}" Value="False">
                             <Setter TargetName="RootBorder" Property="BorderThickness" Value="0" />
@@ -190,8 +193,8 @@
 
     <Style TargetType="{x:Type local:List}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource Antd.FocusVisualStyle}" />
-        <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
+        <Setter Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Template">
             <Setter.Value>
@@ -200,35 +203,41 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="8">
+                            CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}"
+                            ClipToBounds="True"
+                            SnapsToDevicePixels="True">
                         <StackPanel Orientation="Vertical">
                             <!-- Header -->
                             <Border x:Name="HeaderBorder"
-                                    Padding="12"
-                                    BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}"
+                                    Padding="16,12"
+                                    BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
                                     BorderThickness="0,0,0,1"
-                                    Visibility="Collapsed">
-                                <ContentPresenter Content="{TemplateBinding Header}" />
+                                    Visibility="Visible">
+                                <ContentPresenter Content="{TemplateBinding Header}"
+                                                  TextElement.FontWeight="SemiBold"
+                                                  TextElement.Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
                             </Border>
                             <!-- Items -->
-                            <ItemsPresenter Margin="0,12,0,0" />
+                            <ItemsPresenter />
                             <!-- Footer -->
                             <Border x:Name="FooterBorder"
-                                    Padding="12"
-                                    Margin="0,12,0,0"
-                                    Visibility="Collapsed">
-                                <ContentPresenter Content="{TemplateBinding Footer}" />
+                                    Padding="16,12"
+                                    BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
+                                    BorderThickness="0,1,0,0"
+                                    Visibility="Visible">
+                                <ContentPresenter Content="{TemplateBinding Footer}"
+                                                  TextElement.Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}" />
                             </Border>
                             <!-- Load More -->
                             <Border x:Name="LoadMoreBorder"
-                                    Padding="12"
-                                    Margin="0,12,0,0"
-                                    Visibility="Collapsed">
-                                <ContentPresenter Content="{TemplateBinding LoadMore}" />
+                                    Padding="16,12"
+                                    Visibility="Visible">
+                                <ContentPresenter HorizontalAlignment="Center" Content="{TemplateBinding LoadMore}" />
                             </Border>
                             <!-- Loading -->
                             <local:Spin x:Name="LoadingSpin"
-                                        Margin="0,12,0,12"
+                                        Margin="0,16"
+                                        HorizontalAlignment="Center"
                                         Visibility="Collapsed" />
                         </StackPanel>
                     </Border>
@@ -254,46 +263,64 @@
         </Setter>
     </Style>
 
-    <!-- Descriptions Styles -->
+    <!-- Descriptions Styles (Ant Design v5: visible Title/Extra, distinct Bordered vs unbordered cells) -->
     <Style x:Key="Antd.DescriptionLabelStyle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.TextTertiary}" />
-        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}" />
+        <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="Padding" Value="16,12" />
     </Style>
 
     <Style x:Key="Antd.DescriptionContentStyle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
         <Setter Property="Padding" Value="16,12" />
     </Style>
 
     <Style TargetType="{x:Type local:DescriptionItem}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource Antd.FocusVisualStyle}" />
         <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+        <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:DescriptionItem}">
-                    <Grid>
+                    <Grid SnapsToDevicePixels="True">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <!-- Label -->
                         <Border x:Name="LabelBorder"
                                 Grid.Column="0"
-                                Background="{DynamicResource Antd.Brush.FillSecondary}"
-                                Padding="16,12">
-                            <TextBlock Foreground="{DynamicResource Antd.Brush.TextTertiary}"
-                                       FontWeight="Medium"
+                                Background="Transparent"
+                                BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
+                                BorderThickness="0"
+                                Padding="0,8,8,8">
+                            <TextBlock x:Name="LabelText"
+                                       Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}"
+                                       VerticalAlignment="Center"
                                        Text="{Binding Label, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Border>
-                        <!-- Content -->
                         <Border x:Name="ContentBorder"
                                 Grid.Column="1"
-                                Background="{DynamicResource Antd.Brush.BgContainer}"
-                                Padding="16,12">
-                            <ContentPresenter Content="{TemplateBinding Content}" />
+                                Background="Transparent"
+                                BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
+                                BorderThickness="0"
+                                Padding="0,8,16,8">
+                            <ContentPresenter Content="{TemplateBinding Content}"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
                         </Border>
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Bordered, RelativeSource={RelativeSource AncestorType=local:Descriptions}}" Value="True">
+                            <Setter TargetName="LabelBorder" Property="MinWidth" Value="96" />
+                            <Setter TargetName="LabelBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillQuaternary}}" />
+                            <Setter TargetName="LabelBorder" Property="BorderThickness" Value="0,0,1,1" />
+                            <Setter TargetName="LabelBorder" Property="Padding" Value="16,12" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}" />
+                            <Setter TargetName="ContentBorder" Property="BorderThickness" Value="0,0,1,1" />
+                            <Setter TargetName="ContentBorder" Property="Padding" Value="16,12" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -319,28 +346,36 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:Descriptions}">
-                    <Border x:Name="RootBorder"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{DynamicResource Antd.Brush.Border}"
-                            BorderThickness="0"
-                            CornerRadius="8">
-                        <StackPanel Orientation="Vertical">
-                            <!-- Header -->
-                            <Grid x:Name="HeaderContainer" Margin="0,0,0,16">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <ContentPresenter x:Name="TitlePresenter"
-                                                  Grid.Column="0" />
-                                <ContentPresenter x:Name="ExtraPresenter"
-                                                  Grid.Column="2" />
-                            </Grid>
-                            <!-- Items Container -->
+                    <StackPanel Orientation="Vertical">
+                        <!-- Header -->
+                        <Grid x:Name="HeaderContainer" Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter x:Name="TitlePresenter"
+                                              Grid.Column="0"
+                                              VerticalAlignment="Center"
+                                              Content="{TemplateBinding Title}"
+                                              TextElement.FontSize="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeLarge}}"
+                                              TextElement.FontWeight="SemiBold"
+                                              TextElement.Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+                            <ContentPresenter x:Name="ExtraPresenter"
+                                              Grid.Column="1"
+                                              VerticalAlignment="Center"
+                                              Content="{TemplateBinding Extra}" />
+                        </Grid>
+                        <!-- Items Table Frame -->
+                        <Border x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
+                                BorderThickness="0"
+                                CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}"
+                                ClipToBounds="True"
+                                SnapsToDevicePixels="True">
                             <ItemsPresenter />
-                        </StackPanel>
-                    </Border>
+                        </Border>
+                    </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Title" Value="{x:Null}">
                             <Setter TargetName="TitlePresenter" Property="Visibility" Value="Collapsed" />
@@ -348,9 +383,17 @@
                         <Trigger Property="Extra" Value="{x:Null}">
                             <Setter TargetName="ExtraPresenter" Property="Visibility" Value="Collapsed" />
                         </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Title" Value="{x:Null}" />
+                                <Condition Property="Extra" Value="{x:Null}" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="HeaderContainer" Property="Visibility" Value="Collapsed" />
+                        </MultiTrigger>
                         <Trigger Property="Bordered" Value="True">
-                            <Setter TargetName="RootBorder" Property="BorderThickness" Value="1" />
-                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}" />
+                            <Setter TargetName="RootBorder" Property="BorderThickness" Value="1,1,0,0" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -358,9 +401,11 @@
         </Setter>
     </Style>
 
-    <!-- Tooltip Styles -->
+    <!-- Tooltip Style (Ant Design v5: dark surface with white text, themed presets) -->
     <Style TargetType="{x:Type local:Tooltip}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource Antd.FocusVisualStyle}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:Tooltip}">
@@ -373,42 +418,48 @@
                                AllowsTransparency="True"
                                PopupAnimation="Fade"
                                PlacementTarget="{Binding ElementName=TriggerContent}">
-                            <Border x:Name="TooltipBorder"
-                                    Background="#4B5563"
-                                    Padding="8,6"
-                                    CornerRadius="4"
-                                    Effect="{DynamicResource Antd.Shadow.Popup}">
-                                <Grid>
+                            <Decorator Margin="6,4,6,8">
+                                <Border x:Name="TooltipBorder"
+                                        Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushTooltipBg}}"
+                                        Padding="8,6"
+                                        CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusSmall}}"
+                                        Effect="{DynamicResource {x:Static core:AntdResourceKeys.ShadowPopup}}"
+                                        SnapsToDevicePixels="True">
                                     <ContentPresenter x:Name="TitlePresenter"
-                                                      Content="{TemplateBinding Title}" />
-                                    <!-- Arrow -->
-                                    <Path x:Name="ArrowPath"
-                                          Width="8"
-                                          Height="8"
-                                          Fill="#4B5563"
-                                          Data="M 0 8 L 4 0 L 8 8"
-                                          Visibility="Collapsed"
-                                          VerticalAlignment="Bottom"
-                                          Margin="0,-4,0,0" />
-                                </Grid>
-                            </Border>
+                                                      Content="{TemplateBinding Title}"
+                                                      TextElement.FontSize="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}"
+                                                      TextElement.Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                                </Border>
+                            </Decorator>
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="Arrow" Value="True">
-                            <Setter TargetName="ArrowPath" Property="Visibility" Value="Visible" />
-                        </Trigger>
                         <Trigger Property="Color" Value="Blue">
-                            <Setter TargetName="TooltipBorder" Property="Background" Value="{DynamicResource Antd.Brush.Primary}" />
-                            <Setter TargetName="ArrowPath" Property="Fill" Value="{DynamicResource Antd.Brush.Primary}" />
+                            <Setter TargetName="TooltipBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
                         </Trigger>
                         <Trigger Property="Color" Value="Green">
-                            <Setter TargetName="TooltipBorder" Property="Background" Value="{DynamicResource Antd.Brush.Success}" />
-                            <Setter TargetName="ArrowPath" Property="Fill" Value="{DynamicResource Antd.Brush.Success}" />
+                            <Setter TargetName="TooltipBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccess}}" />
                         </Trigger>
                         <Trigger Property="Color" Value="Red">
-                            <Setter TargetName="TooltipBorder" Property="Background" Value="{DynamicResource Antd.Brush.Error}" />
-                            <Setter TargetName="ArrowPath" Property="Fill" Value="{DynamicResource Antd.Brush.Error}" />
+                            <Setter TargetName="TooltipBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="Yellow">
+                            <Setter TargetName="TooltipBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarning}}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="Orange">
+                            <Setter TargetName="TooltipBorder" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Orange.Foreground}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="Pink">
+                            <Setter TargetName="TooltipBorder" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Pink.Foreground}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="Magenta">
+                            <Setter TargetName="TooltipBorder" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Magenta.Foreground}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="Volcano">
+                            <Setter TargetName="TooltipBorder" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Volcano.Foreground}" />
+                        </Trigger>
+                        <Trigger Property="Color" Value="Cyan">
+                            <Setter TargetName="TooltipBorder" Property="Background" Value="{DynamicResource Antd.Brush.Tag.Cyan.Foreground}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -416,8 +467,11 @@
         </Setter>
     </Style>
 
+    <!-- Popover Style (Ant Design v5: elevated surface with shadow gutter) -->
     <Style TargetType="{x:Type local:Popover}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource Antd.FocusVisualStyle}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:Popover}">
@@ -428,31 +482,38 @@
                                Placement="{TemplateBinding Placement}"
                                IsOpen="{TemplateBinding IsOpen}"
                                AllowsTransparency="True"
+                               HorizontalOffset="-8"
                                PopupAnimation="Fade"
                                PlacementTarget="{Binding ElementName=TriggerContent}">
-                            <Border x:Name="PopoverBorder"
-                                    Background="{DynamicResource Antd.Brush.BgContainer}"
-                                    BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}"
-                                    BorderThickness="1"
-                                    Padding="0"
-                                    CornerRadius="8"
-                                    MinWidth="{TemplateBinding OverlayMinWidth}"
-                                    MaxWidth="{TemplateBinding OverlayMaxWidth}"
-                                    Effect="{DynamicResource Antd.Shadow.Popup}">
-                                <StackPanel Orientation="Vertical">
-                                    <!-- Title -->
-                                    <Border x:Name="TitleBorder"
-                                            Padding="16,12"
-                                            BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}"
-                                            BorderThickness="0,0,0,1">
-                                        <ContentPresenter Content="{TemplateBinding Title}" />
-                                    </Border>
-                                    <!-- Content -->
-                                    <Border Padding="16,12">
-                                        <ContentPresenter Content="{TemplateBinding PopoverContent}" />
-                                    </Border>
-                                </StackPanel>
-                            </Border>
+                            <Decorator Margin="8,4,8,12">
+                                <Border x:Name="PopoverBorder"
+                                        Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgElevated}}"
+                                        BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
+                                        BorderThickness="1"
+                                        Padding="0"
+                                        CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}"
+                                        MinWidth="{TemplateBinding OverlayMinWidth}"
+                                        MaxWidth="{TemplateBinding OverlayMaxWidth}"
+                                        Effect="{DynamicResource {x:Static core:AntdResourceKeys.ShadowPopup}}"
+                                        SnapsToDevicePixels="True">
+                                    <StackPanel Orientation="Vertical">
+                                        <Border x:Name="TitleBorder"
+                                                Padding="14,10"
+                                                BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
+                                                BorderThickness="0,0,0,1">
+                                            <ContentPresenter Content="{TemplateBinding Title}"
+                                                              TextElement.FontSize="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}"
+                                                              TextElement.FontWeight="SemiBold"
+                                                              TextElement.Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+                                        </Border>
+                                        <Border Padding="14,12">
+                                            <ContentPresenter Content="{TemplateBinding PopoverContent}"
+                                                              TextElement.FontSize="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}"
+                                                              TextElement.Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                            </Decorator>
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -465,44 +526,52 @@
         </Setter>
     </Style>
 
-    <!-- FormItem Styles -->
+    <!-- FormItem Style (Ant Design v5: Horizontal & Vertical layout support, auto-collapse empty message) -->
     <Style TargetType="{x:Type local:FormItem}">
-        <Setter Property="Margin" Value="0,0,0,24" />
+        <Setter Property="Margin" Value="0,0,0,20" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:FormItem}">
                     <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition x:Name="LabelColumn" Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
+
                         <!-- Label -->
-                        <StackPanel Grid.Column="0"
+                        <StackPanel x:Name="LabelPanel"
+                                    Grid.Row="0"
+                                    Grid.Column="0"
                                     Orientation="Horizontal"
+                                    VerticalAlignment="Top"
                                     HorizontalAlignment="{Binding LabelAlign, RelativeSource={RelativeSource AncestorType=local:Form}}"
-                                    Margin="0,8,12,0">
-                            <!-- Required asterisk -->
+                                    Margin="0,10,12,0">
                             <TextBlock x:Name="RequiredMark"
                                        Text="*"
                                        Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}"
                                        Margin="0,0,4,0"
                                        Visibility="Collapsed" />
                             <TextBlock Text="{TemplateBinding Label}"
+                                       FontSize="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}"
                                        Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
                         </StackPanel>
-                        <!-- Content -->
-                        <Grid Grid.Column="1">
+
+                        <!-- Control & Validation Message -->
+                        <Grid x:Name="FieldContainer" Grid.Row="0" Grid.Column="1">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <ContentPresenter Grid.Row="0" />
-                            <!-- Error/Help message -->
                             <StackPanel x:Name="MessagePanel"
                                         Grid.Row="1"
                                         Orientation="Horizontal"
-                                        Margin="0,4,0,0">
-                                <!-- Feedback icon -->
+                                        Margin="0,4,0,0"
+                                        Visibility="Visible">
                                 <Path x:Name="FeedbackIcon"
                                       Width="14"
                                       Height="14"
@@ -511,14 +580,29 @@
                                       Stretch="Uniform" />
                                 <TextBlock x:Name="MessageText"
                                            Text="{TemplateBinding ErrorMessage}"
-                                           FontSize="12"
+                                           FontSize="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeSmall}}"
                                            Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}" />
                             </StackPanel>
                         </Grid>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Layout, RelativeSource={RelativeSource AncestorType=local:Form}}" Value="Vertical">
+                            <Setter TargetName="LabelColumn" Property="Width" Value="*" />
+                            <Setter TargetName="LabelPanel" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="LabelPanel" Property="HorizontalAlignment" Value="Left" />
+                            <Setter TargetName="LabelPanel" Property="Margin" Value="0,0,0,6" />
+                            <Setter TargetName="FieldContainer" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="FieldContainer" Property="Grid.Column" Value="0" />
+                            <Setter TargetName="FieldContainer" Property="Grid.ColumnSpan" Value="2" />
+                        </DataTrigger>
                         <Trigger Property="Required" Value="True">
                             <Setter TargetName="RequiredMark" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="ErrorMessage" Value="{x:Null}">
+                            <Setter TargetName="MessagePanel" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="ErrorMessage" Value="">
+                            <Setter TargetName="MessagePanel" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="ValidateStatus" Value="Error">
                             <Setter TargetName="MessageText" Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
@@ -541,12 +625,21 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:Form}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel>
-                            <ItemsPresenter />
-                        </StackPanel>
+                        <ItemsPresenter />
                     </ScrollViewer>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <Trigger Property="Layout" Value="Inline">
+                <Setter Property="ItemsPanel">
+                    <Setter.Value>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
     </Style>
 </ResourceDictionary>

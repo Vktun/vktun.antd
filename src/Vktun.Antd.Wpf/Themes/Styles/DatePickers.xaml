@@ -3,18 +3,11 @@
                     xmlns:local="clr-namespace:Vktun.Antd.Wpf"
                     xmlns:core="clr-namespace:Vktun.Antd;assembly=Vktun.Antd.Core"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-    <Style x:Key="Antd.InputBaseStyle" TargetType="Control">
-        <Setter Property="FocusVisualStyle" Value="{DynamicResource Antd.FocusVisualStyle}" />
-        <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
-        <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Border}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
-        <Setter Property="Padding" Value="12,0" />
-    </Style>
 
     <Style TargetType="DatePickerTextBox">
-        <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="0" />
@@ -33,9 +26,9 @@
     </Style>
 
     <Style x:Key="Antd.DatePicker.TriggerButtonStyle" TargetType="Button">
-        <Setter Property="Width" Value="28" />
-        <Setter Property="Height" Value="28" />
-        <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.TextTertiary}" />
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextTertiary}}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
@@ -46,16 +39,16 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Root"
                             Background="{TemplateBinding Background}"
-                            CornerRadius="{DynamicResource Antd.BorderRadius.Sm}">
+                            CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusSmall}}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.TextSecondary}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.FillTertiary}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillTertiary}}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -64,10 +57,10 @@
     </Style>
 
     <Style x:Key="Antd.CalendarNavigationButtonStyle" TargetType="Button">
-        <Setter Property="MinWidth" Value="30" />
-        <Setter Property="MinHeight" Value="30" />
-        <Setter Property="Padding" Value="7,4" />
-        <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.TextSecondary}" />
+        <Setter Property="MinWidth" Value="28" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
@@ -80,23 +73,25 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{DynamicResource Antd.BorderRadius.Sm}">
+                            CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusSmall}}">
                         <ContentPresenter HorizontalAlignment="Center"
                                           VerticalAlignment="Center"
                                           RecognizesAccessKey="True" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.FillTertiary}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillTertiary}}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Antd.Brush.Primary}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.56" />
+                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -106,13 +101,14 @@
 
     <Style x:Key="Antd.CalendarButtonStyle" TargetType="CalendarButton">
         <Setter Property="MinWidth" Value="56" />
-        <Setter Property="MinHeight" Value="36" />
-        <Setter Property="Padding" Value="10,7" />
-        <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CalendarButton">
@@ -122,29 +118,31 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{DynamicResource Antd.BorderRadius.Sm}">
+                            CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusSmall}}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.FillTertiary}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillTertiary}}" />
                         </Trigger>
                         <Trigger Property="HasSelectedDays" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.BgSpotlight}" />
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Primary}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryBg}}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryBorder}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
                         </Trigger>
                         <Trigger Property="IsInactive" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.TextTertiary}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextTertiary}}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.56" />
+                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -154,67 +152,60 @@
 
     <Style x:Key="Antd.CalendarDayButtonStyle" TargetType="CalendarDayButton">
         <Setter Property="MinWidth" Value="34" />
-        <Setter Property="MinHeight" Value="32" />
-        <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="FontSize" Value="{DynamicResource Antd.FontSize.Small}" />
+        <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeSmall}}" />
+        <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CalendarDayButton">
-                    <Grid Margin="1.5">
-                        <Border x:Name="TodayBorder"
-                                CornerRadius="{DynamicResource Antd.BorderRadius.Sm}"
-                                BorderBrush="Transparent"
-                                BorderThickness="1.2" />
+                    <Grid Margin="2">
                         <Border x:Name="Root"
-                                Margin="2"
+                                MinWidth="24"
+                                MinHeight="24"
                                 Background="Transparent"
                                 BorderBrush="Transparent"
                                 BorderThickness="1"
-                                CornerRadius="{DynamicResource Antd.BorderRadius.Sm}" />
+                                CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusSmall}}"
+                                SnapsToDevicePixels="True" />
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
                         </Trigger>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="TodayBorder" Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
-                        </Trigger>
-                        <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.Primary}" />
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Antd.Brush.Primary}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
-                            <Setter Property="FontWeight" Value="SemiBold" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
                         </Trigger>
                         <Trigger Property="IsToday" Value="True">
-                            <Setter TargetName="TodayBorder" Property="BorderBrush" Value="{DynamicResource Antd.Brush.Primary}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
                         </Trigger>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="IsSelected" Value="True" />
-                                <Condition Property="IsToday" Value="True" />
-                            </MultiTrigger.Conditions>
-                            <Setter TargetName="TodayBorder" Property="BorderBrush" Value="{DynamicResource Antd.Brush.White}" />
-                        </MultiTrigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="IsSelected" Value="True" />
                                 <Condition Property="IsMouseOver" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.PrimaryActive}" />
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryActive}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
                         </MultiTrigger>
                         <Trigger Property="IsInactive" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.TextTertiary}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextTertiary}}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.38" />
+                            <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -227,23 +218,20 @@
     <Style TargetType="CalendarDayButton" BasedOn="{StaticResource Antd.CalendarDayButtonStyle}" />
 
     <Style x:Key="Antd.CalendarItemStyle" TargetType="CalendarItem">
-        <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgElevated}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
+        <Setter Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgElevated}}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CalendarItem">
                     <ControlTemplate.Resources>
-                        <DataTemplate x:Key="DayTitleTemplate">
-                            <Border Margin="2,0,2,8"
-                                    Padding="0,6"
-                                    Background="{DynamicResource Antd.Brush.FillQuaternary}"
-                                    CornerRadius="{DynamicResource Antd.BorderRadius.Sm}">
+                        <DataTemplate x:Key="{x:Static CalendarItem.DayTitleTemplateResourceKey}">
+                            <Border Margin="2,2,2,6" Padding="0,4">
                                 <TextBlock HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
-                                           Foreground="{DynamicResource Antd.Brush.TextSecondary}"
-                                           FontSize="{DynamicResource Antd.FontSize.Small}"
-                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}"
+                                           FontSize="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeSmall}}"
+                                           FontWeight="Medium"
                                            Text="{Binding}" />
                             </Border>
                         </DataTemplate>
@@ -251,15 +239,16 @@
                     <Border Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{DynamicResource Antd.BorderRadius.Md}">
+                            CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}">
                         <Grid x:Name="PART_Root" Margin="2">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
-                                <RowDefinition Height="10" />
+                                <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <Grid Margin="2,2,2,0">
+                            <!-- Antd Calendar Header Bar -->
+                            <Grid Margin="2,2,2,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
@@ -267,44 +256,52 @@
                                 </Grid.ColumnDefinitions>
 
                                 <Button x:Name="PART_PreviousButton"
-                                        Width="30"
-                                        Height="30"
+                                        Width="28"
+                                        Height="28"
                                         Style="{StaticResource Antd.CalendarNavigationButtonStyle}">
-                                    <Path Width="8"
-                                          Height="12"
-                                          Stretch="Fill"
+                                    <Path Width="7"
+                                          Height="11"
+                                          Stretch="Uniform"
                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                          StrokeThickness="1.6"
+                                          StrokeThickness="1.5"
                                           StrokeStartLineCap="Round"
                                           StrokeEndLineCap="Round"
-                                          Data="M 7 1 L 1 6 L 7 11" />
+                                          StrokeLineJoin="Round"
+                                          Data="M 6 1 L 1 5.5 L 6 10" />
                                 </Button>
 
                                 <Button x:Name="PART_HeaderButton"
                                         Grid.Column="1"
-                                        Margin="10,0"
+                                        Margin="8,0"
                                         HorizontalAlignment="Stretch"
                                         Style="{StaticResource Antd.CalendarNavigationButtonStyle}"
-                                        Background="{DynamicResource Antd.Brush.FillQuaternary}"
-                                        BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}"
+                                        Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillQuaternary}}"
+                                        BorderBrush="Transparent"
                                         FontWeight="SemiBold"
-                                        Foreground="{DynamicResource Antd.Brush.Text}" />
+                                        Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
 
                                 <Button x:Name="PART_NextButton"
                                         Grid.Column="2"
-                                        Width="30"
-                                        Height="30"
+                                        Width="28"
+                                        Height="28"
                                         Style="{StaticResource Antd.CalendarNavigationButtonStyle}">
-                                    <Path Width="8"
-                                          Height="12"
-                                          Stretch="Fill"
+                                    <Path Width="7"
+                                          Height="11"
+                                          Stretch="Uniform"
                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                          StrokeThickness="1.6"
+                                          StrokeThickness="1.5"
                                           StrokeStartLineCap="Round"
                                           StrokeEndLineCap="Round"
-                                          Data="M 1 1 L 7 6 L 1 11" />
+                                          StrokeLineJoin="Round"
+                                          Data="M 1 1 L 6 5.5 L 1 10" />
                                 </Button>
                             </Grid>
+
+                            <!-- Header Divider -->
+                            <Border Grid.Row="1"
+                                    Height="1"
+                                    Margin="0,0,0,6"
+                                    Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}" />
 
                             <Grid Grid.Row="2">
                                 <Grid x:Name="PART_MonthView"
@@ -349,9 +346,10 @@
 
                             <Rectangle x:Name="PART_DisabledVisual"
                                        Grid.RowSpan="3"
-                                       RadiusX="12"
-                                       RadiusY="12"
-                                       Fill="{DynamicResource Antd.Brush.Mask}"
+                                       RadiusX="8"
+                                       RadiusY="8"
+                                       Fill="{DynamicResource {x:Static core:AntdResourceKeys.BrushMask}}"
+                                       IsHitTestVisible="False"
                                        Opacity="0" />
                         </Grid>
                     </Border>
@@ -367,9 +365,9 @@
 
     <Style TargetType="Calendar">
         <Setter Property="CalendarItemStyle" Value="{StaticResource Antd.CalendarItemStyle}" />
-        <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
-        <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgElevated}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+        <Setter Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgElevated}}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="CalendarButtonStyle" Value="{StaticResource Antd.CalendarButtonStyle}" />
         <Setter Property="CalendarDayButtonStyle" Value="{StaticResource Antd.CalendarDayButtonStyle}" />
@@ -390,7 +388,15 @@
         </Setter>
     </Style>
 
-    <Style TargetType="DatePicker" BasedOn="{StaticResource Antd.InputBaseStyle}">
+    <Style TargetType="DatePicker">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource Antd.FocusVisualStyle}" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+        <Setter Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorder}}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
+        <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightMiddle}}" />
+        <Setter Property="Padding" Value="11,0" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="DatePicker">
@@ -399,8 +405,8 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="{DynamicResource Antd.BorderRadius.Md}">
-                            <Grid x:Name="ContentGrid" Margin="12,0,10,0">
+                                CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}">
+                            <Grid x:Name="ContentGrid" Margin="11,0,8,0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
@@ -413,31 +419,22 @@
                                                    Foreground="{TemplateBinding Foreground}" />
                                 <Button x:Name="PART_Button"
                                         Grid.Column="1"
-                                        Margin="10,0,0,0"
+                                        Margin="8,0,0,0"
                                         Style="{StaticResource Antd.DatePicker.TriggerButtonStyle}">
                                     <Grid Width="14" Height="14">
                                         <Rectangle RadiusX="2"
                                                    RadiusY="2"
                                                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                                   StrokeThickness="1" />
-                                        <Line X1="0"
-                                              Y1="4"
-                                              X2="14"
-                                              Y2="4"
+                                                   StrokeThickness="1.2" />
+                                        <Line X1="0.5" Y1="4.5" X2="13.5" Y2="4.5"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                              StrokeThickness="1" />
-                                        <Line X1="4"
-                                              Y1="0"
-                                              X2="4"
-                                              Y2="4"
+                                              StrokeThickness="1.2" />
+                                        <Line X1="4" Y1="0" X2="4" Y2="3.5"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                              StrokeThickness="1" />
-                                        <Line X1="10"
-                                              Y1="0"
-                                              X2="10"
-                                              Y2="4"
+                                              StrokeThickness="1.2" />
+                                        <Line X1="10" Y1="0" X2="10" Y2="3.5"
                                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                              StrokeThickness="1" />
+                                              StrokeThickness="1.2" />
                                     </Grid>
                                 </Button>
                             </Grid>
@@ -447,58 +444,62 @@
                                Placement="Bottom"
                                AllowsTransparency="True"
                                PopupAnimation="Fade"
+                               HorizontalOffset="-8"
                                PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}">
-                            <Border x:Name="PART_PopupBorder"
-                                    Margin="0,8,0,0"
-                                    Padding="10"
-                                    Background="{DynamicResource Antd.Brush.BgElevated}"
-                                    BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}"
-                                    BorderThickness="1"
-                                    CornerRadius="{DynamicResource Antd.BorderRadius.Lg}"
-                                    Effect="{DynamicResource Antd.Shadow.Popup}">
-                                <Calendar x:Name="PART_Calendar"
-                                          Width="270"
-                                          Background="Transparent"
-                                          BorderThickness="0" />
-                            </Border>
+                            <Decorator Margin="8,4,8,12">
+                                <Border x:Name="PART_PopupBorder"
+                                        Padding="10"
+                                        Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgElevated}}"
+                                        BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
+                                        BorderThickness="1"
+                                        CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusLarge}}"
+                                        Effect="{DynamicResource {x:Static core:AntdResourceKeys.ShadowPopup}}">
+                                    <Calendar x:Name="PART_Calendar"
+                                              Width="276"
+                                              Background="Transparent"
+                                              BorderThickness="0" />
+                                </Border>
+                            </Decorator>
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
-                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
                         </Trigger>
                         <Trigger Property="IsDropDownOpen" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
-                            <Setter TargetName="PART_Button" Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
-                            <Setter TargetName="PART_Button" Property="Foreground" Value="{DynamicResource Antd.Brush.Primary}" />
-                            <Setter TargetName="PART_PopupBorder" Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.56" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
+                            <Setter TargetName="PART_Button" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
+                            <Setter TargetName="PART_Button" Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
                         </Trigger>
                         <Trigger Property="local:StatusAssist.Status" Value="Error">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource Antd.Brush.Error}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
                         </Trigger>
                         <Trigger Property="local:StatusAssist.Status" Value="Warning">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource Antd.Brush.Warning}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarning}}" />
                         </Trigger>
                         <Trigger Property="local:StatusAssist.Status" Value="Success">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource Antd.Brush.Success}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccess}}" />
                         </Trigger>
                         <Trigger Property="local:ControlAssist.Size" Value="Small">
-                            <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Sm}" />
-                            <Setter Property="FontSize" Value="{DynamicResource Antd.FontSize.Small}" />
-                            <Setter TargetName="PART_Button" Property="Width" Value="24" />
-                            <Setter TargetName="PART_Button" Property="Height" Value="24" />
+                            <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightSmall}}" />
+                            <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeSmall}}" />
+                            <Setter TargetName="Border" Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusSmall}}" />
+                            <Setter TargetName="PART_Button" Property="Width" Value="22" />
+                            <Setter TargetName="PART_Button" Property="Height" Value="22" />
                         </Trigger>
                         <Trigger Property="local:ControlAssist.Size" Value="Large">
-                            <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Lg}" />
-                            <Setter Property="FontSize" Value="{DynamicResource Antd.FontSize.Large}" />
-                            <Setter TargetName="PART_Button" Property="Width" Value="30" />
-                            <Setter TargetName="PART_Button" Property="Height" Value="30" />
+                            <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightLarge}}" />
+                            <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeLarge}}" />
+                            <Setter TargetName="Border" Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusLarge}}" />
+                            <Setter TargetName="PART_Button" Property="Width" Value="28" />
+                            <Setter TargetName="PART_Button" Property="Height" Value="28" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillTertiary}}" />
+                            <Setter Property="Opacity" Value="0.6" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -507,4 +508,3 @@
     </Style>
 
 </ResourceDictionary>
-

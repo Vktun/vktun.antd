@@ -6,8 +6,11 @@ namespace Vktun.Antd.Wpf;
 /// <summary>
 /// Represents an alert component for displaying feedback messages.
 /// </summary>
+[TemplatePart(Name = "PART_CloseButton", Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
 public class Alert : ContentControl
 {
+    private System.Windows.Controls.Primitives.ButtonBase? _closeButton;
+
     static Alert()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(Alert),
@@ -140,6 +143,28 @@ public class Alert : ContentControl
     {
         get => (bool)GetValue(IsClosedProperty);
         set => SetValue(IsClosedProperty, value);
+    }
+
+    /// <inheritdoc />
+    public override void OnApplyTemplate()
+    {
+        if (_closeButton is not null)
+        {
+            _closeButton.Click -= OnCloseButtonClick;
+        }
+
+        base.OnApplyTemplate();
+
+        _closeButton = GetTemplateChild("PART_CloseButton") as System.Windows.Controls.Primitives.ButtonBase;
+        if (_closeButton is not null)
+        {
+            _closeButton.Click += OnCloseButtonClick;
+        }
+    }
+
+    private void OnCloseButtonClick(object sender, RoutedEventArgs e)
+    {
+        Close();
     }
 
     /// <summary>

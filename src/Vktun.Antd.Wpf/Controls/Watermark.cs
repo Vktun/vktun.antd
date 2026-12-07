@@ -46,11 +46,26 @@ public class Watermark : ContentControl
     /// </summary>
     public static readonly DependencyProperty WatermarkBrushProperty = WatermarkBrushPropertyKey.DependencyProperty;
 
+    /// <summary>
+    /// Identifies the <see cref="WatermarkOpacity"/> dependency property.
+    /// </summary>
+    public static readonly DependencyProperty WatermarkOpacityProperty =
+        DependencyProperty.Register(nameof(WatermarkOpacity), typeof(double), typeof(Watermark),
+            new PropertyMetadata(0.15d, OnWatermarkPropertyChanged));
+
     static Watermark()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(Watermark), new FrameworkPropertyMetadata(typeof(Watermark)));
-        OpacityProperty.OverrideMetadata(typeof(Watermark), new FrameworkPropertyMetadata(0.12d, OnWatermarkPropertyChanged));
         FontSizeProperty.OverrideMetadata(typeof(Watermark), new FrameworkPropertyMetadata(18d, OnWatermarkPropertyChanged));
+    }
+
+    /// <summary>
+    /// Gets or sets the opacity of the tiled watermark overlay (0 to 1).
+    /// </summary>
+    public double WatermarkOpacity
+    {
+        get => (double)GetValue(WatermarkOpacityProperty);
+        set => SetValue(WatermarkOpacityProperty, value);
     }
 
     /// <summary>
@@ -127,7 +142,7 @@ public class Watermark : ContentControl
 
         var foreground = Foreground as SolidColorBrush ?? new SolidColorBrush(Color.FromRgb(0x16, 0x77, 0xFF));
         var ink = Color.FromArgb(
-            (byte)System.Math.Clamp(Opacity * 255d, 0d, 255d),
+            (byte)System.Math.Clamp(WatermarkOpacity * 255d, 0d, 255d),
             foreground.Color.R,
             foreground.Color.G,
             foreground.Color.B);

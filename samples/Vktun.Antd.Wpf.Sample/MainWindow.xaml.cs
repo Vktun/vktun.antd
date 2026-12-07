@@ -1,24 +1,67 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
+using Vktun.Antd;
 using Vktun.Antd.Wpf;
 using Vktun.Antd.Wpf.Sample.Pages;
+using WpfButton = System.Windows.Controls.Button;
 
 namespace Vktun.Antd.Wpf.Sample;
 
 public partial class MainWindow : Window
 {
+    private static readonly MessageService MessageService = new();
+
+    internal static readonly (string Name, string Hex)[] BrandColorSwatches =
+    [
+        ("拂晓蓝", "#1677FF"),
+        ("酱紫", "#722ED1"),
+        ("明青", "#13C2C2"),
+        ("极光绿", "#52C41A"),
+        ("法式洋红", "#EB2F96"),
+        ("火山", "#FA541C"),
+        ("日暮", "#FAAD14"),
+        ("极客蓝", "#2F54EB"),
+    ];
+
+    private static readonly (string Label, AntdThemeMode Mode)[] ModeOptions =
+    [
+        ("浅色", AntdThemeMode.Light),
+        ("深色", AntdThemeMode.Dark),
+        ("紧凑", AntdThemeMode.Compact),
+    ];
+
     private readonly ResourceDictionary _sceneOverrides = new();
     internal readonly List<ThemePreset> _themePresets = CreateThemePresets();
     private readonly Dictionary<string, UserControl> _pageCache = new();
     private readonly List<CatalogNavigationItem> _navigationItems = CreateNavigationItems();
+    private readonly List<(WpfButton Button, string Hex)> _drawerSwatchButtons = [];
+
+    private bool _isSyncingControls;
+    private bool _keepSceneOverrides = true;
+    private ThemePreset _activePreset;
+    private AntdThemeMode _currentMode = AntdThemeMode.Light;
+    private AntdSeedToken _currentSeed = AntdSeedToken.Default;
+
+    /// <summary>
+    /// Raised whenever the active theme preset, mode, or seed token changes.
+    /// </summary>
+    public event EventHandler? ThemeStateChanged;
+
+    internal ThemePreset ActivePreset => _activePreset;
+    internal AntdThemeMode CurrentMode => _currentMode;
+    internal AntdSeedToken CurrentSeed => _currentSeed;
+    internal bool KeepSceneOverrides => _keepSceneOverrides;
 
     public MainWindow()
     {
+        _activePreset = _themePresets[0];
+        _isSyncingControls = true;
         InitializeComponent();
 
         if (Application.Current is not null &&
@@ -27,7 +70,31 @@ public partial class MainWindow : Window
             Application.Current.Resources.MergedDictionaries.Add(_sceneOverrides);
         }
 
+        InitializeThemeControls();
+        _isSyncingControls = false;
         InitializeCatalog();
+    }
+
+    private void InitializeThemeControls()
+    {
+        var modeLabels = new[] { "浅色", "深色", "紧凑" };
+        QuickModeSegmented.ItemsSource = modeLabels;
+        DrawerModeSegmented.ItemsSource = modeLabels;
+
+        var swatchStyle = (Style)Resources["PrimaryColorSwatchButtonStyle"];
+        foreach (var (name, hex) in BrandColorSwatches)
+        {
+            var btn = new WpfButton
+            {
+                Style = swatchStyle,
+                Background = CreateSolidBrush(ParseColor(hex)),
+                ToolTip = $"{name} ({hex})",
+            };
+            var capturedHex = hex;
+            btn.Click += (_, _) => ApplyCustomPrimaryColor(capturedHex);
+            DrawerColorSwatchPanel.Children.Add(btn);
+            _drawerSwatchButtons.Add((btn, hex));
+        }
     }
 
     private void InitializeCatalog()
@@ -36,14 +103,13 @@ public partial class MainWindow : Window
         ThemePresetSelector.ItemsSource = _themePresets;
         NavigationListBox.ItemsSource = _navigationItems;
 
-        var initialIndex = _themePresets.FindIndex(static preset => preset.Kind == ThemePresetKind.Illustration);
-        ThemePresetSelector.SelectedIndex = initialIndex >= 0 ? initialIndex : 0;
+        ThemePresetSelector.SelectedIndex = 0;
         NavigationListBox.SelectedIndex = 0;
     }
 
     private void ThemePresetSelector_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (ThemePresetSelector.SelectedItem is not ThemePreset preset)
+        if (_isSyncingControls || ThemePresetSelector.SelectedItem is not ThemePreset preset)
         {
             return;
         }
@@ -61,6 +127,123 @@ public partial class MainWindow : Window
         NavigateTo(item.Key);
     }
 
+    private void QuickModeSegmented_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isSyncingControls || QuickModeSegmented.SelectedIndex < 0 || QuickModeSegmented.SelectedIndex >= ModeOptions.Length)
+        {
+            return;
+        }
+
+        var targetMode = ModeOptions[QuickModeSegmented.SelectedIndex].Mode;
+        ApplyLiveCustomization(targetMode, _currentSeed, keepSceneOverrides: targetMode == _activePreset.Mode && _keepSceneOverrides);
+    }
+
+    private void DrawerModeSegmented_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isSyncingControls || DrawerModeSegmented.SelectedIndex < 0 || DrawerModeSegmented.SelectedIndex >= ModeOptions.Length)
+        {
+            return;
+        }
+
+        var targetMode = ModeOptions[DrawerModeSegmented.SelectedIndex].Mode;
+        ApplyLiveCustomization(targetMode, _currentSeed, keepSceneOverrides: targetMode == _activePreset.Mode && _keepSceneOverrides);
+    }
+
+    private void OpenThemeDrawerButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        ThemeCustomizerDrawer.IsOpen = true;
+    }
+
+    private void DrawerHexInput_OnTextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_isSyncingControls)
+        {
+            return;
+        }
+
+        var text = DrawerHexInput.Text?.Trim() ?? string.Empty;
+        if (!text.StartsWith('#'))
+        {
+            text = "#" + text;
+        }
+
+        if (text.Length == 7 && TryParseHexColor(text, out var antdColor))
+        {
+            ApplyLiveCustomization(_currentMode, _currentSeed with { PrimaryColor = antdColor }, _keepSceneOverrides);
+        }
+    }
+
+    private void DrawerTokenSlider_OnValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_isSyncingControls || DrawerRadiusSlider is null || DrawerFontSizeSlider is null || DrawerHeightSlider is null)
+        {
+            return;
+        }
+
+        var radius = Math.Round(DrawerRadiusSlider.Value);
+        var fontSize = Math.Round(DrawerFontSizeSlider.Value);
+        var heightMid = Math.Round(DrawerHeightSlider.Value);
+        var updatedSeed = _currentSeed with
+        {
+            BorderRadius = radius,
+            FontSizeBase = fontSize,
+            ControlHeightSmall = Math.Max(26d, heightMid - 8d),
+            ControlHeightMiddle = heightMid,
+            ControlHeightLarge = heightMid + 8d,
+        };
+
+        ApplyLiveCustomization(_currentMode, updatedSeed, _keepSceneOverrides);
+    }
+
+    private void DrawerSceneSwitch_OnChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isSyncingControls)
+        {
+            return;
+        }
+
+        ApplyLiveCustomization(_currentMode, _currentSeed, DrawerSceneSwitch.IsChecked == true);
+    }
+
+    private void ResetThemeButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        ResetCurrentPreset();
+        MessageService.Show(this, $"已重置为「{_activePreset.Name}」默认配置", MessageKind.Info);
+    }
+
+    private void CopyThemeCodeButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        CopyGeneratedThemeCode();
+    }
+
+    internal void ApplyCustomPrimaryColor(string hex)
+    {
+        if (TryParseHexColor(hex, out var color))
+        {
+            ApplyLiveCustomization(_currentMode, _currentSeed with { PrimaryColor = color }, _keepSceneOverrides);
+        }
+    }
+
+    internal void ResetCurrentPreset()
+    {
+        _keepSceneOverrides = true;
+        ApplyPreset(_activePreset);
+    }
+
+    internal void SelectPresetByKind(ThemePresetKind kind)
+    {
+        var idx = _themePresets.FindIndex(p => p.Kind == kind);
+        if (idx < 0)
+        {
+            return;
+        }
+
+        _isSyncingControls = true;
+        ThemePresetSelector.SelectedIndex = idx;
+        _isSyncingControls = false;
+        ApplyPreset(_themePresets[idx]);
+    }
+
     internal void ApplyPreset(ThemePreset preset)
     {
         if (Application.Current is null)
@@ -68,32 +251,192 @@ public partial class MainWindow : Window
             return;
         }
 
+        _activePreset = preset;
+        _currentMode = preset.Mode;
+        _currentSeed = preset.Seed;
+        _keepSceneOverrides = true;
+
         AntdThemeManager.Current.Apply(Application.Current, preset.Mode, preset.Seed);
         ApplySceneOverrides(preset);
+        ApplyShellVisuals(preset, preset.Mode, useSceneChrome: true);
+        SyncThemeInspectorControls();
+        ThemeStateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    internal void ApplyLiveCustomization(AntdThemeMode mode, AntdSeedToken seed, bool keepSceneOverrides)
+    {
+        if (Application.Current is null)
+        {
+            return;
+        }
+
+        _currentMode = mode;
+        _currentSeed = seed;
+        _keepSceneOverrides = keepSceneOverrides;
+
+        AntdThemeManager.Current.Apply(Application.Current, mode, seed);
+        if (keepSceneOverrides && mode == _activePreset.Mode)
+        {
+            ApplySceneOverrides(_activePreset);
+            ApplyShellVisuals(_activePreset, mode, useSceneChrome: true);
+        }
+        else
+        {
+            _sceneOverrides.Clear();
+            ApplyShellVisuals(_activePreset, mode, useSceneChrome: false);
+        }
+
+        SyncThemeInspectorControls();
+        ThemeStateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    internal string GenerateThemeCode()
+    {
+        var primaryHex = _currentSeed.PrimaryColor.ToHex();
+        var radius = _currentSeed.BorderRadius.ToString("0", CultureInfo.InvariantCulture);
+        var fontSize = _currentSeed.FontSizeBase.ToString("0", CultureInfo.InvariantCulture);
+        var hSmall = _currentSeed.ControlHeightSmall.ToString("0", CultureInfo.InvariantCulture);
+        var hMid = _currentSeed.ControlHeightMiddle.ToString("0", CultureInfo.InvariantCulture);
+        var hLarge = _currentSeed.ControlHeightLarge.ToString("0", CultureInfo.InvariantCulture);
+
+        return $$"""
+var seed = new AntdSeedToken
+{
+    PrimaryColor = AntdColor.Parse("{{primaryHex}}"),
+    BorderRadius = {{radius}}d,
+    FontSizeBase = {{fontSize}}d,
+    ControlHeightSmall = {{hSmall}}d,
+    ControlHeightMiddle = {{hMid}}d,
+    ControlHeightLarge = {{hLarge}}d,
+};
+
+AntdThemeManager.Current.Apply(
+    Application.Current,
+    AntdThemeMode.{{_currentMode}},
+    seed);
+""";
+    }
+
+    internal void CopyGeneratedThemeCode()
+    {
+        try
+        {
+            Clipboard.SetText(GenerateThemeCode());
+            MessageService.Show(this, "已复制当前主题 C# 配置代码", MessageKind.Success);
+        }
+        catch (Exception)
+        {
+            // Ignore external clipboard lock contention.
+        }
+    }
+
+    private void ApplyShellVisuals(ThemePreset preset, AntdThemeMode mode, bool useSceneChrome)
+    {
+        var isDark = mode == AntdThemeMode.Dark;
+        var modeText = mode switch
+        {
+            AntdThemeMode.Dark => "深色",
+            AntdThemeMode.Compact => "紧凑",
+            _ => "浅色",
+        };
 
         ThemeHeroTitleTextBlock.Text = preset.Name;
         ThemeHeroDescriptionTextBlock.Text = preset.Description;
-        ThemeModeTag.Content = preset.ModeText;
-        ThemePrimaryTag.Content = preset.Seed.PrimaryColor.ToHex();
-        ThemeShapeTag.Content = $"{preset.Seed.BorderRadius:0}px 圆角";
+        FooterPresetNameText.Text = preset.Name;
+        ThemeModeTag.Content = modeText;
+        ThemePrimaryTag.Content = _currentSeed.PrimaryColor.ToHex();
+        ThemeShapeTag.Content = $"{_currentSeed.BorderRadius:0}px 圆角";
         ThemeFooterTextBlock.Text = preset.FooterHint;
 
-        WindowBackdrop.Background = CreateLinearBrush(preset.ShellStart, preset.ShellEnd);
-        PatternOverlay.Fill = CreatePatternBrush(preset.PatternKind, preset.PatternInk, preset.PatternAccent);
-        PatternOverlay.Opacity = preset.PatternOpacity;
-        TopLeftGlow.Fill = CreateRadialBrush(preset.GlowPrimary);
-        BottomRightGlow.Fill = CreateRadialBrush(preset.GlowSecondary);
+        var primaryWpf = ToWpfColor(_currentSeed.PrimaryColor);
+        FooterPrimaryDot.Fill = CreateSolidBrush(primaryWpf);
 
-        ThemeRail.Background = CreateSolidBrush(preset.SidebarBackground);
-        ThemeRail.BorderBrush = CreateSolidBrush(preset.SidebarBorder);
-        ThemeRail.BorderThickness = new Thickness(preset.HardOutline ? 3d : 2d);
-        ThemeRail.Effect = CreateShadowEffect(preset.SidebarBorder, preset.Mode == AntdThemeMode.Dark ? 18d : 14d, 3d, preset.Mode == AntdThemeMode.Dark ? 0.24d : 0.12d);
+        if (useSceneChrome)
+        {
+            WindowBackdrop.Background = CreateLinearBrush(preset.ShellStart, preset.ShellEnd);
+            PatternOverlay.Fill = CreatePatternBrush(preset.PatternKind, preset.PatternInk, preset.PatternAccent);
+            PatternOverlay.Opacity = preset.PatternOpacity;
+            TopLeftGlow.Fill = CreateRadialBrush(preset.GlowPrimary);
+            BottomRightGlow.Fill = CreateRadialBrush(preset.GlowSecondary);
 
-        PreviewShell.Background = CreateLinearBrush(preset.PreviewStart, preset.PreviewEnd);
-        PreviewShell.BorderBrush = CreateSolidBrush(preset.PreviewBorder);
-        PreviewShell.BorderThickness = new Thickness(preset.HardOutline ? 4d : 3d);
-        PreviewShell.Effect = CreateShadowEffect(preset.PreviewBorder, preset.Mode == AntdThemeMode.Dark ? 26d : 22d, 6d, preset.Mode == AntdThemeMode.Dark ? 0.28d : 0.16d);
+            ThemeRail.Background = CreateSolidBrush(preset.SidebarBackground);
+            ThemeRail.BorderBrush = CreateSolidBrush(preset.SidebarBorder);
+            ThemeRail.BorderThickness = new Thickness(preset.HardOutline ? 2d : 1d);
+            ThemeRail.Effect = CreateShadowEffect(preset.SidebarBorder, isDark ? 16d : 12d, 2d, isDark ? 0.22d : 0.10d);
 
+            PreviewShell.Background = CreateLinearBrush(preset.PreviewStart, preset.PreviewEnd);
+            PreviewShell.BorderBrush = CreateSolidBrush(preset.PreviewBorder);
+            PreviewShell.BorderThickness = new Thickness(preset.HardOutline ? 2d : 1d);
+            PreviewShell.Effect = CreateShadowEffect(preset.PreviewBorder, isDark ? 20d : 16d, 4d, isDark ? 0.24d : 0.12d);
+        }
+        else
+        {
+            var bgLayout = Application.Current?.Resources[AntdResourceKeys.BrushBgLayout] as Brush ?? CreateSolidBrush(isDark ? ParseColor("#0B1118") : ParseColor("#F5F7FA"));
+            var bgContainer = Application.Current?.Resources[AntdResourceKeys.BrushBgContainer] as Brush ?? Brushes.White;
+            var borderBrush = Application.Current?.Resources[AntdResourceKeys.BrushBorderSecondary] as Brush ?? Brushes.LightGray;
+
+            WindowBackdrop.Background = bgLayout;
+            PatternOverlay.Fill = Brushes.Transparent;
+            PatternOverlay.Opacity = 0d;
+            TopLeftGlow.Fill = CreateRadialBrush(WithOpacity(primaryWpf, isDark ? 0.14d : 0.10d));
+            BottomRightGlow.Fill = CreateRadialBrush(WithOpacity(primaryWpf, isDark ? 0.10d : 0.08d));
+
+            ThemeRail.Background = bgContainer;
+            ThemeRail.BorderBrush = borderBrush;
+            ThemeRail.BorderThickness = new Thickness(1d);
+            ThemeRail.Effect = Application.Current?.Resources[AntdResourceKeys.ShadowCard] as Effect;
+
+            PreviewShell.Background = bgContainer;
+            PreviewShell.BorderBrush = borderBrush;
+            PreviewShell.BorderThickness = new Thickness(1d);
+            PreviewShell.Effect = Application.Current?.Resources[AntdResourceKeys.ShadowCard] as Effect;
+        }
+    }
+
+    private void SyncThemeInspectorControls()
+    {
+        _isSyncingControls = true;
+        try
+        {
+            var modeIndex = _currentMode switch
+            {
+                AntdThemeMode.Dark => 1,
+                AntdThemeMode.Compact => 2,
+                _ => 0,
+            };
+
+            QuickModeSegmented.SelectedIndex = modeIndex;
+            DrawerModeSegmented.SelectedIndex = modeIndex;
+
+            var hex = _currentSeed.PrimaryColor.ToHex();
+            DrawerHexInput.Text = hex;
+            DrawerColorPreviewSwatch.Background = CreateSolidBrush(ToWpfColor(_currentSeed.PrimaryColor));
+
+            foreach (var (button, swatchHex) in _drawerSwatchButtons)
+            {
+                var isMatch = string.Equals(swatchHex, hex, StringComparison.OrdinalIgnoreCase);
+                button.Tag = isMatch ? "Selected" : null;
+                button.Content = isMatch
+                    ? new TextBlock { Text = "✓", FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Brushes.White }
+                    : null;
+            }
+
+            DrawerRadiusSlider.Value = Math.Clamp(_currentSeed.BorderRadius, DrawerRadiusSlider.Minimum, DrawerRadiusSlider.Maximum);
+            DrawerRadiusValueText.Text = $"{_currentSeed.BorderRadius:0} px";
+
+            DrawerFontSizeSlider.Value = Math.Clamp(_currentSeed.FontSizeBase, DrawerFontSizeSlider.Minimum, DrawerFontSizeSlider.Maximum);
+            DrawerFontSizeValueText.Text = $"{_currentSeed.FontSizeBase:0} px";
+
+            DrawerHeightSlider.Value = Math.Clamp(_currentSeed.ControlHeightMiddle, DrawerHeightSlider.Minimum, DrawerHeightSlider.Maximum);
+            DrawerHeightValueText.Text = $"{_currentSeed.ControlHeightMiddle:0} px";
+
+            DrawerSceneSwitch.IsChecked = _keepSceneOverrides && _currentMode == _activePreset.Mode;
+            DrawerCodePreviewBox.Text = GenerateThemeCode();
+        }
+        finally
+        {
+            _isSyncingControls = false;
+        }
     }
 
     private void NavigateTo(string key)
@@ -111,14 +454,14 @@ public partial class MainWindow : Window
     {
         return
         [
-            new("overview", "总览", "组件覆盖矩阵、映射规则和本轮新增状态。"),
-            new("general", "通用", "Button、FloatButton、Typography。"),
-            new("layout", "布局", "Divider、Grid、Space、Flex、Layout、Splitter。"),
-            new("navigation", "导航", "Breadcrumb、Dropdown、Menu、Pagination、Steps、Tabs。"),
-            new("data-entry", "数据录入", "Input、Form、DatePicker、InputNumber、Slider 等。"),
-            new("data-display", "数据展示", "Card、Table、Calendar、Segmented、Statistic 等。"),
-            new("feedback", "反馈", "Alert、Drawer、Progress、Message、Modal、Notification。"),
-            new("other", "其他", "ConfigProvider 在 WPF 中的映射方式。"),
+            new("overview", "总览", "组件覆盖矩阵与 WPF 映射"),
+            new("general", "通用", "Button、FloatButton、Typography"),
+            new("layout", "布局", "Divider、Grid、Space、Flex、Layout"),
+            new("navigation", "导航", "Breadcrumb、Dropdown、Menu、Tabs"),
+            new("data-entry", "数据录入", "Input、Form、DatePicker、Slider"),
+            new("data-display", "数据展示", "Card、Table、Calendar、Segmented"),
+            new("feedback", "反馈", "Alert、Drawer、Progress、Modal"),
+            new("other", "主题实验室", "ConfigProvider、实时调色与导出"),
         ];
     }
 
@@ -184,21 +527,24 @@ public partial class MainWindow : Window
                 SetEffectOverride(AntdResourceKeys.ShadowModal, ParseColor("#37FF2E"), 32d, 0d, 0.52d);
                 break;
             case ThemeSceneKind.Neutral:
-                SetBrushOverride(AntdResourceKeys.BrushText, ParseColor("#18181B"));
-                SetBrushOverride(AntdResourceKeys.BrushTextSecondary, ParseColor("#52525B"));
-                SetBrushOverride(AntdResourceKeys.BrushTextTertiary, ParseColor("#8D8D97"));
-                SetBrushOverride(AntdResourceKeys.BrushBgContainer, ParseColor("#FFFFFF"));
-                SetBrushOverride(AntdResourceKeys.BrushBgElevated, ParseColor("#FCFCFC"));
-                SetBrushOverride(AntdResourceKeys.BrushBgSpotlight, ParseColor("#F4F4F5"));
-                SetBrushOverride(AntdResourceKeys.BrushFillSecondary, ParseColor("#F4F4F5"));
-                SetBrushOverride(AntdResourceKeys.BrushFillTertiary, ParseColor("#ECECEE"));
-                SetBrushOverride(AntdResourceKeys.BrushFillQuaternary, ParseColor("#E7E7EB"));
-                SetBrushOverride(AntdResourceKeys.BrushBorder, ParseColor("#27272A"));
-                SetBrushOverride(AntdResourceKeys.BrushBorderSecondary, ParseColor("#3F3F46"));
-                SetBrushOverride(AntdResourceKeys.BrushFocusOutline, ParseColor("#A1A1AA"));
-                SetEffectOverride(AntdResourceKeys.ShadowCard, ParseColor("#151515"), 10d, 2d, 0.10d);
-                SetEffectOverride(AntdResourceKeys.ShadowPopup, ParseColor("#151515"), 18d, 4d, 0.14d);
-                SetEffectOverride(AntdResourceKeys.ShadowModal, ParseColor("#151515"), 26d, 8d, 0.18d);
+                if (preset.Kind == ThemePresetKind.Shadcn)
+                {
+                    SetBrushOverride(AntdResourceKeys.BrushText, ParseColor("#18181B"));
+                    SetBrushOverride(AntdResourceKeys.BrushTextSecondary, ParseColor("#52525B"));
+                    SetBrushOverride(AntdResourceKeys.BrushTextTertiary, ParseColor("#8D8D97"));
+                    SetBrushOverride(AntdResourceKeys.BrushBgContainer, ParseColor("#FFFFFF"));
+                    SetBrushOverride(AntdResourceKeys.BrushBgElevated, ParseColor("#FCFCFC"));
+                    SetBrushOverride(AntdResourceKeys.BrushBgSpotlight, ParseColor("#F4F4F5"));
+                    SetBrushOverride(AntdResourceKeys.BrushFillSecondary, ParseColor("#F4F4F5"));
+                    SetBrushOverride(AntdResourceKeys.BrushFillTertiary, ParseColor("#ECECEE"));
+                    SetBrushOverride(AntdResourceKeys.BrushFillQuaternary, ParseColor("#E7E7EB"));
+                    SetBrushOverride(AntdResourceKeys.BrushBorder, ParseColor("#27272A"));
+                    SetBrushOverride(AntdResourceKeys.BrushBorderSecondary, ParseColor("#D4D4D8"));
+                    SetBrushOverride(AntdResourceKeys.BrushFocusOutline, ParseColor("#A1A1AA"));
+                    SetEffectOverride(AntdResourceKeys.ShadowCard, ParseColor("#151515"), 10d, 2d, 0.10d);
+                    SetEffectOverride(AntdResourceKeys.ShadowPopup, ParseColor("#151515"), 18d, 4d, 0.14d);
+                    SetEffectOverride(AntdResourceKeys.ShadowModal, ParseColor("#151515"), 26d, 8d, 0.18d);
+                }
                 break;
             case ThemeSceneKind.Glass:
                 SetBrushOverride(AntdResourceKeys.BrushText, ParseColor("#183347"));
@@ -488,15 +834,15 @@ public partial class MainWindow : Window
     {
         return
         [
-            new ThemePreset(ThemePresetKind.Default, ThemeSceneKind.Neutral, ThemePatternKind.Grid, "默认风格", "平衡、清爽，作为主题基线。", "更克制的边框和整洁的留白，适合验证默认主题下的稳定观感。", "先看这里，确认控件基础布局和弹层样式是正确的。", "浅色", AntdThemeMode.Light, CreateSeed("#1677FF", "#52C41A", "#FAAD14", "#FF4D4F", 10d, 14d, 40d), "#F6FBFF", "#EFF5FF", "#B9DAFF", "#D8EBFF", "#F5FBFF", "#B8D4EF", "#FFFDFC", "#F8FBFF", "#D0D9E4", "#D0D9E4", "#D0D7E2", "#A8D3FF", 0.12d, false),
-            new ThemePreset(ThemePresetKind.Dark, ThemeSceneKind.DarkConsole, ThemePatternKind.None, "暗黑风格", "深色控制台，强调信息密度。", "冷色深背景与更明确的边框对比让输入与弹层在暗色下保持可读。", "重点看深色下 DatePicker 和 ComboBox 打开后的文字对比。", "深色", AntdThemeMode.Dark, CreateSeed("#2F88FF", "#49AA19", "#D89614", "#FF4D4F", 10d, 14d, 40d), "#0A1018", "#111926", "#173B60", "#14263F", "#101723", "#33495D", "#131B24", "#0F151D", "#33495D", "#33495D", "#4A6985", "#8BBFFF", 0d, false),
-            new ThemePreset(ThemePresetKind.Mui, ThemeSceneKind.Material, ThemePatternKind.Grid, "类 MUI 风格", "柔和紫蓝与更圆润的层次。", "更像设计系统演示板，适合检查高圆角和轻阴影下的弹层关系。", "观察填充色和选中态是否在大圆角下仍足够清晰。", "浅色", AntdThemeMode.Light, CreateSeed("#5B6CFF", "#2E7D32", "#ED6C02", "#D32F2F", 14d, 14d, 40d), "#F8F8FF", "#F2F1FF", "#C5CBFF", "#E0D9FF", "#F5F3FF", "#C6CCFF", "#FFFFFF", "#FAF8FF", "#D8D1FF", "#D8D1FF", "#CBC4FF", "#B4C6FF", 0.14d, false),
-            new ThemePreset(ThemePresetKind.Shadcn, ThemeSceneKind.Neutral, ThemePatternKind.None, "类 shadcn 风格", "中性色与硬朗分隔线。", "弱化大面积色块，把重点放在边界、文本和结构上。", "适合检查输入框与容器边界是否干净利落。", "浅色", AntdThemeMode.Light, CreateSeed("#18181B", "#16A34A", "#CA8A04", "#DC2626", 12d, 14d, 38d), "#FAFAFA", "#F6F6F7", "#D6D6DA", "#E7E7EA", "#FCFCFC", "#2A2A2E", "#FFFFFF", "#FCFCFC", "#2A2A2E", "#2A2A2E", "#3F3F46", "#C8C8D2", 0d, true),
-            new ThemePreset(ThemePresetKind.Cartoon, ThemeSceneKind.Cartoon, ThemePatternKind.Illustration, "卡通风格", "更活泼的暖色和轻松的图形。", "适合产品展示或教育场景，按钮和面板会更像卡片贴纸。", "观察暖色主题下的高亮态是否仍然清楚。", "浅色", AntdThemeMode.Light, CreateSeed("#FF9A3D", "#6BD968", "#FFC84C", "#FF6464", 16d, 15d, 42d), "#FFF7EC", "#FFF2F8", "#FFD4A6", "#FFD5EA", "#FFF9F2", "#E7B889", "#FFFDFC", "#FFF7F1", "#E3BC96", "#E3BC96", "#C88D57", "#FFCB77", 0.18d, true),
-            new ThemePreset(ThemePresetKind.Illustration, ThemeSceneKind.Illustration, ThemePatternKind.Illustration, "插画风格", "深描边、柔和底色和贴纸感背景。", "参考插画式控制面板，强调主题辨识度与更强的轮廓语言。", "重点检查浅色主题下的深描边、弹层外壳与日历内部是否统一。", "浅色", AntdThemeMode.Light, CreateSeed("#3F86FF", "#62C63B", "#FFB020", "#FF6767", 16d, 15d, 42d), "#FCFAF2", "#F9EFF5", "#D7E7FF", "#F6D7E4", "#FCFAF2", "#373130", "#FFF8F7", "#FFF3F5", "#373130", "#373130", "#383230", "#F7D68B", 0.24d, true),
-            new ThemePreset(ThemePresetKind.Bootstrap, ThemeSceneKind.Neutral, ThemePatternKind.Grid, "类 Bootstrap 拟物化风格", "更明确的容器边界与蓝灰层次。", "适合后台表单页，容器和控件之间会有更清楚的边界关系。", "关注列表、分页和按钮边框是否稳定统一。", "浅色", AntdThemeMode.Light, CreateSeed("#0D6EFD", "#198754", "#FFC107", "#DC3545", 8d, 14d, 40d), "#F3F7FC", "#ECF2F8", "#C2D7F5", "#DEEAF7", "#F7FBFF", "#7D9AB7", "#FFFFFF", "#F7FAFD", "#A5BDD7", "#A5BDD7", "#6E86A0", "#8AB4F8", 0.12d, false),
-            new ThemePreset(ThemePresetKind.Glass, ThemeSceneKind.Glass, ThemePatternKind.None, "玻璃风格", "轻透高光与更柔和的蓝调。", "适合检查高亮背景、卡片阴影和弹层浮起感。", "打开 DatePicker 可重点观察弹层边界和内容衬托。", "浅色", AntdThemeMode.Light, CreateSeed("#2F8CFF", "#34C759", "#FF9F0A", "#FF453A", 20d, 14d, 42d), "#EEF7FF", "#F9FCFF", "#B7E4FF", "#E1F2FF", "#F7FCFF", "#B9DFF4", "#FCFFFF", "#F2FAFF", "#B9DFF4", "#B9DFF4", "#8BC5EA", "#88D7FF", 0d, false),
-            new ThemePreset(ThemePresetKind.Geek, ThemeSceneKind.Cyber, ThemePatternKind.Matrix, "极客风格", "霓虹绿边框与黑色控制台。", "参考极客与矩阵风格，强调发光描边、终端背景和高对比输入框。", "重点检查深色弹层、绿色强调色和聚焦态是否足够统一。", "深色", AntdThemeMode.Dark, CreateSeed("#49FF43", "#49FF43", "#FADB14", "#FF5D5D", 8d, 14d, 38d), "#050805", "#090C09", "#103D11", "#102910", "#070A07", "#49FF43", "#0B0E0B", "#070907", "#49FF43", "#49FF43", "#49FF43", "#49FF43", 0.52d, true),
+            new ThemePreset(ThemePresetKind.Default, ThemeSceneKind.Neutral, ThemePatternKind.Grid, "默认风格", "平衡、清爽，作为主题基线。", "更克制的边框和整洁的留白，适合验证 Ant Design v5 默认观感。", "基础主题：验证所有控件的默认圆角、对比度与弹层层次。", "浅色", AntdThemeMode.Light, CreateSeed("#1677FF", "#52C41A", "#FAAD14", "#FF4D4F", 8d, 14d, 40d), "#F4F7FB", "#EDF3FA", "#C4DFFF", "#DDEEFF", "#FFFFFF", "#E2E8F0", "#FFFFFF", "#FAFBFD", "#E2E8F0", "#E2E8F0", "#CBD5E1", "#93C5FD", 0.08d, false),
+            new ThemePreset(ThemePresetKind.Dark, ThemeSceneKind.DarkConsole, ThemePatternKind.None, "暗黑风格", "深色控制台，强调信息密度。", "冷色深背景与更明确的边框对比让输入与弹层在暗色下保持可读。", "重点看深色下 DatePicker、ComboBox 与弹层文字对比。", "深色", AntdThemeMode.Dark, CreateSeed("#2F88FF", "#49AA19", "#D89614", "#FF4D4F", 8d, 14d, 40d), "#0A1018", "#111926", "#173B60", "#14263F", "#101723", "#253545", "#131B24", "#0F151D", "#253545", "#253545", "#4A6985", "#8BBFFF", 0d, false),
+            new ThemePreset(ThemePresetKind.Mui, ThemeSceneKind.Material, ThemePatternKind.Grid, "类 MUI 风格", "柔和紫蓝与更圆润的层次。", "更像设计系统演示板，适合检查高圆角和轻阴影下的弹层关系。", "观察填充色和选中态是否在大圆角下仍足够清晰。", "浅色", AntdThemeMode.Light, CreateSeed("#5B6CFF", "#2E7D32", "#ED6C02", "#D32F2F", 12d, 14d, 40d), "#F8F8FF", "#F2F1FF", "#C5CBFF", "#E0D9FF", "#FFFFFF", "#D8D1FF", "#FFFFFF", "#FAF8FF", "#D8D1FF", "#D8D1FF", "#CBC4FF", "#B4C6FF", 0.10d, false),
+            new ThemePreset(ThemePresetKind.Shadcn, ThemeSceneKind.Neutral, ThemePatternKind.None, "类 shadcn 风格", "中性色与硬朗分隔线。", "弱化大面积色块，把重点放在边界、文本和结构上。", "适合检查输入框与容器边界是否干净利落。", "浅色", AntdThemeMode.Light, CreateSeed("#18181B", "#16A34A", "#CA8A04", "#DC2626", 8d, 14d, 38d), "#FAFAFA", "#F4F4F5", "#D6D6DA", "#E7E7EA", "#FFFFFF", "#27272A", "#FFFFFF", "#FCFCFC", "#27272A", "#27272A", "#3F3F46", "#C8C8D2", 0d, true),
+            new ThemePreset(ThemePresetKind.Cartoon, ThemeSceneKind.Cartoon, ThemePatternKind.Illustration, "卡通风格", "更活泼的暖色和轻松的图形。", "适合产品展示或教育场景，按钮和面板会更像卡片贴纸。", "观察暖色主题下的高亮态是否仍然清楚。", "浅色", AntdThemeMode.Light, CreateSeed("#FF9A3D", "#6BD968", "#FFC84C", "#FF6464", 14d, 15d, 42d), "#FFF7EC", "#FFF2F8", "#FFD4A6", "#FFD5EA", "#FFF9F2", "#E7B889", "#FFFDFC", "#FFF7F1", "#E3BC96", "#E3BC96", "#C88D57", "#FFCB77", 0.14d, true),
+            new ThemePreset(ThemePresetKind.Illustration, ThemeSceneKind.Illustration, ThemePatternKind.Illustration, "插画风格", "深描边、柔和底色和贴纸感背景。", "参考插画式控制面板，强调主题辨识度与更强的轮廓语言。", "重点检查浅色主题下的深描边、弹层外壳与日历内部是否统一。", "浅色", AntdThemeMode.Light, CreateSeed("#3F86FF", "#62C63B", "#FFB020", "#FF6767", 14d, 15d, 42d), "#FCFAF2", "#F9EFF5", "#D7E7FF", "#F6D7E4", "#FCFAF2", "#373130", "#FFF8F7", "#FFF3F5", "#373130", "#373130", "#383230", "#F7D68B", 0.18d, true),
+            new ThemePreset(ThemePresetKind.Bootstrap, ThemeSceneKind.Neutral, ThemePatternKind.Grid, "Bootstrap 风格", "更明确的容器边界与蓝灰层次。", "适合后台表单页，容器和控件之间会有更清楚的边界关系。", "关注列表、分页和按钮边框是否稳定统一。", "浅色", AntdThemeMode.Light, CreateSeed("#0D6EFD", "#198754", "#FFC107", "#DC3545", 6d, 14d, 40d), "#F3F7FC", "#ECF2F8", "#C2D7F5", "#DEEAF7", "#FFFFFF", "#B8CCE0", "#FFFFFF", "#F7FAFD", "#B8CCE0", "#B8CCE0", "#6E86A0", "#8AB4F8", 0.08d, false),
+            new ThemePreset(ThemePresetKind.Glass, ThemeSceneKind.Glass, ThemePatternKind.None, "玻璃风格", "轻透高光与更柔和的蓝调。", "适合检查高亮背景、卡片阴影和弹层浮起感。", "打开 DatePicker 可重点观察弹层边界和内容衬托。", "浅色", AntdThemeMode.Light, CreateSeed("#2F8CFF", "#34C759", "#FF9F0A", "#FF453A", 16d, 14d, 42d), "#EEF7FF", "#F9FCFF", "#B7E4FF", "#E1F2FF", "#F7FCFF", "#B9DFF4", "#FCFFFF", "#F2FAFF", "#B9DFF4", "#B9DFF4", "#8BC5EA", "#88D7FF", 0d, false),
+            new ThemePreset(ThemePresetKind.Geek, ThemeSceneKind.Cyber, ThemePatternKind.Matrix, "极客风格", "霓虹绿边框与黑色控制台。", "参考极客与矩阵风格，强调发光描边、终端背景和高对比输入框。", "重点检查深色弹层、绿色强调色和聚焦态是否足够统一。", "深色", AntdThemeMode.Dark, CreateSeed("#49FF43", "#49FF43", "#FADB14", "#FF5D5D", 6d, 14d, 38d), "#050805", "#090C09", "#103D11", "#102910", "#070A07", "#49FF43", "#0B0E0B", "#070907", "#49FF43", "#49FF43", "#49FF43", "#49FF43", 0.36d, true),
         ];
     }
 
@@ -514,6 +860,20 @@ public partial class MainWindow : Window
             ControlHeightMiddle = controlHeightMiddle,
             ControlHeightLarge = controlHeightMiddle + 8d,
         };
+    }
+
+    internal static bool TryParseHexColor(string hex, out AntdColor color)
+    {
+        try
+        {
+            color = AntdColor.Parse(hex);
+            return true;
+        }
+        catch
+        {
+            color = default;
+            return false;
+        }
     }
 
     private static SolidColorBrush CreateSolidBrush(Color color)
@@ -569,11 +929,6 @@ public partial class MainWindow : Window
     private static Color ParseColor(string value)
     {
         return (Color)ColorConverter.ConvertFromString(value)!;
-    }
-
-    private static string ToHexRgb(Color color)
-    {
-        return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
     }
 
     private static Color ToWpfColor(AntdColor color)
@@ -658,12 +1013,14 @@ public partial class MainWindow : Window
         public ThemeSceneKind SceneKind { get; } = sceneKind;
         public ThemePatternKind PatternKind { get; } = patternKind;
         public string Name { get; } = name;
+        public string ChipLabel => Name.Replace("风格", string.Empty).Replace("类 ", string.Empty).Trim();
         public string Caption { get; } = caption;
         public string Description { get; } = description;
         public string FooterHint { get; } = footerHint;
         public string ModeText { get; } = modeText;
         public AntdThemeMode Mode { get; } = mode;
         public AntdSeedToken Seed { get; } = seed;
+        public Brush PrimarySwatchBrush { get; } = CreateSolidBrush(ToWpfColor(seed.PrimaryColor));
         public Color ShellStart { get; } = ParseColor(shellStart);
         public Color ShellEnd { get; } = ParseColor(shellEnd);
         public Color GlowPrimary { get; } = ParseColor(glowPrimary);

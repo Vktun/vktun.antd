@@ -32,19 +32,22 @@ internal sealed class ModalDialogWindow : Window
 
     private UIElement BuildContent(Window owner, ModalRequest request)
     {
+        var textBrush = owner.TryFindResource(AntdResourceKeys.BrushText) as Brush ?? Brushes.Black;
         var titleBlock = new TextBlock
         {
             Text = request.Title,
             FontSize = owner.TryFindResource(AntdResourceKeys.FontSizeLarge) is double fontSize ? fontSize : 16d,
             FontWeight = FontWeights.SemiBold,
+            Foreground = textBrush,
             VerticalAlignment = VerticalAlignment.Center,
         };
 
         var closeButton = new Button
         {
             Content = "×",
-            Width = 36d,
-            Height = 36d,
+            Width = 32d,
+            Height = 32d,
+            Padding = new Thickness(0d),
             HorizontalAlignment = HorizontalAlignment.Right,
             Type = AntdButtonType.Text,
         };
@@ -60,6 +63,7 @@ internal sealed class ModalDialogWindow : Window
         var bodyContent = request.Content as UIElement ?? new TextBlock
         {
             Text = request.Content?.ToString() ?? string.Empty,
+            Foreground = textBrush,
             TextWrapping = TextWrapping.Wrap,
         };
 
@@ -90,12 +94,17 @@ internal sealed class ModalDialogWindow : Window
         okButton.Click += (_, _) => CloseWith(true);
         footer.Children.Add(okButton);
 
-        var stack = new Space
+        header.Margin = new Thickness(0d, 0d, 0d, 14d);
+
+        var bodyHost = new Border
         {
-            Gap = 18d,
+            Margin = new Thickness(0d, 0d, 0d, 22d),
+            Child = bodyContent,
         };
+
+        var stack = new StackPanel();
         stack.Children.Add(header);
-        stack.Children.Add(bodyContent);
+        stack.Children.Add(bodyHost);
         stack.Children.Add(footer);
 
         return new Border
@@ -103,11 +112,11 @@ internal sealed class ModalDialogWindow : Window
             Margin = new Thickness(24d),
             Width = request.Width,
             MaxWidth = request.MaxWidth,
-            Padding = new Thickness(24d),
+            Padding = new Thickness(24d, 20d, 24d, 20d),
             Background = owner.TryFindResource(AntdResourceKeys.BrushBgElevated) as Brush ?? Brushes.White,
             BorderBrush = owner.TryFindResource(AntdResourceKeys.BrushBorderSecondary) as Brush ?? Brushes.LightGray,
             BorderThickness = new Thickness(1d),
-            CornerRadius = new CornerRadius(12d),
+            CornerRadius = owner.TryFindResource(AntdResourceKeys.BorderRadiusMiddle) is CornerRadius radius ? radius : new CornerRadius(8d),
             Effect = owner.TryFindResource(AntdResourceKeys.ShadowModal) as Effect,
             Child = stack,
         };

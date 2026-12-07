@@ -103,6 +103,18 @@ public class TabPane : HeaderedContentControl
 }
 
 /// <summary>
+/// Internal header host that always applies ItemTemplate even when items are UIElements such as <see cref="TabPane"/>.
+/// </summary>
+public sealed class TabHeaderItemsControl : ItemsControl
+{
+    /// <inheritdoc />
+    protected override bool IsItemItsOwnContainerOverride(object item) => false;
+
+    /// <inheritdoc />
+    protected override DependencyObject GetContainerForItemOverride() => new ContentPresenter();
+}
+
+/// <summary>
 /// Represents a tabs component for organizing content in multiple pages.
 /// </summary>
 public class Tabs : Control
@@ -112,7 +124,7 @@ public class Tabs : Control
     private ItemsControl? _tabHeadersItemsControl;
     internal Border? _activeIndicator;
     internal TranslateTransform? _activeIndicatorTransform;
-    private WeakReference<Button>? _cachedHeaderButton;
+    private WeakReference<System.Windows.Controls.Primitives.ButtonBase>? _cachedHeaderButton;
     private double _indicatorX = double.NaN;
     private double _indicatorWidth = double.NaN;
 
@@ -762,7 +774,7 @@ public class Tabs : Control
 
         var targetRect = selectedButton.TransformToAncestor(indicatorHost)
             .TransformBounds(new Rect(0, 0, selectedButton.ActualWidth, selectedButton.ActualHeight));
-        var targetWidth = Math.Max(20, targetRect.Width - 12);
+        var targetWidth = Math.Max(20, targetRect.Width - 4);
         var targetX = targetRect.Left + (targetRect.Width - targetWidth) / 2;
 
         if (!Animated || !animate || double.IsNaN(_indicatorX) || double.IsNaN(_indicatorWidth))
@@ -832,12 +844,17 @@ public class Tabs : Control
         return mutableTransform;
     }
 
-    private Button? FindHeaderButtonForPane(TabPane pane)
+    private System.Windows.Controls.Primitives.ButtonBase? FindHeaderButtonForPane(TabPane pane)
     {
         // LayoutUpdated fires on every header relayout; serving the selected
         // header from cache avoids a full visual-tree walk per pass. The cache
         // is validated against the live tree, so regenerated containers and
         // template reapplications fall back to the walk automatically.
+        if (_tabHeadersItemsControl is null)
+        {
+            return null;
+        }
+
         if (_cachedHeaderButton is not null
             && _cachedHeaderButton.TryGetTarget(out var cached)
             && ReferenceEquals(cached.DataContext, pane)
@@ -846,10 +863,10 @@ public class Tabs : Control
             return cached;
         }
 
-        var button = FindVisualChildByDataContext<Button>(_tabHeadersItemsControl, pane);
+        var button = FindVisualChildByDataContext<System.Windows.Controls.Primitives.ButtonBase>(_tabHeadersItemsControl, pane);
         if (button is not null)
         {
-            _cachedHeaderButton = new WeakReference<Button>(button);
+            _cachedHeaderButton = new WeakReference<System.Windows.Controls.Primitives.ButtonBase>(button);
         }
 
         return button;

@@ -8,9 +8,25 @@ public sealed class AntdTokenSet
     public required AntdColor ColorPrimary { get; init; }
     public required AntdColor ColorPrimaryHover { get; init; }
     public required AntdColor ColorPrimaryActive { get; init; }
+    public required AntdColor ColorPrimaryBg { get; init; }
+    public required AntdColor ColorPrimaryBorder { get; init; }
+    public required AntdColor ColorInfoBg { get; init; }
+    public required AntdColor ColorInfoBorder { get; init; }
     public required AntdColor ColorSuccess { get; init; }
+    public required AntdColor ColorSuccessHover { get; init; }
+    public required AntdColor ColorSuccessBg { get; init; }
+    public required AntdColor ColorSuccessBorder { get; init; }
     public required AntdColor ColorWarning { get; init; }
+    public required AntdColor ColorWarningHover { get; init; }
+    public required AntdColor ColorWarningBg { get; init; }
+    public required AntdColor ColorWarningBorder { get; init; }
     public required AntdColor ColorError { get; init; }
+    public required AntdColor ColorErrorHover { get; init; }
+    public required AntdColor ColorErrorActive { get; init; }
+    public required AntdColor ColorErrorBg { get; init; }
+    public required AntdColor ColorErrorBorder { get; init; }
+    public required AntdColor ColorTooltipBg { get; init; }
+    public required AntdColor ColorMarkBg { get; init; }
     public required AntdColor ColorText { get; init; }
     public required AntdColor ColorTextSecondary { get; init; }
     public required AntdColor ColorTextTertiary { get; init; }

@@ -31,8 +31,8 @@ public sealed class AntdButtonForegroundContrastConverter : IMultiValueConverter
             return foregroundBrush;
         }
 
-        // Primary / status states are already explicit semantic colors in style triggers.
-        if (type == AntdButtonType.Primary || status != AntdStatus.None)
+        // Link, Text, and explicit status states keep their semantic colors from style triggers.
+        if (type is AntdButtonType.Link or AntdButtonType.Text || status != AntdStatus.None)
         {
             return foregroundBrush;
         }
@@ -40,6 +40,13 @@ public sealed class AntdButtonForegroundContrastConverter : IMultiValueConverter
         if (!TryGetColor(backgroundBrush, out var backgroundColor) || !TryGetColor(foregroundBrush, out var foregroundColor))
         {
             return foregroundBrush;
+        }
+
+        // Primary buttons preserve crisp white text on Antd blue/purple/red, but automatically
+        // switch to dark ink on ultra-bright neon/yellow primary seeds (luminance > 0.55) such as #49FF43.
+        if (type == AntdButtonType.Primary)
+        {
+            return GetLuminance(backgroundColor) > 0.55d ? Brushes.Black : foregroundBrush;
         }
 
         // 0.5: transparent/near transparent backgrounds keep explicit foreground.

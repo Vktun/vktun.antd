@@ -4,35 +4,298 @@
              xmlns:antd="clr-namespace:Vktun.Antd.Wpf;assembly=Vktun.Antd.Wpf"
              xmlns:controls="clr-namespace:Vktun.Antd.Wpf.Sample.Controls"
              xmlns:snippets="clr-namespace:Vktun.Antd.Wpf.Sample.Snippets">
+    <UserControl.Resources>
+        <Style x:Key="LabSwatchButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Ring"
+                                CornerRadius="14"
+                                BorderBrush="Transparent"
+                                BorderThickness="2"
+                                Padding="2">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="11">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Antd.Brush.Border}" />
+                            </Trigger>
+                            <Trigger Property="Tag" Value="Selected">
+                                <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Antd.Brush.Primary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="4,0,4,12">
+        <StackPanel Margin="4,0,4,16">
             <TextBlock Style="{StaticResource Catalog.PageTitleTextStyle}"
-                       Text="其他" />
+                       Text="主题实验室 · ConfigProvider" />
             <TextBlock Style="{StaticResource Catalog.PageDescriptionTextStyle}"
-                       Text="这里集中说明 ConfigProvider 在 WPF 中的映射方式，以及主题资源如何在运行时切换。" />
+                       Text="实时调整 SeedToken 与算法模式（Light / Dark / Compact），观察右侧组件沙盒与语义色板同步刷新，并一键导出 C# 配置代码。" />
 
-            <controls:ComponentDemo Title="ConfigProvider -> AntdThemeResources + AntdThemeManager"
-                                    Description="WPF 版本通过资源字典和主题管理器承担 ConfigProvider 的职责，目录页顶部的主题切换就是实际运行示例。"
+            <!-- Interactive Theme Studio: Controls + Live Sandbox -->
+            <Grid Margin="0,18,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="340" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Token Controls Card -->
+                <Border Grid.Column="0" Style="{StaticResource Catalog.CardSurfaceStyle}" Margin="0">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <TextBlock FontSize="16"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Antd.Brush.Text}"
+                                       Text="实时调参" />
+                            <antd:Button HorizontalAlignment="Right"
+                                         Size="Small"
+                                         Type="Link"
+                                         Click="ResetButton_OnClick"
+                                         Content="重置预设" />
+                        </Grid>
+
+                        <TextBlock FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Antd.Brush.TextSecondary}"
+                                   Text="主题算法（Mode）" />
+                        <antd:Segmented x:Name="LabModeSegmented"
+                                        Margin="0,6,0,14"
+                                        Block="True"
+                                        SelectionChanged="LabModeSegmented_OnSelectionChanged" />
+
+                        <TextBlock FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Antd.Brush.TextSecondary}"
+                                   Text="品牌主色（PrimaryColor）" />
+                        <WrapPanel x:Name="LabColorSwatchPanel" Margin="0,8,0,6" />
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="LabColorPreview"
+                                    Width="32"
+                                    Height="32"
+                                    Margin="0,0,8,0"
+                                    CornerRadius="8"
+                                    BorderBrush="{DynamicResource Antd.Brush.Border}"
+                                    BorderThickness="1"
+                                    Background="{DynamicResource Antd.Brush.Primary}" />
+                            <antd:Input x:Name="LabHexInput"
+                                        Grid.Column="1"
+                                        Size="Small"
+                                        Prefix="HEX"
+                                        MaxLength="7"
+                                        TextChanged="LabHexInput_OnTextChanged" />
+                        </Grid>
+
+                        <!-- Radius Slider -->
+                        <Grid Margin="0,0,0,2">
+                            <TextBlock FontSize="12.5"
+                                       Foreground="{DynamicResource Antd.Brush.TextSecondary}"
+                                       Text="基础圆角（BorderRadius）" />
+                            <TextBlock x:Name="LabRadiusText"
+                                       HorizontalAlignment="Right"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Antd.Brush.Primary}"
+                                       Text="8 px" />
+                        </Grid>
+                        <antd:Slider x:Name="LabRadiusSlider"
+                                     Minimum="0"
+                                     Maximum="20"
+                                     Value="8"
+                                     TickFrequency="1"
+                                     IsSnapToTickEnabled="True"
+                                     Margin="0,0,0,12"
+                                     ValueChanged="LabSlider_OnValueChanged" />
+
+                        <!-- Font Size Slider -->
+                        <Grid Margin="0,0,0,2">
+                            <TextBlock FontSize="12.5"
+                                       Foreground="{DynamicResource Antd.Brush.TextSecondary}"
+                                       Text="基础字号（FontSizeBase）" />
+                            <TextBlock x:Name="LabFontSizeText"
+                                       HorizontalAlignment="Right"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Antd.Brush.Primary}"
+                                       Text="14 px" />
+                        </Grid>
+                        <antd:Slider x:Name="LabFontSizeSlider"
+                                     Minimum="12"
+                                     Maximum="18"
+                                     Value="14"
+                                     TickFrequency="1"
+                                     IsSnapToTickEnabled="True"
+                                     Margin="0,0,0,12"
+                                     ValueChanged="LabSlider_OnValueChanged" />
+
+                        <!-- Control Height Slider -->
+                        <Grid Margin="0,0,0,2">
+                            <TextBlock FontSize="12.5"
+                                       Foreground="{DynamicResource Antd.Brush.TextSecondary}"
+                                       Text="控件高度（ControlHeight）" />
+                            <TextBlock x:Name="LabHeightText"
+                                       HorizontalAlignment="Right"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Antd.Brush.Primary}"
+                                       Text="40 px" />
+                        </Grid>
+                        <antd:Slider x:Name="LabHeightSlider"
+                                     Minimum="32"
+                                     Maximum="48"
+                                     Value="40"
+                                     TickFrequency="2"
+                                     IsSnapToTickEnabled="True"
+                                     Margin="0,0,0,14"
+                                     ValueChanged="LabSlider_OnValueChanged" />
+
+                        <antd:Button Type="Primary"
+                                     HorizontalAlignment="Stretch"
+                                     Click="CopyCodeButton_OnClick"
+                                     Content="复制当前主题 C# 代码" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Right: Live Component Sandbox -->
+                <Border Grid.Column="2" Style="{StaticResource Catalog.CardSurfaceStyle}" Margin="0">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock FontSize="16"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Antd.Brush.Text}"
+                                           Text="实时联动沙盒" />
+                                <TextBlock Margin="0,2,0,0"
+                                           FontSize="12.5"
+                                           Foreground="{DynamicResource Antd.Brush.TextSecondary}"
+                                           Text="以下控件完全通过 DynamicResource 消费主题 Token，拖动左侧滑块即刻生效。" />
+                            </StackPanel>
+                            <antd:Badge HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Count="5">
+                                <antd:Tag Color="Info">Live Tokens</antd:Tag>
+                            </antd:Badge>
+                        </Grid>
+
+                        <Border Style="{StaticResource Catalog.SubtleSurfaceStyle}"
+                                TextElement.Foreground="{DynamicResource Antd.Brush.Text}">
+                            <StackPanel>
+                                <!-- Buttons -->
+                                <WrapPanel Margin="0,0,0,14">
+                                    <antd:Button Type="Primary" Content="Primary" Margin="0,0,8,8" />
+                                    <antd:Button Type="Default" Content="Default" Margin="0,0,8,8" />
+                                    <antd:Button Type="Dashed" Content="Dashed" Margin="0,0,8,8" />
+                                    <antd:Button Type="Link" Content="Link" Margin="0,0,8,8" />
+                                    <antd:Button Type="Primary" Status="Error" Content="Danger" Margin="0,0,0,8" />
+                                </WrapPanel>
+
+                                <!-- Inputs & Toggles -->
+                                <WrapPanel Margin="0,0,0,14" VerticalAlignment="Center">
+                                    <antd:Input Width="210"
+                                                Prefix="@"
+                                                Text="ant-design-wpf"
+                                                Margin="0,0,10,8" />
+                                    <antd:ComboBox Width="140"
+                                                   SelectedIndex="0"
+                                                   Margin="0,0,10,8">
+                                        <ComboBoxItem Content="Light 浅色" />
+                                        <ComboBoxItem Content="Dark 深色" />
+                                        <ComboBoxItem Content="Compact 紧凑" />
+                                    </antd:ComboBox>
+                                    <antd:Switch IsChecked="True"
+                                                 CheckedChildren="开"
+                                                 UnCheckedChildren="关"
+                                                 Margin="0,0,10,8" />
+                                    <antd:Checkbox IsChecked="True"
+                                                   Content="自动同步"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,0,8" />
+                                </WrapPanel>
+
+                                <!-- Alert -->
+                                <antd:Alert Type="Info"
+                                            ShowIcon="True"
+                                            Message="主题资源实时刷新"
+                                            Description="所有已打开页面与弹层通过 DynamicResource 同步响应 SeedToken 变更。"
+                                            Margin="0,0,0,14" />
+
+                                <!-- Progress + Tags -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                        <antd:Progress Percent="72" Margin="0,0,0,10" />
+                                        <WrapPanel>
+                                            <antd:Tag Color="Info" Margin="0,0,6,0">Primary</antd:Tag>
+                                            <antd:Tag Color="Success" Margin="0,0,6,0">Success</antd:Tag>
+                                            <antd:Tag Color="Warning" Margin="0,0,6,0">Warning</antd:Tag>
+                                            <antd:Tag Color="Error">Error</antd:Tag>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                    <antd:Progress Grid.Column="1"
+                                                   Type="Dashboard"
+                                                   Percent="72"
+                                                   CircleWidth="74"
+                                                   StrokeWidth="6" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Live Semantic Color Palette -->
+            <Border Style="{StaticResource Catalog.CardSurfaceStyle}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock FontSize="16"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Antd.Brush.Text}"
+                                       Text="实时语义色板（点击任意色卡复制 ResourceKey）" />
+                            <TextBlock Margin="0,2,0,0"
+                                       FontSize="12.5"
+                                       Foreground="{DynamicResource Antd.Brush.TextSecondary}"
+                                       Text="展示当前主题派生出的核心语义画刷，支持直接用于 DynamicResource 绑定。" />
+                        </StackPanel>
+                    </Grid>
+                    <UniformGrid x:Name="TokenPaletteGrid" Columns="4" />
+                </StackPanel>
+            </Border>
+
+            <!-- Generated Code + XAML Integration Guide -->
+            <controls:ComponentDemo x:Name="ConfigProviderDemo"
+                                    Title="ConfigProvider -> AntdThemeResources + AntdThemeManager"
+                                    Description="WPF 通过资源字典和主题管理器承担 ConfigProvider 的职责；下方 C# 代码随上方调参实时生成。"
                                     XamlCode="{x:Static snippets:OtherSnippets.ConfigProvider}"
                                     CSharpCode="{x:Static snippets:OtherSnippets.ThemeManager}"
-                                    PreviewMinHeight="220">
+                                    IsCodeExpanded="True"
+                                    PreviewMinHeight="72">
                 <controls:ComponentDemo.PreviewContent>
-                    <antd:Card Header="当前推荐用法">
-                        <StackPanel>
-                            <TextBlock Text="1. 在 App.xaml 合并 antd:AntdThemeResources。" />
-                            <TextBlock Margin="0,10,0,0"
-                                       Text="2. 在运行时通过 AntdThemeManager.Current.Apply(...) 切换 Light / Dark 和 SeedToken。" />
-                            <TextBlock Margin="0,10,0,0"
-                                       Foreground="{DynamicResource Antd.Brush.TextSecondary}"
-                                       Text="sample 顶部主题选择器会同步更新窗口氛围、色板、卡片和弹层资源。" />
-                            <WrapPanel Margin="0,16,0,0">
-                                <antd:Tag Margin="0,0,8,8" Color="Blue">AntdThemeResources</antd:Tag>
-                                <antd:Tag Margin="0,0,8,8" Color="Success">AntdThemeManager</antd:Tag>
-                                <antd:Tag Margin="0,0,0,8" Color="Orange">SeedToken</antd:Tag>
-                            </WrapPanel>
-                        </StackPanel>
-                    </antd:Card>
+                    <WrapPanel VerticalAlignment="Center">
+                        <antd:Tag Margin="0,0,8,0" Color="Info">1. App.xaml 合并 AntdThemeResources</antd:Tag>
+                        <antd:Tag Margin="0,0,8,0" Color="Success">2. 运行时调用 AntdThemeManager.Current.Apply(...)</antd:Tag>
+                        <antd:Tag Color="Warning">3. 业务控件绑定 Antd.Brush.* 动态资源</antd:Tag>
+                    </WrapPanel>
                 </controls:ComponentDemo.PreviewContent>
             </controls:ComponentDemo>
         </StackPanel>

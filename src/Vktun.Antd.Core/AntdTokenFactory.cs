@@ -16,6 +16,14 @@ public static class AntdTokenFactory
     private const double LightHoverBlendRatio = 0.2d;
     private const double DarkActiveBlendRatio = 0.18d;
     private const double LightActiveBlendRatio = 0.12d;
+    private const double DarkSemanticBgBlendRatio = 0.16d;
+    private const double LightSemanticBgBlendRatio = 0.9d;
+    private const double DarkSemanticBorderBlendRatio = 0.36d;
+    private const double LightSemanticBorderBlendRatio = 0.62d;
+    private const double LightTooltipOpacity = 0.85d;
+    private static readonly AntdColor DarkTooltipBg = AntdColor.Parse("#424242");
+    private static readonly AntdColor LightMarkBg = AntdColor.Parse("#FFE58F");
+    private static readonly AntdColor DarkMarkBg = AntdColor.Parse("#594214");
     private const double DarkSpotlightBlendRatio = 0.45d;
     private const double LightSpotlightBlendRatio = 0.9d;
     private const double DarkFocusOutlineBlendRatio = 0.18d;
@@ -88,14 +96,36 @@ public static class AntdTokenFactory
         var alias = CreateAlias(mode, seed);
         var component = CreateComponent(seed, mode);
 
+        var isDark = mode == AntdThemeMode.Dark;
+        var hoverRatio = isDark ? DarkHoverBlendRatio : LightHoverBlendRatio;
+        var activeRatio = isDark ? DarkActiveBlendRatio : LightActiveBlendRatio;
+        var primaryBg = CreateSemanticBg(seed.PrimaryColor, alias.ColorBgContainer, isDark);
+        var primaryBorder = CreateSemanticBorder(seed.PrimaryColor, alias.ColorBgContainer, isDark);
+
         return new AntdTokenSet
         {
             ColorPrimary = seed.PrimaryColor,
-            ColorPrimaryHover = AntdColorMath.Blend(seed.PrimaryColor, White, mode == AntdThemeMode.Dark ? DarkHoverBlendRatio : LightHoverBlendRatio),
-            ColorPrimaryActive = AntdColorMath.Blend(seed.PrimaryColor, Black, mode == AntdThemeMode.Dark ? DarkActiveBlendRatio : LightActiveBlendRatio),
+            ColorPrimaryHover = AntdColorMath.Blend(seed.PrimaryColor, White, hoverRatio),
+            ColorPrimaryActive = AntdColorMath.Blend(seed.PrimaryColor, Black, activeRatio),
+            ColorPrimaryBg = primaryBg,
+            ColorPrimaryBorder = primaryBorder,
+            ColorInfoBg = primaryBg,
+            ColorInfoBorder = primaryBorder,
             ColorSuccess = seed.SuccessColor,
+            ColorSuccessHover = AntdColorMath.Blend(seed.SuccessColor, White, hoverRatio),
+            ColorSuccessBg = CreateSemanticBg(seed.SuccessColor, alias.ColorBgContainer, isDark),
+            ColorSuccessBorder = CreateSemanticBorder(seed.SuccessColor, alias.ColorBgContainer, isDark),
             ColorWarning = seed.WarningColor,
+            ColorWarningHover = AntdColorMath.Blend(seed.WarningColor, White, hoverRatio),
+            ColorWarningBg = CreateSemanticBg(seed.WarningColor, alias.ColorBgContainer, isDark),
+            ColorWarningBorder = CreateSemanticBorder(seed.WarningColor, alias.ColorBgContainer, isDark),
             ColorError = seed.ErrorColor,
+            ColorErrorHover = AntdColorMath.Blend(seed.ErrorColor, White, hoverRatio),
+            ColorErrorActive = AntdColorMath.Blend(seed.ErrorColor, Black, activeRatio),
+            ColorErrorBg = CreateSemanticBg(seed.ErrorColor, alias.ColorBgContainer, isDark),
+            ColorErrorBorder = CreateSemanticBorder(seed.ErrorColor, alias.ColorBgContainer, isDark),
+            ColorTooltipBg = isDark ? DarkTooltipBg : AntdColorMath.WithOpacity(Black, LightTooltipOpacity),
+            ColorMarkBg = isDark ? DarkMarkBg : LightMarkBg,
             ColorText = alias.ColorText,
             ColorTextSecondary = alias.ColorTextSecondary,
             ColorTextTertiary = alias.ColorTextTertiary,
@@ -188,6 +218,20 @@ public static class AntdTokenFactory
             },
             _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unsupported theme mode."),
         };
+    }
+
+    private static AntdColor CreateSemanticBg(AntdColor semanticColor, AntdColor darkSurface, bool isDark)
+    {
+        return isDark
+            ? AntdColorMath.Blend(darkSurface, semanticColor, DarkSemanticBgBlendRatio)
+            : AntdColorMath.Blend(semanticColor, White, LightSemanticBgBlendRatio);
+    }
+
+    private static AntdColor CreateSemanticBorder(AntdColor semanticColor, AntdColor darkSurface, bool isDark)
+    {
+        return isDark
+            ? AntdColorMath.Blend(darkSurface, semanticColor, DarkSemanticBorderBlendRatio)
+            : AntdColorMath.Blend(semanticColor, White, LightSemanticBorderBlendRatio);
     }
 
     private static AntdComponentToken CreateComponent(AntdSeedToken seed, AntdThemeMode mode)

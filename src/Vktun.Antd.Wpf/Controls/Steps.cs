@@ -55,7 +55,29 @@ public class Step : Control
     /// </summary>
     public static readonly DependencyProperty IndexProperty =
         DependencyProperty.Register(nameof(Index), typeof(int), typeof(Step),
-            new PropertyMetadata(0));
+            new PropertyMetadata(0, OnIndexChanged));
+
+    private static readonly DependencyPropertyKey DisplayNumberPropertyKey =
+        DependencyProperty.RegisterReadOnly(nameof(DisplayNumber), typeof(int), typeof(Step),
+            new PropertyMetadata(1));
+
+    /// <summary>
+    /// Identifies the <see cref="DisplayNumber"/> dependency property (1-based step number shown in the indicator).
+    /// </summary>
+    public static readonly DependencyProperty DisplayNumberProperty = DisplayNumberPropertyKey.DependencyProperty;
+
+    private static void OnIndexChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is Step step)
+        {
+            step.SetValue(DisplayNumberPropertyKey, step.Index + 1);
+        }
+    }
+
+    /// <summary>
+    /// Gets the 1-based display number shown in the step circle.
+    /// </summary>
+    public int DisplayNumber => (int)GetValue(DisplayNumberProperty);
 
     /// <summary>
     /// Identifies the <see cref="IsCurrent"/> dependency property.

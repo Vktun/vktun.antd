@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
@@ -253,6 +254,463 @@ public sealed class ControlTemplateTests
                 popupBorder = datePicker.Template.FindName("PART_PopupBorder", datePicker).Should().BeOfType<Border>().Subject;
                 popupBorder.Background.Should().BeOfType<SolidColorBrush>();
                 popupBorder.BorderBrush.Should().BeOfType<SolidColorBrush>();
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+
+    [TestMethod]
+    public void AlertTemplate_ShouldResolveSemanticBrushesShowDescriptionAndClose()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+
+            var alert = new Alert
+            {
+                Type = AntdAlertType.Success,
+                Message = "Build succeeded",
+                Description = "All packages compiled cleanly.",
+                ShowIcon = true,
+                Closable = true,
+            };
+
+            var window = CreateWindow(alert);
+
+            try
+            {
+                window.Show();
+                alert.ApplyTemplate();
+                WpfTestHost.Pump();
+
+                var rootBorder = alert.Template.FindName("RootBorder", alert).Should().BeOfType<Border>().Subject;
+                var description = alert.Template.FindName("DescriptionPresenter", alert).Should().BeOfType<ContentPresenter>().Subject;
+                var closeButton = alert.Template.FindName("PART_CloseButton", alert).Should().BeAssignableTo<ButtonBase>().Subject;
+
+                var expectedLightBg = ((SolidColorBrush)Application.Current!.Resources[AntdResourceKeys.BrushSuccessBg]).Color;
+                var expectedLightBorder = ((SolidColorBrush)Application.Current.Resources[AntdResourceKeys.BrushSuccessBorder]).Color;
+                ((SolidColorBrush)rootBorder.Background).Color.Should().Be(expectedLightBg);
+                ((SolidColorBrush)rootBorder.BorderBrush).Color.Should().Be(expectedLightBorder);
+                description.Visibility.Should().Be(Visibility.Visible);
+
+                AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Dark);
+                WpfTestHost.Pump();
+
+                var expectedDarkBg = ((SolidColorBrush)Application.Current.Resources[AntdResourceKeys.BrushSuccessBg]).Color;
+                ((SolidColorBrush)rootBorder.Background).Color.Should().Be(expectedDarkBg);
+                expectedDarkBg.Should().NotBe(expectedLightBg);
+
+                closeButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, closeButton));
+                WpfTestHost.Pump();
+
+                alert.IsClosed.Should().BeTrue();
+                rootBorder.Visibility.Should().Be(Visibility.Collapsed);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+
+    [TestMethod]
+    public void ProgressTemplate_ShouldRenderLineWidthAndCircleArc()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+
+            var lineProgress = new Progress
+            {
+                Width = 260,
+                Percent = 50,
+            };
+
+            var circleProgress = new Progress
+            {
+                Type = AntdProgressType.Circle,
+                Percent = 75,
+                CircleWidth = 100,
+            };
+
+            var panel = new StackPanel();
+            panel.Children.Add(lineProgress);
+            panel.Children.Add(circleProgress);
+            var window = CreateWindow(panel, width: 420, height: 320);
+
+            try
+            {
+                window.Show();
+                lineProgress.ApplyTemplate();
+                circleProgress.ApplyTemplate();
+                WpfTestHost.Pump();
+
+                var track = lineProgress.Template.FindName("PART_Track", lineProgress).Should().BeOfType<Border>().Subject;
+                var bar = lineProgress.Template.FindName("PART_ProgressBar", lineProgress).Should().BeOfType<Border>().Subject;
+                var percentText = lineProgress.Template.FindName("PART_PercentText", lineProgress).Should().BeOfType<TextBlock>().Subject;
+
+                percentText.Text.Should().Be("50%");
+                bar.Width.Should().BeApproximately(track.ActualWidth * 0.5d, 1d);
+
+                var arc = circleProgress.Template.FindName("PART_ProgressArc", circleProgress).Should().BeOfType<Path>().Subject;
+                var circleText = circleProgress.Template.FindName("PART_PercentText", circleProgress).Should().BeOfType<TextBlock>().Subject;
+
+                circleText.Text.Should().Be("75%");
+                arc.Data.Should().NotBeNull();
+                arc.Data!.IsEmpty().Should().BeFalse();
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+
+    [TestMethod]
+    public void BadgeTemplate_ShouldKeepDotVisibleWhenCountIsNull()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+
+            var badge = new Badge
+            {
+                Dot = true,
+                Content = new Button { Content = "Status" },
+            };
+
+            var window = CreateWindow(badge);
+
+            try
+            {
+                window.Show();
+                badge.ApplyTemplate();
+                WpfTestHost.Pump();
+
+                var badgeElement = badge.Template.FindName("BadgeElement", badge).Should().BeOfType<Border>().Subject;
+                badgeElement.Visibility.Should().Be(Visibility.Visible);
+                badgeElement.Width.Should().Be(8d);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+
+    [TestMethod]
+    public void ButtonTemplate_ShouldApplyDashedOutlineAndPrimaryErrorSurface()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+
+            var dashedButton = new Button { Type = AntdButtonType.Dashed, Content = "Dashed" };
+            var dangerPrimary = new Button { Type = AntdButtonType.Primary, Status = AntdStatus.Error, Content = "Delete" };
+            var panel = new StackPanel();
+            panel.Children.Add(dashedButton);
+            panel.Children.Add(dangerPrimary);
+
+            var window = CreateWindow(panel);
+
+            try
+            {
+                window.Show();
+                dashedButton.ApplyTemplate();
+                dangerPrimary.ApplyTemplate();
+                WpfTestHost.Pump();
+
+                var dashedOutline = dashedButton.Template.FindName("DashedOutline", dashedButton).Should().BeOfType<Rectangle>().Subject;
+                dashedOutline.Visibility.Should().Be(Visibility.Visible);
+
+                var dangerRoot = dangerPrimary.Template.FindName("RootBorder", dangerPrimary).Should().BeOfType<Border>().Subject;
+                var expectedError = ((SolidColorBrush)Application.Current!.Resources[AntdResourceKeys.BrushError]).Color;
+                var expectedWhite = ((SolidColorBrush)Application.Current.Resources[AntdResourceKeys.BrushWhite]).Color;
+                ((SolidColorBrush)dangerRoot.Background).Color.Should().Be(expectedError);
+                ((SolidColorBrush)dangerPrimary.Foreground).Color.Should().Be(expectedWhite);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+
+    [TestMethod]
+    public void SelectionTemplates_ShouldDistinguishIndeterminateCheckboxAndRadioButtonStyles()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+
+            var checkbox = new Checkbox { Content = "Partial", Indeterminate = true };
+            var outlineRadio = new Radio { Content = "Outline", ButtonStyle = AntdRadioButtonStyle.Outline, IsChecked = true };
+            var solidRadio = new Radio { Content = "Solid", ButtonStyle = AntdRadioButtonStyle.Solid, IsChecked = true };
+
+            var panel = new StackPanel();
+            panel.Children.Add(checkbox);
+            panel.Children.Add(outlineRadio);
+            panel.Children.Add(solidRadio);
+
+            var window = CreateWindow(panel);
+
+            try
+            {
+                window.Show();
+                checkbox.ApplyTemplate();
+                outlineRadio.ApplyTemplate();
+                solidRadio.ApplyTemplate();
+                WpfTestHost.Pump();
+
+                var indeterminate = checkbox.Template.FindName("Indeterminate", checkbox).Should().BeOfType<Border>().Subject;
+                indeterminate.Visibility.Should().Be(Visibility.Visible);
+
+                var outlineBox = outlineRadio.Template.FindName("ButtonContainer", outlineRadio).Should().BeOfType<Border>().Subject;
+                var solidBox = solidRadio.Template.FindName("ButtonContainer", solidRadio).Should().BeOfType<Border>().Subject;
+
+                var expectedContainer = ((SolidColorBrush)Application.Current!.Resources[AntdResourceKeys.BrushBgContainer]).Color;
+                var expectedPrimary = ((SolidColorBrush)Application.Current.Resources[AntdResourceKeys.BrushPrimary]).Color;
+
+                ((SolidColorBrush)outlineBox.Background).Color.Should().Be(expectedContainer);
+                ((SolidColorBrush)outlineBox.BorderBrush).Color.Should().Be(expectedPrimary);
+                ((SolidColorBrush)solidBox.Background).Color.Should().Be(expectedPrimary);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+
+    [TestMethod]
+    public void TableTemplate_ShouldInheritDataGridTemplateAndRenderRows()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+
+            var table = new Table
+            {
+                Width = 400,
+                Height = 180,
+                ItemsSource = new[]
+                {
+                    new { Name = "v1.0.0", Status = "Released" },
+                    new { Name = "v0.9.0", Status = "Beta" },
+                },
+            };
+            table.Columns.Add(new DataGridTextColumn { Header = "Version", Binding = new System.Windows.Data.Binding("Name") });
+            table.Columns.Add(new DataGridTextColumn { Header = "Status", Binding = new System.Windows.Data.Binding("Status") });
+
+            var window = CreateWindow(table, width: 460, height: 240);
+
+            try
+            {
+                window.Show();
+                table.ApplyTemplate();
+                WpfTestHost.Pump();
+
+                table.Template.Should().NotBeNull();
+                FindVisualChildren<DataGridColumnHeader>(table).Should().NotBeEmpty();
+                FindVisualChildren<DataGridRow>(table).Should().HaveCount(2);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+
+    [TestMethod]
+    public void TabsTemplate_ShouldRenderHeaderButtonsAndPositionActiveIndicator()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+
+            var tabs = new Tabs
+            {
+                Width = 420,
+                Height = 180,
+                Items = new ObservableCollection<TabPane>
+                {
+                    new() { Key = "design", Header = "Design", Content = new TextBlock { Text = "Design body" } },
+                    new() { Key = "code", Header = "Code", Content = new TextBlock { Text = "Code body" } },
+                },
+            };
+
+            var window = CreateWindow(tabs, width: 480, height: 240);
+
+            try
+            {
+                window.Show();
+                tabs.ApplyTemplate();
+                WpfTestHost.Pump();
+
+                var headerHost = tabs.Template.FindName("PART_TabHeadersItemsControl", tabs)
+                    .Should().BeOfType<TabHeaderItemsControl>()
+                    .Subject;
+                var headerButtons = FindVisualChildren<System.Windows.Controls.Button>(headerHost).ToList();
+                headerButtons.Should().HaveCount(2);
+
+                var indicator = tabs.Template.FindName("PART_ActiveIndicator", tabs)
+                    .Should().BeOfType<Border>()
+                    .Subject;
+                indicator.Width.Should().BeGreaterThan(10);
+                indicator.Opacity.Should().BeGreaterThan(0.5);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+
+    [TestMethod]
+    public void Watermark_ShouldKeepFullContentOpacityAndExposeWatermarkOpacity()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+
+            var watermark = new Watermark
+            {
+                Text = "Ant Design WPF",
+                Content = new TextBlock { Text = "Protected" },
+            };
+
+            var window = CreateWindow(watermark, width: 320, height: 180);
+
+            try
+            {
+                window.Show();
+                watermark.ApplyTemplate();
+                WpfTestHost.Pump();
+
+                watermark.Opacity.Should().Be(1d);
+                watermark.WatermarkOpacity.Should().BeGreaterThan(0d).And.BeLessThan(0.5d);
+                watermark.WatermarkBrush.Should().NotBeNull();
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+
+    [TestMethod]
+    public void RowAndLayout_ShouldFitThreeSpan8ColumnsWithGutterAndDockFooterAtBottom()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+
+            var row = new Row { Width = 600, Gutter = 16 };
+            var col1 = new Col { Span = 8, Content = new Border { Height = 40 } };
+            var col2 = new Col { Span = 8, Content = new Border { Height = 40 } };
+            var col3 = new Col { Span = 8, Content = new Border { Height = 40 } };
+            row.Children.Add(col1);
+            row.Children.Add(col2);
+            row.Children.Add(col3);
+
+            var layout = new Layout { Width = 400, Height = 200 };
+            var header = new LayoutHeader { Content = "Header" };
+            var sider = new LayoutSider { Width = 100, Content = "Sider" };
+            var content = new LayoutContent { Content = "Content" };
+            var footer = new LayoutFooter { Content = "Footer" };
+            layout.Children.Add(header);
+            layout.Children.Add(sider);
+            layout.Children.Add(content);
+            layout.Children.Add(footer);
+
+            var stack = new StackPanel();
+            stack.Children.Add(row);
+            stack.Children.Add(layout);
+
+            var window = CreateWindow(stack, width: 680, height: 340);
+
+            try
+            {
+                window.Show();
+                WpfTestHost.Pump();
+
+                var p1 = col1.TranslatePoint(new Point(0, 0), row);
+                var p2 = col2.TranslatePoint(new Point(0, 0), row);
+                var p3 = col3.TranslatePoint(new Point(0, 0), row);
+
+                p1.Y.Should().BeApproximately(p2.Y, 0.5);
+                p2.Y.Should().BeApproximately(p3.Y, 0.5);
+                col1.ActualWidth.Should().BeGreaterThan(150);
+
+                var headerPos = header.TranslatePoint(new Point(0, 0), layout);
+                var contentPos = content.TranslatePoint(new Point(0, 0), layout);
+                var footerPos = footer.TranslatePoint(new Point(0, 0), layout);
+
+                headerPos.Y.Should().Be(0);
+                contentPos.Y.Should().BeGreaterThanOrEqualTo(header.ActualHeight - 0.5);
+                footerPos.Y.Should().BeGreaterThan(contentPos.Y);
+                (footerPos.Y + footer.ActualHeight).Should().BeApproximately(layout.ActualHeight, 1.0);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+
+    [TestMethod]
+    public void StepsAndLinkButton_ShouldUseOneBasedDisplayNumberAndPreserveLinkColor()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+
+            var steps = new Steps { Current = 1 };
+            var step1 = new Step { Title = "First" };
+            var step2 = new Step { Title = "Second" };
+            var step3 = new Step { Title = "Third" };
+            steps.Items.Add(step1);
+            steps.Items.Add(step2);
+            steps.Items.Add(step3);
+
+            var linkButton = new Button { Type = AntdButtonType.Link, Content = "Link" };
+
+            var panel = new StackPanel();
+            panel.Children.Add(steps);
+            panel.Children.Add(linkButton);
+
+            var window = CreateWindow(panel, width: 520, height: 220);
+
+            try
+            {
+                window.Show();
+                steps.ApplyTemplate();
+                linkButton.ApplyTemplate();
+                WpfTestHost.Pump();
+
+                step1.DisplayNumber.Should().Be(1);
+                step2.DisplayNumber.Should().Be(2);
+                step3.DisplayNumber.Should().Be(3);
+
+                var expectedPrimary = ((SolidColorBrush)Application.Current!.Resources[AntdResourceKeys.BrushPrimary]).Color;
+                var linkContent = linkButton.Template.FindName("ContentPresenter", linkButton)
+                    .Should().BeOfType<ContentPresenter>()
+                    .Subject;
+                var resolvedBrush = TextElement.GetForeground(linkContent).Should().BeOfType<SolidColorBrush>().Subject;
+                resolvedBrush.Color.Should().Be(expectedPrimary);
             }
             finally
             {

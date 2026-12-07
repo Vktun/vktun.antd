@@ -2,41 +2,68 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:Vktun.Antd.Wpf"
                     xmlns:core="clr-namespace:Vktun.Antd;assembly=Vktun.Antd.Core">
+
     <Style x:Key="Antd.CardSurface" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}" />
         <Setter Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}" />
         <Setter Property="Effect" Value="{DynamicResource {x:Static core:AntdResourceKeys.ShadowCard}}" />
     </Style>
 
+    <!-- Card Style (Ant Design v5: header divider, clear typography, auto-collapse empty header) -->
     <Style TargetType="{x:Type local:Card}">
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+        <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:Card}">
-                    <Border Style="{StaticResource Antd.CardSurface}">
+                    <Border Style="{StaticResource Antd.CardSurface}" SnapsToDevicePixels="True">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <Grid Margin="20,18,20,14">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <ContentPresenter ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
-                                <ContentPresenter Grid.Column="1" ContentSource="Extra" VerticalAlignment="Center" />
-                            </Grid>
-                            <ContentPresenter Grid.Row="1" Margin="20,0,20,20" />
+                            <Border x:Name="HeaderBorder"
+                                    Padding="24,16"
+                                    BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
+                                    BorderThickness="0,0,0,1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter ContentSource="Header"
+                                                      VerticalAlignment="Center"
+                                                      TextElement.FontSize="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeLarge}}"
+                                                      TextElement.FontWeight="SemiBold"
+                                                      TextElement.Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}"
+                                                      RecognizesAccessKey="True" />
+                                    <ContentPresenter Grid.Column="1"
+                                                      Margin="16,0,0,0"
+                                                      ContentSource="Extra"
+                                                      VerticalAlignment="Center"
+                                                      TextElement.Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushLink}}" />
+                                </Grid>
+                            </Border>
+                            <ContentPresenter Grid.Row="1" Margin="24" />
                         </Grid>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Header" Value="{x:Null}" />
+                                <Condition Property="Extra" Value="{x:Null}" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="HeaderBorder" Property="Visibility" Value="Collapsed" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
 
-
+    <!-- Badge Style (Ant Design v5: crisp container ring, proper Dot visibility even when Count is null) -->
     <Style TargetType="{x:Type local:Badge}">
         <Setter Property="Template">
             <Setter.Value>
@@ -51,9 +78,12 @@
                                 VerticalAlignment="Top"
                                 Margin="0,-8,-8,0"
                                 CornerRadius="10"
-                                Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBadgeBackground}}">
+                                BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}"
+                                BorderThickness="1"
+                                Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBadgeBackground}}"
+                                SnapsToDevicePixels="True">
                             <TextBlock x:Name="BadgeText"
-                                       Foreground="White"
+                                       Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}"
                                        FontSize="11"
                                        FontWeight="SemiBold"
                                        HorizontalAlignment="Center"
@@ -66,10 +96,13 @@
                             <Setter TargetName="BadgeElement" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="Dot" Value="True">
-                            <Setter TargetName="BadgeElement" Property="Width" Value="10" />
-                            <Setter TargetName="BadgeElement" Property="Height" Value="10" />
-                            <Setter TargetName="BadgeElement" Property="MinWidth" Value="10" />
+                            <Setter TargetName="BadgeElement" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="BadgeElement" Property="Width" Value="8" />
+                            <Setter TargetName="BadgeElement" Property="Height" Value="8" />
+                            <Setter TargetName="BadgeElement" Property="MinWidth" Value="8" />
                             <Setter TargetName="BadgeElement" Property="Padding" Value="0" />
+                            <Setter TargetName="BadgeElement" Property="Margin" Value="0,-3,-3,0" />
+                            <Setter TargetName="BadgeElement" Property="CornerRadius" Value="4" />
                             <Setter TargetName="BadgeText" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                     </ControlTemplate.Triggers>

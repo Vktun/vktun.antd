@@ -1,14 +1,27 @@
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace Vktun.Antd.Wpf;
 
 /// <summary>
 /// Represents a progress bar component.
 /// </summary>
+[TemplatePart(Name = "PART_Track", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_ProgressBar", Type = typeof(FrameworkElement))]
+[TemplatePart(Name = "PART_PercentText", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_TrackArc", Type = typeof(Path))]
+[TemplatePart(Name = "PART_ProgressArc", Type = typeof(Path))]
 public class Progress : Control
 {
+    private FrameworkElement? _track;
+    private FrameworkElement? _progressBar;
+    private TextBlock? _percentText;
+    private Path? _trackArc;
+    private Path? _progressArc;
+
     static Progress()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(Progress),
@@ -27,7 +40,7 @@ public class Progress : Control
     /// </summary>
     public static readonly DependencyProperty TypeProperty =
         DependencyProperty.Register(nameof(Type), typeof(AntdProgressType), typeof(Progress),
-            new PropertyMetadata(AntdProgressType.Line));
+            new PropertyMetadata(AntdProgressType.Line, OnVisualPropertyChanged));
 
     /// <summary>
     /// Identifies the <see cref="Status"/> dependency property.
@@ -48,7 +61,7 @@ public class Progress : Control
     /// </summary>
     public static readonly DependencyProperty StrokeWidthProperty =
         DependencyProperty.Register(nameof(StrokeWidth), typeof(double), typeof(Progress),
-            new PropertyMetadata(8d));
+            new PropertyMetadata(8d, OnVisualPropertyChanged));
 
     /// <summary>
     /// Identifies the <see cref="StrokeColor"/> dependency property.
@@ -69,7 +82,7 @@ public class Progress : Control
     /// </summary>
     public static readonly DependencyProperty CircleWidthProperty =
         DependencyProperty.Register(nameof(CircleWidth), typeof(double), typeof(Progress),
-            new PropertyMetadata(120d));
+            new PropertyMetadata(120d, OnVisualPropertyChanged));
 
     /// <summary>
     /// Gets or sets the current progress percentage (0-100).
@@ -143,6 +156,35 @@ public class Progress : Control
         set => SetValue(CircleWidthProperty, value);
     }
 
+    /// <inheritdoc />
+    public override void OnApplyTemplate()
+    {
+        if (_track is not null)
+        {
+            _track.SizeChanged -= OnTrackSizeChanged;
+        }
+
+        base.OnApplyTemplate();
+
+        _track = GetTemplateChild("PART_Track") as FrameworkElement;
+        _progressBar = GetTemplateChild("PART_ProgressBar") as FrameworkElement;
+        _percentText = GetTemplateChild("PART_PercentText") as TextBlock;
+        _trackArc = GetTemplateChild("PART_TrackArc") as Path;
+        _progressArc = GetTemplateChild("PART_ProgressArc") as Path;
+
+        if (_track is not null)
+        {
+            _track.SizeChanged += OnTrackSizeChanged;
+        }
+
+        UpdateVisuals();
+    }
+
+    private void OnTrackSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateVisuals();
+    }
+
     private static void OnPercentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var progress = (Progress)d;
@@ -156,5 +198,84 @@ public class Progress : Control
                 progress.SetCurrentValue(StatusProperty, AntdProgressStatus.Success);
             }
         }
+
+        progress.UpdateVisuals();
+    }
+
+    private static void OnVisualPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        ((Progress)d).UpdateVisuals();
+    }
+
+    private void UpdateVisuals()
+    {
+        var clamped = double.IsFinite(Percent) ? Math.Clamp(Percent, 0d, 100d) : 0d;
+
+        if (_percentText is not null)
+        {
+            _percentText.Text = $"{Math.Round(clamped)}%";
+        }
+
+        if (_track is not null && _progressBar is not null && _track.ActualWidth > 0d)
+        {
+            _progressBar.Width = _track.ActualWidth * (clamped / 100d);
+        }
+
+        if (_trackArc is not null)
+        {
+            _trackArc.Data = BuildArcGeometry(100d);
+        }
+
+        if (_progressArc is not null)
+        {
+            _progressArc.Data = BuildArcGeometry(clamped);
+        }
+    }
+
+    private Geometry? BuildArcGeometry(double clampedPercent)
+    {
+        if (clampedPercent <= 0d)
+        {
+            return Geometry.Empty;
+        }
+
+        var size = Math.Max(16d, CircleWidth);
+        var stroke = Math.Clamp(StrokeWidth, 1d, size / 2d);
+        var radius = (size - stroke) / 2d;
+        var center = new Point(size / 2d, size / 2d);
+
+        var maxSweep = Type == AntdProgressType.Dashboard ? 270d : 359.99d;
+        var startAngleDeg = Type == AntdProgressType.Dashboard ? 135d : -90d;
+        var sweepDeg = Math.Min(maxSweep, maxSweep * (clampedPercent / 100d));
+        var endAngleDeg = startAngleDeg + sweepDeg;
+
+        var startRad = startAngleDeg * Math.PI / 180d;
+        var endRad = endAngleDeg * Math.PI / 180d;
+
+        var startPoint = new Point(
+            center.X + radius * Math.Cos(startRad),
+            center.Y + radius * Math.Sin(startRad));
+        var endPoint = new Point(
+            center.X + radius * Math.Cos(endRad),
+            center.Y + radius * Math.Sin(endRad));
+
+        var figure = new PathFigure
+        {
+            StartPoint = startPoint,
+            IsClosed = false,
+            IsFilled = false,
+        };
+        figure.Segments.Add(new ArcSegment
+        {
+            Point = endPoint,
+            Size = new Size(radius, radius),
+            IsLargeArc = sweepDeg > 180d,
+            SweepDirection = SweepDirection.Clockwise,
+        });
+
+        var geometry = new PathGeometry();
+        geometry.Figures.Add(figure);
+        geometry.Freeze();
+        return geometry;
     }
 }

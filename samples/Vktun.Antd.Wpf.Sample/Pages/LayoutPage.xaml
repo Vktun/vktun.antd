@@ -43,7 +43,7 @@
                         <antd:Col Span="8">
                             <Border Height="72"
                                     Padding="16"
-                                    Background="#D6E4FF"
+                                    Background="{DynamicResource Antd.Brush.PrimaryBg}" BorderBrush="{DynamicResource Antd.Brush.PrimaryBorder}" BorderThickness="1"
                                     CornerRadius="12">
                                 <TextBlock Text="Span 8" />
                             </Border>
@@ -51,7 +51,7 @@
                         <antd:Col Span="8">
                             <Border Height="72"
                                     Padding="16"
-                                    Background="#E6F4FF"
+                                    Background="{DynamicResource Antd.Brush.InfoBg}" BorderBrush="{DynamicResource Antd.Brush.InfoBorder}" BorderThickness="1"
                                     CornerRadius="12">
                                 <TextBlock Text="Span 8" />
                             </Border>
@@ -59,7 +59,7 @@
                         <antd:Col Span="8">
                             <Border Height="72"
                                     Padding="16"
-                                    Background="#F0F5FF"
+                                    Background="{DynamicResource Antd.Brush.FillSecondary}" BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}" BorderThickness="1"
                                     CornerRadius="12">
                                 <TextBlock Text="Span 8" />
                             </Border>
@@ -95,16 +95,16 @@
                                Wrap="True"
                                Justify="Center"
                                Align="Center">
-                        <Border Width="96" Height="52" Background="#FFF1F0" CornerRadius="14">
+                        <Border Width="96" Height="52" Background="{DynamicResource Antd.Brush.ErrorBg}" BorderBrush="{DynamicResource Antd.Brush.ErrorBorder}" BorderThickness="1" CornerRadius="14">
                             <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="Token" />
                         </Border>
-                        <Border Width="132" Height="52" Background="#F6FFED" CornerRadius="14">
+                        <Border Width="132" Height="52" Background="{DynamicResource Antd.Brush.SuccessBg}" BorderBrush="{DynamicResource Antd.Brush.SuccessBorder}" BorderThickness="1" CornerRadius="14">
                             <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="Preview" />
                         </Border>
-                        <Border Width="108" Height="52" Background="#E6F4FF" CornerRadius="14">
+                        <Border Width="108" Height="52" Background="{DynamicResource Antd.Brush.InfoBg}" BorderBrush="{DynamicResource Antd.Brush.InfoBorder}" BorderThickness="1" CornerRadius="14">
                             <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="Snippet" />
                         </Border>
-                        <Border Width="124" Height="52" Background="#FFF7E6" CornerRadius="14">
+                        <Border Width="124" Height="52" Background="{DynamicResource Antd.Brush.WarningBg}" BorderBrush="{DynamicResource Antd.Brush.WarningBorder}" BorderThickness="1" CornerRadius="14">
                             <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="Theme" />
                         </Border>
                     </antd:Flex>
@@ -158,7 +158,7 @@
                         </Grid.ColumnDefinitions>
                         <Border Grid.Column="0"
                                 Margin="0,0,12,0"
-                                Background="#F6FFED"
+                                Background="{DynamicResource Antd.Brush.SuccessBg}" BorderBrush="{DynamicResource Antd.Brush.SuccessBorder}" BorderThickness="1"
                                 CornerRadius="14">
                             <TextBlock Margin="16"
                                        VerticalAlignment="Center"
@@ -170,7 +170,7 @@
                                        ResizeBehavior="PreviousAndNext" />
                         <Border Grid.Column="2"
                                 Margin="12,0,0,0"
-                                Background="#E6F4FF"
+                                Background="{DynamicResource Antd.Brush.InfoBg}" BorderBrush="{DynamicResource Antd.Brush.InfoBorder}" BorderThickness="1"
                                 CornerRadius="14">
                             <TextBlock Margin="16"
                                        VerticalAlignment="Center"

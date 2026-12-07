@@ -3,81 +3,121 @@
                     xmlns:local="clr-namespace:Vktun.Antd.Wpf"
                     xmlns:core="clr-namespace:Vktun.Antd;assembly=Vktun.Antd.Core">
 
-    <!-- Antd Button Base Style -->
+    <!-- Ant Design v5 Button Base Style -->
     <Style x:Key="Antd.Button.BaseStyle" TargetType="{x:Type local:Button}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource Antd.FocusVisualStyle}" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
         <Setter Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}" />
         <Setter Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorder}}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
+        <Setter Property="Padding" Value="15,0" />
         <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightMiddle}}" />
         <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:Button}">
-                    <Border x:Name="RootBorder"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}"
-                            SnapsToDevicePixels="True">
-                        <StackPanel Orientation="Horizontal"
-                                    Margin="{TemplateBinding Padding}"
-                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                            <ContentPresenter x:Name="IconPresenter"
-                                              Content="{TemplateBinding Icon}"
-                                              VerticalAlignment="Center">
-                                <TextElement.Foreground>
-                                    <MultiBinding Converter="{x:Static local:AntdButtonForegroundContrastConverter.Instance}">
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Background" />
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Foreground" />
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Type" />
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Status" />
-                                    </MultiBinding>
-                                </TextElement.Foreground>
-                            </ContentPresenter>
-                            <ContentPresenter x:Name="ContentPresenter"
-                                              Margin="8,0,0,0"
-                                              ContentSource="Content"
-                                              VerticalAlignment="Center">
-                                <TextElement.Foreground>
-                                    <MultiBinding Converter="{x:Static local:AntdButtonForegroundContrastConverter.Instance}">
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Background" />
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Foreground" />
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Type" />
-                                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Status" />
-                                    </MultiBinding>
-                                </TextElement.Foreground>
-                            </ContentPresenter>
-                        </StackPanel>
-                    </Border>
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="RootBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}"
+                                SnapsToDevicePixels="True">
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="{TemplateBinding Padding}"
+                                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                <ContentPresenter x:Name="IconPresenter"
+                                                  Content="{TemplateBinding Icon}"
+                                                  VerticalAlignment="Center">
+                                    <TextElement.Foreground>
+                                        <MultiBinding Converter="{x:Static local:AntdButtonForegroundContrastConverter.Instance}">
+                                            <Binding ElementName="RootBorder" Path="Background" />
+                                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Foreground" />
+                                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Type" />
+                                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Status" />
+                                        </MultiBinding>
+                                    </TextElement.Foreground>
+                                </ContentPresenter>
+                                <ContentPresenter x:Name="ContentPresenter"
+                                                  Margin="8,0,0,0"
+                                                  ContentSource="Content"
+                                                  VerticalAlignment="Center"
+                                                  RecognizesAccessKey="True">
+                                    <TextElement.Foreground>
+                                        <MultiBinding Converter="{x:Static local:AntdButtonForegroundContrastConverter.Instance}">
+                                            <Binding ElementName="RootBorder" Path="Background" />
+                                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Foreground" />
+                                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Type" />
+                                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Status" />
+                                        </MultiBinding>
+                                    </TextElement.Foreground>
+                                </ContentPresenter>
+                            </StackPanel>
+                        </Border>
+                        <!-- True dashed outline rendered for Type=Dashed -->
+                        <Rectangle x:Name="DashedOutline"
+                                   Stroke="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorder}}"
+                                   StrokeThickness="1"
+                                   StrokeDashArray="4 2"
+                                   RadiusX="6"
+                                   RadiusY="6"
+                                   Fill="Transparent"
+                                   IsHitTestVisible="False"
+                                   Visibility="Collapsed"
+                                   SnapsToDevicePixels="True" />
+                    </Grid>
                     <ControlTemplate.Triggers>
-                        <!-- Icon null trigger -->
+                        <!-- Icon / Content spacing -->
                         <Trigger Property="Icon" Value="{x:Null}">
                             <Setter TargetName="IconPresenter" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="ContentPresenter" Property="Margin" Value="0" />
                         </Trigger>
-                        <!-- Content null trigger -->
                         <Trigger Property="Content" Value="{x:Null}">
                             <Setter TargetName="ContentPresenter" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <!-- State triggers -->
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
+
+                        <!-- Size triggers -->
+                        <Trigger Property="Size" Value="Small">
+                            <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightSmall}}" />
+                            <Setter Property="Padding" Value="10,0" />
+                            <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeSmall}}" />
+                            <Setter TargetName="RootBorder" Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusSmall}}" />
+                            <Setter TargetName="DashedOutline" Property="RadiusX" Value="4" />
+                            <Setter TargetName="DashedOutline" Property="RadiusY" Value="4" />
+                        </Trigger>
+                        <Trigger Property="Size" Value="Large">
+                            <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightLarge}}" />
+                            <Setter Property="Padding" Value="18,0" />
+                            <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeLarge}}" />
+                            <Setter TargetName="RootBorder" Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusLarge}}" />
+                            <Setter TargetName="DashedOutline" Property="RadiusX" Value="8" />
+                            <Setter TargetName="DashedOutline" Property="RadiusY" Value="8" />
+                        </Trigger>
+
+                        <!-- Default hover / press (Antd v5: border & text tint primary, container surface stays clean) -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Default" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillTertiary}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Default" />
+                                <Condition Property="IsPressed" Value="True" />
+                            </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.55" />
-                        </Trigger>
-                        <!-- Type triggers -->
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
+                        </MultiTrigger>
+
+                        <!-- Primary type -->
                         <Trigger Property="Type" Value="Primary">
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
@@ -99,49 +139,211 @@
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
                         </MultiTrigger>
+
+                        <!-- Dashed type -->
                         <Trigger Property="Type" Value="Dashed">
-                            <Setter TargetName="RootBorder" Property="Background" Value="Transparent" />
-                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
+                            <Setter TargetName="RootBorder" Property="BorderThickness" Value="0" />
+                            <Setter TargetName="DashedOutline" Property="Visibility" Value="Visible" />
                         </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Dashed" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="DashedOutline" Property="Stroke" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Dashed" />
+                                <Condition Property="IsPressed" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="DashedOutline" Property="Stroke" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
+                        </MultiTrigger>
+
+                        <!-- Text type -->
                         <Trigger Property="Type" Value="Text">
                             <Setter TargetName="RootBorder" Property="Background" Value="Transparent" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
                         </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Text" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Text" />
+                                <Condition Property="IsPressed" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillTertiary}}" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
+                        </MultiTrigger>
+
+                        <!-- Link type -->
                         <Trigger Property="Type" Value="Link">
                             <Setter TargetName="RootBorder" Property="Background" Value="Transparent" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
                             <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushLink}}" />
                         </Trigger>
-                        <!-- Size triggers -->
-                        <Trigger Property="Size" Value="Small">
-                            <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightSmall}}" />
-                            <Setter Property="Padding" Value="12,0" />
-                            <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeSmall}}" />
-                        </Trigger>
-                        <Trigger Property="Size" Value="Large">
-                            <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightLarge}}" />
-                            <Setter Property="Padding" Value="20,0" />
-                            <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeLarge}}" />
-                        </Trigger>
-                        <!-- Status triggers -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Link" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="Transparent" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Link" />
+                                <Condition Property="IsPressed" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="Transparent" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
+                        </MultiTrigger>
+
+                        <!-- Semantic Status triggers (Default / Dashed outlined) -->
                         <Trigger Property="Status" Value="Success">
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccess}}" />
+                            <Setter TargetName="DashedOutline" Property="Stroke" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccess}}" />
                             <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccess}}" />
                         </Trigger>
                         <Trigger Property="Status" Value="Warning">
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarning}}" />
+                            <Setter TargetName="DashedOutline" Property="Stroke" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarning}}" />
                             <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarning}}" />
                         </Trigger>
                         <Trigger Property="Status" Value="Error">
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
+                            <Setter TargetName="DashedOutline" Property="Stroke" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
                             <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
                         </Trigger>
-                            <!-- Under the Primary type, status-colored variants keep a white foreground for contrast. -->
+
+                        <!-- Hover states for Status + Default/Dashed -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Status" Value="Error" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushErrorHover}}" />
+                            <Setter TargetName="DashedOutline" Property="Stroke" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushErrorHover}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushErrorHover}}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Status" Value="Warning" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarningHover}}" />
+                            <Setter TargetName="DashedOutline" Property="Stroke" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarningHover}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarningHover}}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Status" Value="Success" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccessHover}}" />
+                            <Setter TargetName="DashedOutline" Property="Stroke" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccessHover}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccessHover}}" />
+                        </MultiTrigger>
+
+                        <!-- Text / Link + Status stay borderless; Text uses semantic soft hover tint -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Text" />
+                                <Condition Property="Status" Value="Error" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Text" />
+                                <Condition Property="Status" Value="Error" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushErrorBg}}" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Text" />
+                                <Condition Property="Status" Value="Warning" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Text" />
+                                <Condition Property="Status" Value="Warning" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarningBg}}" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Text" />
+                                <Condition Property="Status" Value="Success" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Text" />
+                                <Condition Property="Status" Value="Success" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccessBg}}" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Link" />
+                                <Condition Property="Status" Value="Error" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Link" />
+                                <Condition Property="Status" Value="Warning" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Link" />
+                                <Condition Property="Status" Value="Success" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
+                        </MultiTrigger>
+
+                        <!-- Primary + Status: solid semantic background with white foreground -->
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="Type" Value="Primary" />
                                 <Condition Property="Status" Value="Success" />
                             </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccess}}" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccess}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Primary" />
+                                <Condition Property="Status" Value="Success" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccessHover}}" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccessHover}}" />
                             <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
                         </MultiTrigger>
                         <MultiTrigger>
@@ -149,6 +351,18 @@
                                 <Condition Property="Type" Value="Primary" />
                                 <Condition Property="Status" Value="Warning" />
                             </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarning}}" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarning}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Primary" />
+                                <Condition Property="Status" Value="Warning" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarningHover}}" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarningHover}}" />
                             <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
                         </MultiTrigger>
                         <MultiTrigger>
@@ -156,8 +370,36 @@
                                 <Condition Property="Type" Value="Primary" />
                                 <Condition Property="Status" Value="Error" />
                             </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
                             <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
                         </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Primary" />
+                                <Condition Property="Status" Value="Error" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushErrorHover}}" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushErrorHover}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Primary" />
+                                <Condition Property="Status" Value="Error" />
+                                <Condition Property="IsPressed" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushErrorActive}}" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushErrorActive}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                        </MultiTrigger>
+
+                        <!-- Disabled state -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -217,55 +459,57 @@
                         <Trigger Property="Content" Value="{x:Null}">
                             <Setter TargetName="ContentPresenter" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Default" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillTertiary}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Default" />
+                                <Condition Property="IsPressed" Value="True" />
+                            </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
-                        </Trigger>
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
+                        </MultiTrigger>
                         <Trigger Property="Type" Value="Primary">
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
                             <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
                         </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <!-- Switch Style -->
-    <Style TargetType="{x:Type local:Switch}">
-        <Setter Property="FocusVisualStyle" Value="{DynamicResource Antd.FocusVisualStyle}" />
-        <Setter Property="Width" Value="52" />
-        <Setter Property="Height" Value="28" />
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="{x:Type local:Switch}">
-                    <Grid Width="{TemplateBinding Width}" Height="{TemplateBinding Height}">
-                        <Border x:Name="Track"
-                                CornerRadius="14"
-                                Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillQuaternary}}" />
-                        <Ellipse x:Name="Thumb"
-                                 Width="22"
-                                 Height="22"
-                                 Margin="3"
-                                 HorizontalAlignment="Left"
-                                 Fill="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
-                            <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Primary" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Primary" />
+                                <Condition Property="IsPressed" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
+                        </MultiTrigger>
+                        <Trigger Property="Type" Value="Text">
+                            <Setter TargetName="RootBorder" Property="Background" Value="Transparent" />
+                            <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
                         </Trigger>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Track" Property="Opacity" Value="0.88" />
-                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Text" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
+                        </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

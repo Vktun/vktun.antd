@@ -8,8 +8,8 @@
         Title="Vktun Antd WPF Catalog"
         Width="1480"
         Height="960"
-        MinWidth="1240"
-        MinHeight="780"
+        MinWidth="1200"
+        MinHeight="760"
         WindowStartupLocation="CenterScreen"
         Style="{DynamicResource Antd.WindowStyle}">
     <Window.Resources>
@@ -17,40 +17,135 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="0" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
         </Style>
 
         <Style x:Key="CatalogNavigationListBoxItemStyle" TargetType="ListBoxItem">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
             <Setter Property="Padding" Value="0" />
-            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="Margin" Value="0,0,0,4" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
                         <Border x:Name="Root"
-                                Padding="14,13"
-                                Background="#00FFFFFF"
+                                Padding="12,10"
+                                Background="Transparent"
                                 BorderBrush="Transparent"
                                 BorderThickness="1"
-                                CornerRadius="16">
-                            <ContentPresenter />
+                                CornerRadius="10"
+                                SnapsToDevicePixels="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="ActiveBar"
+                                        Width="3"
+                                        Height="18"
+                                        Margin="0,0,10,0"
+                                        VerticalAlignment="Center"
+                                        CornerRadius="2"
+                                        Background="{DynamicResource Antd.Brush.Primary}"
+                                        Visibility="Collapsed" />
+                                <ContentPresenter Grid.Column="1" />
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.BgSpotlight}" />
-                                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Antd.Brush.Primary}" />
-                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
                             </Trigger>
-                            <MultiTrigger>
-                                <MultiTrigger.Conditions>
-                                    <Condition Property="IsMouseOver" Value="True" />
-                                    <Condition Property="IsSelected" Value="True" />
-                                </MultiTrigger.Conditions>
-                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.BgSpotlight}" />
-                            </MultiTrigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Antd.Brush.PrimaryBg}" />
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryBorder}" />
+                                <Setter TargetName="ActiveBar" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 1-Click Theme Preset Chip Strip -->
+        <Style x:Key="ThemePresetChipListStyle" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ItemsPanel">
+                <Setter.Value>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ThemePresetChipItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Chip"
+                                Padding="9,4"
+                                Background="{DynamicResource Antd.Brush.BgContainer}"
+                                BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
+                                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource Antd.Brush.FillSecondary}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource Antd.Brush.PrimaryBg}" />
+                                <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource Antd.Brush.Primary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Primary Color Swatch Button -->
+        <Style x:Key="PrimaryColorSwatchButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Margin" Value="0,0,10,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="OuterRing"
+                                    CornerRadius="14"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="2"
+                                    Padding="2">
+                                <Border Background="{TemplateBinding Background}"
+                                        CornerRadius="11">
+                                    <ContentPresenter HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center" />
+                                </Border>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="OuterRing" Property="BorderBrush" Value="{DynamicResource Antd.Brush.Border}" />
+                            </Trigger>
+                            <Trigger Property="Tag" Value="Selected">
+                                <Setter TargetName="OuterRing" Property="BorderBrush" Value="{DynamicResource Antd.Brush.Primary}" />
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -61,7 +156,7 @@
     <Grid>
         <Border x:Name="WindowBackdrop" />
         <Rectangle x:Name="PatternOverlay"
-                   Opacity="0.18"
+                   Opacity="0.14"
                    IsHitTestVisible="False" />
 
         <Canvas IsHitTestVisible="False">
@@ -70,159 +165,405 @@
                      Height="420"
                      Canvas.Left="-120"
                      Canvas.Top="-90"
-                     Opacity="0.85" />
+                     Opacity="0.7" />
             <Ellipse x:Name="BottomRightGlow"
                      Width="520"
                      Height="520"
                      Canvas.Right="-100"
                      Canvas.Bottom="-120"
-                     Opacity="0.65" />
+                     Opacity="0.55" />
         </Canvas>
 
-        <Grid Margin="32">
+        <!-- Main Workspace Shell -->
+        <Grid Margin="18">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="300" />
-                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="248" />
+                <ColumnDefinition Width="16" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
+            <!-- Left Navigation Rail -->
             <Border x:Name="ThemeRail"
-                    Padding="22"
-                    CornerRadius="30"
-                    BorderThickness="1">
+                    Padding="16"
+                    CornerRadius="16"
+                    BorderThickness="1"
+                    SnapsToDevicePixels="True">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <StackPanel>
-                        <TextBlock FontSize="24" FontWeight="Bold" Text="组件目录" />
-                        <TextBlock Margin="0,8,0,0"
-                                   Foreground="{DynamicResource Antd.Brush.TextSecondary}"
-                                   Text="按 Ant Design 官方分类组织 sample，同时展示 WPF 映射、主题切换和最小可用片段。"
-                                   TextWrapping="Wrap" />
+                    <!-- Brand Header -->
+                    <StackPanel Margin="2,2,2,16">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="30"
+                                    Height="30"
+                                    CornerRadius="8"
+                                    Background="{DynamicResource Antd.Brush.Primary}">
+                                <TextBlock Text="A"
+                                           FontSize="16"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource Antd.Brush.White}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock FontSize="16"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource Antd.Brush.Text}"
+                                           Text="Vktun Antd" />
+                                <TextBlock FontSize="11.5"
+                                           Foreground="{DynamicResource Antd.Brush.TextTertiary}"
+                                           Text="WPF Design System · v5" />
+                            </StackPanel>
+                        </StackPanel>
                     </StackPanel>
 
-                    <Border Grid.Row="1"
-                            Margin="0,20,0,18"
-                            Padding="14"
-                            Background="{DynamicResource Antd.Brush.FillSecondary}"
-                            CornerRadius="18">
-                        <StackPanel>
-                            <TextBlock FontWeight="SemiBold" Text="分类导航" />
-                            <TextBlock Margin="0,6,0,0"
-                                       Foreground="{DynamicResource Antd.Brush.TextSecondary}"
-                                       Text="总览页包含组件覆盖矩阵，其余页面按分类拆成独立 UserControl。"
-                                       TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Border>
-
+                    <!-- Category Navigation -->
                     <ListBox x:Name="NavigationListBox"
-                             Grid.Row="2"
+                             Grid.Row="1"
                              Style="{StaticResource CatalogNavigationListBoxStyle}"
                              ItemContainerStyle="{StaticResource CatalogNavigationListBoxItemStyle}"
                              SelectionChanged="NavigationListBox_OnSelectionChanged">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel>
-                                    <TextBlock FontSize="18"
+                                    <TextBlock FontSize="14.5"
                                                FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Antd.Brush.Text}"
                                                Text="{Binding Title}" />
-                                    <TextBlock Margin="0,5,0,0"
-                                               FontSize="12.5"
-                                               Foreground="{DynamicResource Antd.Brush.TextSecondary}"
+                                    <TextBlock Margin="0,2,0,0"
+                                               FontSize="11.5"
+                                               Foreground="{DynamicResource Antd.Brush.TextTertiary}"
                                                Text="{Binding Caption}"
-                                               TextWrapping="Wrap" />
+                                               TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
 
-                    <StackPanel Grid.Row="3">
-                        <TextBlock FontSize="16" FontWeight="SemiBold" Text="当前预设" />
-                        <TextBlock x:Name="ThemeFooterTextBlock"
-                                   Margin="0,8,0,0"
-                                   Foreground="{DynamicResource Antd.Brush.TextSecondary}"
-                                   Text="切换顶部主题预设后，可以直接检查目录页、弹层和代码示例在不同主题下的表现。"
-                                   TextWrapping="Wrap" />
-                    </StackPanel>
+                    <!-- Compact Theme Summary Footer -->
+                    <Border Grid.Row="2"
+                            Margin="0,12,0,0"
+                            Padding="12"
+                            Background="{DynamicResource Antd.Brush.FillSecondary}"
+                            BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}"
+                            BorderThickness="1"
+                            CornerRadius="12">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse x:Name="FooterPrimaryDot"
+                                         Width="10"
+                                         Height="10"
+                                         Margin="0,0,8,0"
+                                         VerticalAlignment="Center"
+                                         Fill="{DynamicResource Antd.Brush.Primary}" />
+                                <TextBlock x:Name="FooterPresetNameText"
+                                           Grid.Column="1"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Antd.Brush.Text}"
+                                           Text="默认风格" />
+                            </Grid>
+                            <TextBlock x:Name="ThemeFooterTextBlock"
+                                       Margin="0,6,0,0"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource Antd.Brush.TextSecondary}"
+                                       Text="点击顶部预设标签或打开主题定制抽屉，实时预览 Token 变化。"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
                 </Grid>
             </Border>
 
+            <!-- Right Content Shell -->
             <Border x:Name="PreviewShell"
                     Grid.Column="2"
-                    Padding="28"
-                    CornerRadius="34"
-                    BorderThickness="1">
+                    Padding="22,18,22,18"
+                    CornerRadius="16"
+                    BorderThickness="1"
+                    SnapsToDevicePixels="True">
                 <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <Grid>
+                    <!-- Compact Top Header + Instant Mode Switch + Customizer Trigger -->
+                    <Grid Grid.Row="0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel>
-                            <TextBlock x:Name="ThemeHeroTitleTextBlock"
-                                       FontSize="34"
-                                       FontWeight="Bold"
-                                       Text="Default Light" />
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                            <WrapPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="ThemeHeroTitleTextBlock"
+                                           FontSize="22"
+                                           FontWeight="Bold"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Antd.Brush.Text}"
+                                           Text="默认风格" />
+                                <antd:Tag x:Name="ThemeModeTag"
+                                          Margin="10,0,6,0"
+                                          Color="Info"
+                                          Content="浅色" />
+                                <antd:Tag x:Name="ThemePrimaryTag"
+                                          Margin="0,0,6,0"
+                                          Content="#1677FF" />
+                                <antd:Tag x:Name="ThemeShapeTag"
+                                          Margin="0,0,6,0"
+                                          Content="10px 圆角" />
+                                <antd:Tag x:Name="ThemeCountTag"
+                                          Borderless="True"
+                                          Content="9 个预设" />
+                            </WrapPanel>
                             <TextBlock x:Name="ThemeHeroDescriptionTextBlock"
-                                       Margin="0,10,0,0"
+                                       Margin="0,4,0,0"
+                                       FontSize="13"
                                        Foreground="{DynamicResource Antd.Brush.TextSecondary}"
-                                       Text="切换主题预设后，右侧目录页中的所有组件、弹层和代码片段区都会随当前资源刷新。"
-                                       TextWrapping="Wrap" />
+                                       Text="平衡、清爽，作为主题基线。"
+                                       TextTrimming="CharacterEllipsis" />
                         </StackPanel>
 
+                        <!-- Right Quick Theme Controls -->
                         <StackPanel Grid.Column="1"
-                                    Width="280">
-                            <TextBlock Margin="0,0,0,8"
-                                       FontWeight="SemiBold"
-                                       Text="主题预设" />
-                            <antd:ComboBox x:Name="ThemePresetSelector"
-                                           SelectionChanged="ThemePresetSelector_OnSelectionChanged"
-                                           Size="Small">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel>
-                                            <TextBlock FontWeight="SemiBold"
-                                                       Text="{Binding Name}" />
-                                            <TextBlock FontSize="12"
-                                                       Foreground="{DynamicResource Antd.Brush.TextSecondary}"
-                                                       Text="{Binding Caption}"
-                                                       TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </antd:ComboBox>
-
-                            <WrapPanel Margin="0,14,0,0"
-                                       HorizontalAlignment="Right">
-                                <antd:Tag x:Name="ThemeCountTag" Margin="0,0,8,8" Content="0 个预设" />
-                                <antd:Tag x:Name="ThemeModeTag" Margin="0,0,8,8" Content="Light" />
-                                <antd:Tag x:Name="ThemePrimaryTag" Margin="0,0,8,8" Content="#1677FF" />
-                                <antd:Tag x:Name="ThemeShapeTag" Margin="0,0,0,8" Content="10px 圆角" />
-                            </WrapPanel>
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                            <antd:Segmented x:Name="QuickModeSegmented"
+                                            Size="Small"
+                                            Margin="0,0,10,0"
+                                            SelectionChanged="QuickModeSegmented_OnSelectionChanged" />
+                            <antd:Button x:Name="OpenThemeDrawerButton"
+                                         Type="Primary"
+                                         Size="Small"
+                                         Click="OpenThemeDrawerButton_OnClick"
+                                         Content="主题定制" />
                         </StackPanel>
                     </Grid>
 
+                    <!-- 1-Click Theme Preset Strip -->
                     <Border Grid.Row="1"
-                            Margin="0,24,0,0"
+                            Margin="0,10,0,12"
+                            Padding="8,8,8,2"
+                            Background="{DynamicResource Antd.Brush.FillSecondary}"
+                            BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                        <ListBox x:Name="ThemePresetSelector"
+                                 Style="{StaticResource ThemePresetChipListStyle}"
+                                 ItemContainerStyle="{StaticResource ThemePresetChipItemStyle}"
+                                 SelectionChanged="ThemePresetSelector_OnSelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="11"
+                                                Height="11"
+                                                Margin="0,0,6,0"
+                                                CornerRadius="6"
+                                                Background="{Binding PrimarySwatchBrush}"
+                                                BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}"
+                                                BorderThickness="1" />
+                                        <TextBlock FontSize="12"
+                                                   FontWeight="Medium"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource Antd.Brush.Text}"
+                                                   Text="{Binding ChipLabel}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+
+                    <!-- Active Component Page Host -->
+                    <Border Grid.Row="2"
+                            Padding="18,14,14,14"
                             Background="{DynamicResource Antd.Brush.BgContainer}"
                             BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}"
                             BorderThickness="1"
-                            CornerRadius="24">
+                            CornerRadius="14">
                         <ContentControl x:Name="PageHost" />
                     </Border>
                 </Grid>
             </Border>
         </Grid>
+
+        <!-- Global Live Theme Customizer Drawer -->
+        <antd:Drawer x:Name="ThemeCustomizerDrawer"
+                     Title="主题定制"
+                     Width="380"
+                     Placement="Right"
+                     Closable="True"
+                     ShowMask="True">
+            <antd:Drawer.Footer>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <antd:Button Grid.Column="0"
+                                 HorizontalAlignment="Left"
+                                 Size="Small"
+                                 Click="ResetThemeButton_OnClick"
+                                 Content="重置当前预设" />
+                    <antd:Button Grid.Column="1"
+                                 Type="Primary"
+                                 Size="Small"
+                                 Click="CopyThemeCodeButton_OnClick"
+                                 Content="复制主题代码" />
+                </Grid>
+            </antd:Drawer.Footer>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <!-- Mode -->
+                    <TextBlock FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Antd.Brush.Text}"
+                               Text="主题算法（Mode）" />
+                    <antd:Segmented x:Name="DrawerModeSegmented"
+                                    Margin="0,8,0,18"
+                                    Block="True"
+                                    SelectionChanged="DrawerModeSegmented_OnSelectionChanged" />
+
+                    <!-- Primary Color Swatches + Custom Hex -->
+                    <TextBlock FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Antd.Brush.Text}"
+                               Text="品牌主色（PrimaryColor）" />
+                    <WrapPanel x:Name="DrawerColorSwatchPanel"
+                               Margin="0,10,0,8" />
+                    <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="DrawerColorPreviewSwatch"
+                                Grid.Column="0"
+                                Width="32"
+                                Height="32"
+                                Margin="0,0,10,0"
+                                CornerRadius="8"
+                                BorderBrush="{DynamicResource Antd.Brush.Border}"
+                                BorderThickness="1"
+                                Background="{DynamicResource Antd.Brush.Primary}" />
+                        <antd:Input x:Name="DrawerHexInput"
+                                    Grid.Column="1"
+                                    Size="Small"
+                                    Prefix="HEX"
+                                    MaxLength="7"
+                                    TextChanged="DrawerHexInput_OnTextChanged" />
+                    </Grid>
+
+                    <!-- Border Radius -->
+                    <Grid Margin="0,0,0,4">
+                        <TextBlock FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Antd.Brush.Text}"
+                                   Text="基础圆角（BorderRadius）" />
+                        <TextBlock x:Name="DrawerRadiusValueText"
+                                   HorizontalAlignment="Right"
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource Antd.Brush.Primary}"
+                                   FontWeight="SemiBold"
+                                   Text="10 px" />
+                    </Grid>
+                    <antd:Slider x:Name="DrawerRadiusSlider"
+                                 Minimum="0"
+                                 Maximum="20"
+                                 Value="10"
+                                 TickFrequency="1"
+                                 IsSnapToTickEnabled="True"
+                                 Margin="0,0,0,16"
+                                 ValueChanged="DrawerTokenSlider_OnValueChanged" />
+
+                    <!-- Font Size -->
+                    <Grid Margin="0,0,0,4">
+                        <TextBlock FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Antd.Brush.Text}"
+                                   Text="基础字号（FontSizeBase）" />
+                        <TextBlock x:Name="DrawerFontSizeValueText"
+                                   HorizontalAlignment="Right"
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource Antd.Brush.Primary}"
+                                   FontWeight="SemiBold"
+                                   Text="14 px" />
+                    </Grid>
+                    <antd:Slider x:Name="DrawerFontSizeSlider"
+                                 Minimum="12"
+                                 Maximum="18"
+                                 Value="14"
+                                 TickFrequency="1"
+                                 IsSnapToTickEnabled="True"
+                                 Margin="0,0,0,16"
+                                 ValueChanged="DrawerTokenSlider_OnValueChanged" />
+
+                    <!-- Control Height -->
+                    <Grid Margin="0,0,0,4">
+                        <TextBlock FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Antd.Brush.Text}"
+                                   Text="控件高度（ControlHeightMiddle）" />
+                        <TextBlock x:Name="DrawerHeightValueText"
+                                   HorizontalAlignment="Right"
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource Antd.Brush.Primary}"
+                                   FontWeight="SemiBold"
+                                   Text="40 px" />
+                    </Grid>
+                    <antd:Slider x:Name="DrawerHeightSlider"
+                                 Minimum="32"
+                                 Maximum="48"
+                                 Value="40"
+                                 TickFrequency="2"
+                                 IsSnapToTickEnabled="True"
+                                 Margin="0,0,0,16"
+                                 ValueChanged="DrawerTokenSlider_OnValueChanged" />
+
+                    <!-- Scene Decoration Switch -->
+                    <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Antd.Brush.Text}"
+                                       Text="保留预设场景肌理" />
+                            <TextBlock Margin="0,2,0,0"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource Antd.Brush.TextTertiary}"
+                                       Text="关闭后仅使用纯 Antd SeedToken 派生色板" />
+                        </StackPanel>
+                        <antd:Switch x:Name="DrawerSceneSwitch"
+                                     Grid.Column="1"
+                                     IsChecked="True"
+                                     VerticalAlignment="Center"
+                                     Checked="DrawerSceneSwitch_OnChanged"
+                                     Unchecked="DrawerSceneSwitch_OnChanged" />
+                    </Grid>
+
+                    <!-- Live C# Snippet -->
+                    <TextBlock Margin="0,0,0,8"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Antd.Brush.Text}"
+                               Text="实时配置代码（C#）" />
+                    <TextBox x:Name="DrawerCodePreviewBox"
+                             Height="148"
+                             Style="{StaticResource Catalog.CodeTextBoxStyle}" />
+                </StackPanel>
+            </ScrollViewer>
+        </antd:Drawer>
     </Grid>
 </Window>

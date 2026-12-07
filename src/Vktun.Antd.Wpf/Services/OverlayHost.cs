@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using System.Windows.Shapes;
 using System.Windows.Threading;
 
 namespace Vktun.Antd.Wpf;
@@ -174,7 +175,7 @@ internal sealed class OverlayHost
 
     public Border ShowMessage(Window owner, string content, MessageKind kind, TimeSpan duration)
     {
-        var item = CreateToast(owner, content, kind, width: 320d, showTitle: false);
+        var item = CreateToast(owner, content, kind, width: double.NaN, showTitle: false);
         _messagePanel.Children.Add(item);
         ScheduleRemoval(item, _messagePanel, duration);
         return item;
@@ -185,7 +186,7 @@ internal sealed class OverlayHost
         var text = string.IsNullOrWhiteSpace(request.Description)
             ? request.Title
             : $"{request.Title}{Environment.NewLine}{request.Description}";
-        var item = CreateToast(owner, text, request.Kind, width: 360d, showTitle: true);
+        var item = CreateToast(owner, text, request.Kind, width: 384d, showTitle: true);
         var panel = request.Placement == NotificationPlacement.TopLeft ? _notificationLeftPanel : _notificationRightPanel;
         panel.Children.Add(item);
         ScheduleRemoval(item, panel, request.Duration);
@@ -203,17 +204,20 @@ internal sealed class OverlayHost
             Background = owner.TryFindResource(AntdResourceKeys.BrushMask) as Brush ?? new SolidColorBrush(Color.FromArgb(120, 0, 0, 0)),
         };
 
+        var textBrush = owner.TryFindResource(AntdResourceKeys.BrushText) as Brush ?? Brushes.Black;
         var titleText = new TextBlock
         {
             Text = request.Title,
             FontSize = owner.TryFindResource(AntdResourceKeys.FontSizeLarge) is double fontSize ? fontSize : 16d,
             FontWeight = FontWeights.SemiBold,
+            Foreground = textBrush,
             Margin = new Thickness(0d, 0d, 0d, 12d),
         };
 
         var content = request.Content as UIElement ?? new TextBlock
         {
             Text = request.Content?.ToString() ?? string.Empty,
+            Foreground = textBrush,
             TextWrapping = TextWrapping.Wrap,
         };
 
@@ -281,8 +285,8 @@ internal sealed class OverlayHost
             Background = owner.TryFindResource(AntdResourceKeys.BrushBgElevated) as Brush ?? Brushes.White,
             BorderBrush = owner.TryFindResource(AntdResourceKeys.BrushBorderSecondary) as Brush ?? Brushes.LightGray,
             BorderThickness = new Thickness(1d),
-            CornerRadius = new CornerRadius(12d),
-            Padding = new Thickness(24d),
+            CornerRadius = owner.TryFindResource(AntdResourceKeys.BorderRadiusMiddle) is CornerRadius radius ? radius : new CornerRadius(8d),
+            Padding = new Thickness(24d, 20d, 24d, 20d),
             Effect = owner.TryFindResource(AntdResourceKeys.ShadowModal) as Effect,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
@@ -347,22 +351,39 @@ internal sealed class OverlayHost
             _ => owner.TryFindResource(AntdResourceKeys.BrushPrimary) as Brush,
         } ?? Brushes.DodgerBlue;
 
+        var iconData = kind switch
+        {
+            MessageKind.Success => "M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm193.5 301.7l-210.6 292a31.8 31.8 0 0 1-51.7 0L318.5 484.9c-3.8-5.3 0-12.7 6.5-12.7h46.9c10.2 0 19.9 4.9 25.9 13.3l71.2 98.8 157.2-218c6-8.3 15.6-13.3 25.9-13.3H699c6.5 0 10.3 7.4 6.5 12.7z",
+            MessageKind.Warning => "M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296zm32 440a48 48 0 1 1 0-96 48 48 0 0 1 0 96z",
+            MessageKind.Error => "M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm165.4 618.2l-66-.3L512 563.4l-99.3 118.4-66.1.3c-4.4 0-8-3.5-8-8 0-1.9.7-3.7 1.9-5.2l130.1-155L340.5 359a8.32 8.32 0 0 1-1.9-5.2c0-4.4 3.6-8 8-8l66.1.3L512 464.6l99.3-118.4 66-.3c4.4 0 8 3.5 8 8 0 1.9-.7 3.7-1.9 5.2L553.5 514l130 155c1.2 1.5 1.9 3.3 1.9 5.2 0 4.4-3.6 8-8 8z",
+            _ => "M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm32 664c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V456c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272zm-32-384a48 48 0 1 1 0-96 48 48 0 0 1 0 96z",
+        };
+
+        var textBrush = owner.TryFindResource(AntdResourceKeys.BrushText) as Brush ?? Brushes.Black;
+        var secondaryBrush = owner.TryFindResource(AntdResourceKeys.BrushTextSecondary) as Brush ?? textBrush;
+        var baseFontSize = owner.TryFindResource(AntdResourceKeys.FontSizeBase) is double fs ? fs : 14d;
+        var largeFontSize = owner.TryFindResource(AntdResourceKeys.FontSizeLarge) is double lfs ? lfs : 16d;
+        var radius = owner.TryFindResource(AntdResourceKeys.BorderRadiusMiddle) is CornerRadius r ? r : new CornerRadius(8d);
+
         var parts = content.Split(Environment.NewLine, StringSplitOptions.None);
-        var panel = new StackPanel();
+        var panel = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
 
         if (showTitle && parts.Length > 1)
         {
             panel.Children.Add(new TextBlock
             {
                 Text = parts[0],
+                FontSize = largeFontSize,
                 FontWeight = FontWeights.SemiBold,
-                Margin = new Thickness(0d, 0d, 0d, 4d),
+                Foreground = textBrush,
+                Margin = new Thickness(0d, 0d, 0d, 6d),
             });
 
             panel.Children.Add(new TextBlock
             {
                 Text = string.Join(Environment.NewLine, parts.Skip(1)),
-                Opacity = 0.86d,
+                FontSize = baseFontSize,
+                Foreground = secondaryBrush,
                 TextWrapping = TextWrapping.Wrap,
             });
         }
@@ -371,38 +392,52 @@ internal sealed class OverlayHost
             panel.Children.Add(new TextBlock
             {
                 Text = content,
+                FontSize = baseFontSize,
+                Foreground = textBrush,
                 TextWrapping = TextWrapping.Wrap,
             });
         }
+
+        var iconSize = showTitle ? 20d : 16d;
+        var iconViewbox = new Viewbox
+        {
+            Width = iconSize,
+            Height = iconSize,
+            Margin = new Thickness(0d, showTitle ? 2d : 0d, 10d, 0d),
+            VerticalAlignment = showTitle ? VerticalAlignment.Top : VerticalAlignment.Center,
+            Child = new Path
+            {
+                Fill = accent,
+                Data = Geometry.Parse(iconData),
+            },
+        };
 
         var body = new Grid();
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         body.ColumnDefinitions.Add(new ColumnDefinition());
 
-        body.Children.Add(new Border
-        {
-            Width = 10d,
-            Height = 10d,
-            CornerRadius = new CornerRadius(5d),
-            Background = accent,
-            Margin = new Thickness(0d, 6d, 12d, 0d),
-            VerticalAlignment = VerticalAlignment.Top,
-        });
-
+        body.Children.Add(iconViewbox);
         Grid.SetColumn(panel, 1);
         body.Children.Add(panel);
 
-        return new Border
+        var toast = new Border
         {
-            Width = width,
-            Margin = new Thickness(0d, 0d, 0d, 12d),
-            Padding = new Thickness(16d, 14d, 16d, 14d),
+            Margin = new Thickness(0d, 0d, 0d, 10d),
+            Padding = showTitle ? new Thickness(20d, 16d, 20d, 16d) : new Thickness(14d, 9d, 14d, 9d),
             Background = owner.TryFindResource(AntdResourceKeys.BrushBgElevated) as Brush ?? Brushes.White,
             BorderBrush = owner.TryFindResource(AntdResourceKeys.BrushBorderSecondary) as Brush ?? Brushes.LightGray,
             BorderThickness = new Thickness(1d),
-            CornerRadius = new CornerRadius(12d),
+            CornerRadius = radius,
             Effect = owner.TryFindResource(AntdResourceKeys.ShadowPopup) as Effect,
+            HorizontalAlignment = showTitle ? HorizontalAlignment.Stretch : HorizontalAlignment.Center,
             Child = body,
         };
+
+        if (!double.IsNaN(width))
+        {
+            toast.Width = width;
+        }
+
+        return toast;
     }
 }

@@ -15,8 +15,8 @@
 
     <Style x:Key="Catalog.CardSurfaceStyle" TargetType="Border">
         <Setter Property="Padding" Value="18" />
-        <Setter Property="Margin" Value="0,0,0,18" />
-        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="CornerRadius" Value="12" />
         <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -24,8 +24,8 @@
 
     <Style x:Key="Catalog.SubtleSurfaceStyle" TargetType="Border">
         <Setter Property="Padding" Value="16" />
-        <Setter Property="CornerRadius" Value="16" />
-        <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillQuaternary}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgLayout}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>

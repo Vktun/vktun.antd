@@ -139,9 +139,13 @@ public class Row : Panel
     {
         var lines = new List<RowLine>();
         var containerWidth = double.IsInfinity(availableSize.Width) ? 0d : Math.Max(0d, availableSize.Width);
-        var unitWidth = containerWidth / 24d;
         var gutter = Gutter;
-        var current = new RowLine();
+
+        // First partition columns into lines by 24-grid span budget (matching Ant Design Row/Col semantics),
+        // so e.g. three Span=8 columns stay on one row even when Gutter > 0.
+        var lineBuckets = new List<List<(Col Child, int Span, int Offset)>>();
+        var currentBucket = new List<(Col Child, int Span, int Offset)>();
+        var currentSpanSum = 0;
 
         foreach (UIElement child in InternalChildren)
         {
@@ -150,30 +154,48 @@ public class Row : Panel
                 continue;
             }
 
-            var width = unitWidth * GetEffectiveSpan(col, containerWidth);
-            var offsetWidth = unitWidth * GetEffectiveOffset(col, containerWidth);
-            if (measureChildren)
+            var span = GetEffectiveSpan(col, containerWidth);
+            var offset = GetEffectiveOffset(col, containerWidth);
+            var itemSpan = offset + span;
+
+            if (Wrap && currentBucket.Count > 0 && currentSpanSum + itemSpan > 24)
             {
-                child.Measure(new Size(width, availableSize.Height));
+                lineBuckets.Add(currentBucket);
+                currentBucket = [];
+                currentSpanSum = 0;
             }
 
-            var itemWidth = offsetWidth + width;
-            var nextWidth = current.Items.Count == 0 ? itemWidth : current.Width + gutter + itemWidth;
-            if (Wrap && containerWidth > 0d && current.Items.Count > 0 && nextWidth > containerWidth)
-            {
-                lines.Add(current);
-                current = new RowLine();
-                nextWidth = itemWidth;
-            }
-
-            current.Items.Add(new RowItem(child, offsetWidth, width));
-            current.Width = nextWidth;
-            current.Height = Math.Max(current.Height, child.DesiredSize.Height);
+            currentBucket.Add((col, span, offset));
+            currentSpanSum += itemSpan;
         }
 
-        if (current.Items.Count > 0)
+        if (currentBucket.Count > 0)
         {
-            lines.Add(current);
+            lineBuckets.Add(currentBucket);
+        }
+
+        foreach (var bucket in lineBuckets)
+        {
+            var totalGutter = bucket.Count > 1 ? gutter * (bucket.Count - 1) : 0d;
+            var usableWidth = Math.Max(0d, containerWidth - totalGutter);
+            var unitWidth = usableWidth / 24d;
+            var line = new RowLine();
+
+            foreach (var (col, span, offset) in bucket)
+            {
+                var width = unitWidth * span;
+                var offsetWidth = unitWidth * offset;
+                if (measureChildren)
+                {
+                    col.Measure(new Size(width, availableSize.Height));
+                }
+
+                line.Items.Add(new RowItem(col, offsetWidth, width));
+                line.Width += (line.Items.Count > 1 ? gutter : 0d) + offsetWidth + width;
+                line.Height = Math.Max(line.Height, col.DesiredSize.Height);
+            }
+
+            lines.Add(line);
         }
 
         return lines;
