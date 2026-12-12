@@ -633,6 +633,47 @@ public sealed class AvaloniaControlsTests
     }
 
     [TestMethod]
+    public void OverlayHost_ShouldReusePanelOwnedHostAndClearTransientState()
+    {
+        var root = new global::Avalonia.Controls.Grid();
+        var host = OverlayHost.Attach(root);
+        OverlayHost.Attach(root).Should().BeSameAs(host);
+        root.Children.OfType<OverlayHost>().Should().ContainSingle();
+
+        host.ShowMessage("Saved", MessageKind.Success, TimeSpan.FromSeconds(30));
+        host.ShowNotification(new NotificationRequest { Title = "Uploaded" });
+        var first = host.ShowModalAsync(new ModalRequest { Title = "First" });
+        var second = host.ShowModalAsync(new ModalRequest { Title = "Second" });
+
+        host.ClearTransient();
+        host.Items.Should().BeEmpty();
+        first.IsCompletedSuccessfully.Should().BeTrue();
+        second.IsCompletedSuccessfully.Should().BeTrue();
+        first.Result.Should().BeFalse();
+        second.Result.Should().BeFalse();
+
+        // Reusing the same panel must not add a second overlay host.
+        OverlayHost.Attach(root).Should().BeSameAs(host);
+        var next = host.ShowModalAsync(new ModalRequest { Title = "Next" });
+        host.CloseLatestModal(true);
+        next.Result.Should().BeTrue();
+        host.ClearTransient();
+        root.Children.Remove(host);
+        OverlayHost.Get(root).Should().BeNull();
+        OverlayHost.Attach(root).Should().NotBeSameAs(host);
+        root.Children.OfType<OverlayHost>().Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public void OverlayHost_InvalidDuration_ShouldNotCreateAnEntry()
+    {
+        var host = OverlayHost.Attach(new global::Avalonia.Controls.Grid());
+        Action invalid = () => host.ShowMessage("Invalid", MessageKind.Info, TimeSpan.FromSeconds(-1));
+        invalid.Should().Throw<ArgumentOutOfRangeException>();
+        host.Items.Should().BeEmpty();
+    }
+
+    [TestMethod]
     public void OverlayServices_ShouldAttachHostAndCompleteModalTasks()
     {
         var root = new global::Avalonia.Controls.Grid();
