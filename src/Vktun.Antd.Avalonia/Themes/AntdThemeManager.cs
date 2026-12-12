@@ -21,11 +21,8 @@ public sealed class AntdThemeManager : IAntdThemeManager
     {
         ArgumentNullException.ThrowIfNull(application);
 
-        // Mirror the mode onto the platform variant so native FluentTheme
-        // controls follow the antd light/dark switch; Compact maps to Light.
-        application.RequestedThemeVariant = theme == AntdThemeMode.Dark
-            ? global::Avalonia.Styling.ThemeVariant.Dark
-            : global::Avalonia.Styling.ThemeVariant.Light;
+        // Validate before creating resources or changing the platform variant.
+        AntdTokenFactory.Create(theme, seed ?? AntdSeedToken.Default);
 
         var resources = application.Resources as AntdThemeResources
             ?? application.Resources.MergedDictionaries
@@ -39,5 +36,10 @@ public sealed class AntdThemeManager : IAntdThemeManager
         }
 
         resources.ApplyTheme(theme, seed);
+
+        // Also synchronize on a no-op token update (native theme may have changed).
+        application.RequestedThemeVariant = theme == AntdThemeMode.Dark
+            ? global::Avalonia.Styling.ThemeVariant.Dark
+            : global::Avalonia.Styling.ThemeVariant.Light;
     }
 }
