@@ -82,6 +82,9 @@ public static class AntdTokenFactory
             throw new ArgumentOutOfRangeException(nameof(seed), seed, "Control heights must be positive finite numbers.");
         if (seed.ControlHeightSmall >= seed.ControlHeightMiddle || seed.ControlHeightMiddle >= seed.ControlHeightLarge)
             throw new ArgumentOutOfRangeException(nameof(seed), seed, "Control heights must satisfy Small < Middle < Large.");
+        if (!double.IsFinite(seed.TableRowHeightSmall) || !double.IsFinite(seed.TableRowHeightMiddle) || !double.IsFinite(seed.TableRowHeightLarge)
+            || seed.TableRowHeightSmall <= 0d || seed.TableRowHeightSmall >= seed.TableRowHeightMiddle || seed.TableRowHeightMiddle >= seed.TableRowHeightLarge)
+            throw new ArgumentOutOfRangeException(nameof(seed), seed, "Table row heights must be finite and satisfy 0 < Small < Middle < Large.");
         if (!double.IsFinite(seed.BorderRadius) || seed.BorderRadius < 0d)
             throw new ArgumentOutOfRangeException(nameof(seed.BorderRadius), seed.BorderRadius, "BorderRadius must be a non-negative finite number.");
     }
@@ -155,6 +158,9 @@ public static class AntdTokenFactory
             ControlHeightSmall = mode == AntdThemeMode.Compact ? Math.Max(MinimumControlHeight, seed.ControlHeightSmall - CompactHeightOffset) : seed.ControlHeightSmall,
             ControlHeightMiddle = mode == AntdThemeMode.Compact ? Math.Max(MinimumControlHeight, seed.ControlHeightMiddle - CompactHeightOffset) : seed.ControlHeightMiddle,
             ControlHeightLarge = mode == AntdThemeMode.Compact ? Math.Max(MinimumControlHeight, seed.ControlHeightLarge - CompactHeightOffset) : seed.ControlHeightLarge,
+            TableRowHeightSmall = mode == AntdThemeMode.Compact ? Math.Max(MinimumControlHeight, seed.TableRowHeightSmall - CompactHeightOffset) : seed.TableRowHeightSmall,
+            TableRowHeightMiddle = mode == AntdThemeMode.Compact ? Math.Max(MinimumControlHeight, seed.TableRowHeightMiddle - CompactHeightOffset) : seed.TableRowHeightMiddle,
+            TableRowHeightLarge = mode == AntdThemeMode.Compact ? Math.Max(MinimumControlHeight, seed.TableRowHeightLarge - CompactHeightOffset) : seed.TableRowHeightLarge,
             BorderRadiusSmall = component.BorderRadiusSmall,
             BorderRadiusMiddle = component.BorderRadiusMiddle,
             BorderRadiusLarge = component.BorderRadiusLarge,

@@ -67,7 +67,7 @@ public static class DataDisplaySnippets
 """;
 
     public static string Table => """
-<antd:Table ItemsSource="{Binding Releases}" TableSize="Middle" Bordered="True">
+<antd:Table ItemsSource="{Binding Releases}" TableSize="Small" Bordered="True" Height="220">
     <antd:Table.Columns>
         <DataGridTextColumn Header="版本" Binding="{Binding Version}" />
         <DataGridTextColumn Header="状态" Binding="{Binding Status}" />
