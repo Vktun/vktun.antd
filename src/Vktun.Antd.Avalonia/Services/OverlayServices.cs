@@ -13,8 +13,6 @@ namespace Vktun.Antd.Avalonia;
 /// </summary>
 public sealed class OverlayHost : Decorator
 {
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Panel, OverlayHost> Hosts = new();
-
     private readonly Panel _root;
     private readonly StackPanel _messagePanel;
     private readonly StackPanel _notificationRightPanel;
@@ -89,20 +87,15 @@ public sealed class OverlayHost : Decorator
     {
         ArgumentNullException.ThrowIfNull(root);
 
-        if (Hosts.TryGetValue(root, out var existing))
+        Dispatcher.UIThread.VerifyAccess();
+        if (Get(root) is { } existing)
         {
             return existing;
         }
 
+        // The panel owns the host. Avoid a process-wide strong reference to
+        // windows/pages, and reuse the child after a visual-tree reattachment.
         var host = new OverlayHost(root);
-        var winner = Hosts.GetOrAdd(root, host);
-        if (!ReferenceEquals(winner, host))
-        {
-            // Another caller attached to this root first; discard our instance
-            // without parenting it.
-            return winner;
-        }
-
         root.Children.Add(host);
         return host;
     }
@@ -113,7 +106,9 @@ public sealed class OverlayHost : Decorator
     public static OverlayHost? Get(Panel root)
     {
         ArgumentNullException.ThrowIfNull(root);
-        return Hosts.GetValueOrDefault(root);
+        Dispatcher.UIThread.VerifyAccess();
+        return root.Children.OfType<OverlayHost>()
+            .FirstOrDefault(host => ReferenceEquals(host._root, root));
     }
 
     /// <summary>
@@ -121,6 +116,10 @@ public sealed class OverlayHost : Decorator
     /// </summary>
     public void ShowMessage(string content, MessageKind kind, TimeSpan duration)
     {
+        Dispatcher.UIThread.VerifyAccess();
+        ArgumentException.ThrowIfNullOrWhiteSpace(content);
+        if (duration < TimeSpan.Zero)
+            throw new ArgumentOutOfRangeException(nameof(duration));
         var entry = new MessageEntry(content, kind, duration);
         var visual = CreateToast(entry.Content, entry.Kind, width: 320, showTitle: false);
         _messagePanel.Children.Add(visual);
@@ -133,6 +132,11 @@ public sealed class OverlayHost : Decorator
     /// </summary>
     public void ShowNotification(NotificationRequest request)
     {
+        Dispatcher.UIThread.VerifyAccess();
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentException.ThrowIfNullOrWhiteSpace(request.Title);
+        if (request.Duration < TimeSpan.Zero)
+            throw new ArgumentOutOfRangeException(nameof(request.Duration));
         var text = string.IsNullOrWhiteSpace(request.Description)
             ? request.Title
             : $"{request.Title}\n{request.Description}";
@@ -148,11 +152,13 @@ public sealed class OverlayHost : Decorator
     /// </summary>
     public Task<bool> ShowModalAsync(ModalRequest request)
     {
+        Dispatcher.UIThread.VerifyAccess();
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentException.ThrowIfNullOrWhiteSpace(request.Title);
         var entry = new ModalEntry(request, new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously));
+        var layer = CreateModalLayer(entry);
         _modals.Add(entry);
         Items.Add(request);
-
-        var layer = CreateModalLayer(entry);
         _modalLayer.Children.Add(layer);
         _modalLayer.IsVisible = true;
         return entry.Completion.Task;
@@ -216,6 +222,16 @@ public sealed class OverlayHost : Decorator
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+        ClearTransient();
+    }
+
+    /// <summary>
+    /// Removes transient messages and notifications and completes outstanding
+    /// modal requests as cancelled. Floating buttons remain hosted.
+    /// </summary>
+    public void ClearTransient()
+    {
+        Dispatcher.UIThread.VerifyAccess();
 
         foreach (var timer in _timers)
         {
@@ -230,7 +246,12 @@ public sealed class OverlayHost : Decorator
         }
 
         _modals.Clear();
-        Hosts.TryRemove(_root, out _);
+        _modalLayer.Children.Clear();
+        _modalLayer.IsVisible = false;
+        _messagePanel.Children.Clear();
+        _notificationRightPanel.Children.Clear();
+        _notificationLeftPanel.Children.Clear();
+        Items.Clear();
     }
 
     private void CloseModal(ModalEntry entry, bool result)
