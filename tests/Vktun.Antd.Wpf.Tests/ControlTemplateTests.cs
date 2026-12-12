@@ -543,6 +543,50 @@ public sealed class ControlTemplateTests
     }
 
     [TestMethod]
+    public void TableState_ShouldShowEmptyAndLoadingAndRemoveOverlayWhenRowsArrive()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var rows = new ObservableCollection<string>();
+            var table = new Table { ItemsSource = rows, Height = 180 };
+            var window = CreateWindow(new AdornerDecorator { Child = table }, width: 460, height: 240);
+            try
+            {
+                window.Show();
+                WpfTestHost.Pump();
+                var layer = AdornerLayer.GetAdornerLayer(table)!;
+                layer.GetAdorners(table)!.Should().ContainSingle();
+                layer.GetAdorners(table)!.Single().IsHitTestVisible.Should().BeFalse();
+
+                table.Loading = true;
+                WpfTestHost.Pump();
+                layer.GetAdorners(table)!.Single().IsHitTestVisible.Should().BeTrue();
+
+                rows.Add("First");
+                WpfTestHost.Pump();
+                layer.GetAdorners(table)!.Should().ContainSingle();
+
+                table.Loading = false;
+                WpfTestHost.Pump();
+                layer.GetAdorners(table).Should().BeNullOrEmpty();
+
+                rows.Clear();
+                WpfTestHost.Pump();
+                layer.GetAdorners(table)!.Should().ContainSingle();
+
+                table.ShowEmptyState = false;
+                WpfTestHost.Pump();
+                layer.GetAdorners(table).Should().BeNullOrEmpty();
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [TestMethod]
     public void TableTemplate_ShouldInheritDataGridTemplateAndRenderRows()
     {
         WpfTestHost.Run(() =>
@@ -571,7 +615,15 @@ public sealed class ControlTemplateTests
                 WpfTestHost.Pump();
 
                 table.Template.Should().NotBeNull();
-                FindVisualChildren<DataGridColumnHeader>(table).Should().NotBeEmpty();
+                var header = FindVisualChildren<DataGridColumnHeader>(table)
+                    .First(h => ReferenceEquals(h.Column, table.Columns[0]));
+                header.ApplyTemplate();
+                header.Template.FindName("PART_LeftHeaderGripper", header).Should().BeOfType<Thumb>();
+                header.Template.FindName("PART_RightHeaderGripper", header).Should().BeOfType<Thumb>();
+                table.Columns[0].SortDirection = System.ComponentModel.ListSortDirection.Ascending;
+                WpfTestHost.Pump();
+                ((System.Windows.Shapes.Path)header.Template.FindName("SortGlyph", header))
+                    .Visibility.Should().Be(Visibility.Visible);
                 FindVisualChildren<DataGridRow>(table).Should().HaveCount(2);
             }
             finally

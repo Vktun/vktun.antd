@@ -247,6 +247,19 @@ AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new Ant
 
 表格默认启用行、列虚拟化和容器回收。为保留虚拟化，请提供有限的可用高度，避免把表格放入无限高度的外层 ScrollViewer。显式设置 RowHeight 仍优先于主题行高。Avalonia 目前仅暴露同名行高资源，Table 控件尚未提供与 WPF DataGrid 等价的功能。
 
+### WPF 表格状态与排序
+
+```xml
+<antd:Table ItemsSource="{Binding Items}"
+            Loading="{Binding IsBusy}"
+            LoadingText="正在查询设备数据…"
+            ShowEmptyState="True"
+            EmptyText="暂无符合条件的设备"
+            Height="360" />
+```
+
+加载优先于空状态；加载遮罩拦截指针操作（不改变键盘焦点），空状态不拦截表头。状态展示依赖 WPF AdornerLayer，自定义窗口模板应保留 AdornerDecorator。排序、列宽拖动和固定列使用原生 DataGrid 行为。
+
 ## 组件覆盖概览
 
 Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空间为准）：

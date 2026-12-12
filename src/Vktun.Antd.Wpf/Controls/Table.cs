@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Documents;
 
 namespace Vktun.Antd.Wpf;
 
@@ -83,6 +84,9 @@ public class TableColumn : DependencyObject
 /// </summary>
 public class Table : DataGrid
 {
+    private AdornerLayer? _stateLayer;
+    private TableStateAdorner? _stateAdorner;
+
     static Table()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(Table), new FrameworkPropertyMetadata(typeof(Table)));
@@ -93,6 +97,14 @@ public class Table : DataGrid
         HeadersVisibilityProperty.OverrideMetadata(typeof(Table), new FrameworkPropertyMetadata(DataGridHeadersVisibility.Column));
         GridLinesVisibilityProperty.OverrideMetadata(typeof(Table), new FrameworkPropertyMetadata(DataGridGridLinesVisibility.None));
         BorderThicknessProperty.OverrideMetadata(typeof(Table), new FrameworkPropertyMetadata(new Thickness(0)));
+    }
+
+    /// <summary>Initializes the table state lifecycle.</summary>
+    public Table()
+    {
+        Loaded += (_, _) => UpdateStateOverlay();
+        Unloaded += (_, _) => RemoveStateOverlay();
+        IsVisibleChanged += (_, _) => UpdateStateOverlay();
     }
 
     /// <summary>
@@ -143,4 +155,88 @@ public class Table : DataGrid
         DependencyProperty.Register(nameof(Loading), typeof(bool), typeof(Table),
             new PropertyMetadata(false));
 
+    /// <summary>Identifies the <see cref="ShowEmptyState"/> dependency property.</summary>
+    public static readonly DependencyProperty ShowEmptyStateProperty =
+        DependencyProperty.Register(nameof(ShowEmptyState), typeof(bool), typeof(Table), new PropertyMetadata(true));
+
+    /// <summary>Gets or sets whether empty data displays a message.</summary>
+    public bool ShowEmptyState
+    {
+        get => (bool)GetValue(ShowEmptyStateProperty);
+        set => SetValue(ShowEmptyStateProperty, value);
+    }
+
+    /// <summary>Identifies the <see cref="EmptyText"/> dependency property.</summary>
+    public static readonly DependencyProperty EmptyTextProperty =
+        DependencyProperty.Register(nameof(EmptyText), typeof(string), typeof(Table), new PropertyMetadata("暂无数据"));
+
+    /// <summary>Gets or sets the empty-data message.</summary>
+    public string EmptyText
+    {
+        get => (string)GetValue(EmptyTextProperty);
+        set => SetValue(EmptyTextProperty, value);
+    }
+
+    /// <summary>Identifies the <see cref="LoadingText"/> dependency property.</summary>
+    public static readonly DependencyProperty LoadingTextProperty =
+        DependencyProperty.Register(nameof(LoadingText), typeof(string), typeof(Table), new PropertyMetadata("正在加载…"));
+
+    /// <summary>Gets or sets the loading message.</summary>
+    public string LoadingText
+    {
+        get => (string)GetValue(LoadingTextProperty);
+        set => SetValue(LoadingTextProperty, value);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property == LoadingProperty || e.Property == HasItemsProperty || e.Property == ShowEmptyStateProperty)
+            UpdateStateOverlay();
+    }
+
+    /// <inheritdoc />
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        UpdateStateOverlay();
+    }
+
+    private void UpdateStateOverlay()
+    {
+        if (!IsLoaded || !IsVisible || (!Loading && (!ShowEmptyState || HasItems)))
+        {
+            RemoveStateOverlay();
+            return;
+        }
+
+        var layer = AdornerLayer.GetAdornerLayer(this);
+        if (layer is null)
+        {
+            RemoveStateOverlay();
+            return;
+        }
+
+        if (_stateAdorner is null || !ReferenceEquals(layer, _stateLayer))
+        {
+            RemoveStateOverlay();
+            if (TryFindResource("Antd.Table.StateOverlay") is not Style style)
+                return;
+
+            _stateAdorner = new TableStateAdorner(this, style);
+            _stateLayer = layer;
+            layer.Add(_stateAdorner);
+        }
+
+        _stateAdorner.IsHitTestVisible = Loading;
+    }
+
+    private void RemoveStateOverlay()
+    {
+        if (_stateAdorner is not null)
+            _stateLayer?.Remove(_stateAdorner);
+        _stateAdorner = null;
+        _stateLayer = null;
+    }
 }
