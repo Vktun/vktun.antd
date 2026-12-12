@@ -119,7 +119,7 @@
             </controls:ComponentDemo>
 
             <controls:ComponentDemo Title="Table"
-                                    Description="Table 基于 DataGrid，支持紧凑行高、主题切换、边框及行列虚拟化。"
+                                    Description="Table 基于 DataGrid，支持紧凑行高、虚拟化、排序反馈、空数据和加载状态。"
                                     XamlCode="{x:Static snippets:DataDisplaySnippets.Table}"
                                     PreviewMinHeight="260">
                 <controls:ComponentDemo.PreviewContent>

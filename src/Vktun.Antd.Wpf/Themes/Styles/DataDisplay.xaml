@@ -309,6 +309,37 @@
         </Setter>
     </Style>
 
+    <!-- Adorner state layer leaves native DataGrid scrolling and virtualization intact. -->
+    <Style x:Key="Antd.Table.StateOverlay" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Border x:Name="LoadingScrim" Background="{Binding Background}"
+                                Opacity="0.82" Visibility="Collapsed" />
+                        <StackPanel x:Name="LoadingPanel" HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" Visibility="Collapsed">
+                            <local:Spin Width="120" Height="44" IsSpinning="True" />
+                            <TextBlock Text="{Binding LoadingText}" HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
+                        </StackPanel>
+                        <TextBlock x:Name="EmptyLabel" Text="{Binding EmptyText}"
+                                   Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}"
+                                   FontSize="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Loading}" Value="True">
+                            <Setter TargetName="LoadingScrim" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="LoadingPanel" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="EmptyLabel" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Ant Design v5 Table Style (inherits DataGrid template) -->
     <Style TargetType="{x:Type local:Table}" BasedOn="{StaticResource {x:Type DataGrid}}">
         <Setter Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}" />
@@ -344,24 +375,50 @@
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="DataGridColumnHeader">
-                                <Border Background="{TemplateBinding Background}"
-                                        BorderBrush="{TemplateBinding BorderBrush}"
-                                        BorderThickness="{TemplateBinding BorderThickness}"
-                                        Padding="{TemplateBinding Padding}"
-                                        SnapsToDevicePixels="True">
-                                    <Grid>
-                                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                                          RecognizesAccessKey="True" />
-                                        <Border Width="1"
-                                                Height="16"
-                                                HorizontalAlignment="Right"
-                                                VerticalAlignment="Center"
-                                                Margin="0,0,-16,0"
-                                                Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
-                                                Opacity="0.6" />
-                                    </Grid>
-                                </Border>
+                                <Grid>
+                                    <Grid.Resources>
+                                        <Style TargetType="Thumb">
+                                            <Setter Property="Width" Value="8" />
+                                            <Setter Property="Cursor" Value="SizeWE" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Thumb">
+                                                        <Border Background="Transparent" />
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Grid.Resources>
+                                    <Border Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                              RecognizesAccessKey="True" />
+                                            <Path x:Name="SortGlyph" Grid.Column="1" Margin="6,0,0,0"
+                                                  Width="8" Height="6" Stretch="Fill" VerticalAlignment="Center"
+                                                  Fill="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}"
+                                                  Data="M 0,6 L 4,0 L 8,6 Z" Visibility="Collapsed" />
+                                        </Grid>
+                                    </Border>
+                                    <Thumb x:Name="PART_LeftHeaderGripper" HorizontalAlignment="Left" />
+                                    <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" />
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="SortDirection" Value="Ascending">
+                                        <Setter TargetName="SortGlyph" Property="Visibility" Value="Visible" />
+                                    </Trigger>
+                                    <Trigger Property="SortDirection" Value="Descending">
+                                        <Setter TargetName="SortGlyph" Property="Data" Value="M 0,0 L 4,6 L 8,0 Z" />
+                                        <Setter TargetName="SortGlyph" Property="Visibility" Value="Visible" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
                             </ControlTemplate>
                         </Setter.Value>
                     </Setter>
