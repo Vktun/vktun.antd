@@ -162,6 +162,9 @@ public sealed class AntdThemeResources : ResourceDictionary
         this[AntdResourceKeys.ControlHeightSmall] = tokens.ControlHeightSmall;
         this[AntdResourceKeys.ControlHeightMiddle] = tokens.ControlHeightMiddle;
         this[AntdResourceKeys.ControlHeightLarge] = tokens.ControlHeightLarge;
+        this[AntdResourceKeys.TableRowHeightSmall] = tokens.TableRowHeightSmall;
+        this[AntdResourceKeys.TableRowHeightMiddle] = tokens.TableRowHeightMiddle;
+        this[AntdResourceKeys.TableRowHeightLarge] = tokens.TableRowHeightLarge;
         this[AntdResourceKeys.BorderRadiusSmall] = new CornerRadius(tokens.BorderRadiusSmall);
         this[AntdResourceKeys.BorderRadiusMiddle] = new CornerRadius(tokens.BorderRadiusMiddle);
         this[AntdResourceKeys.BorderRadiusLarge] = new CornerRadius(tokens.BorderRadiusLarge);

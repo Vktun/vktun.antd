@@ -86,15 +86,13 @@ public class Table : DataGrid
     static Table()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(Table), new FrameworkPropertyMetadata(typeof(Table)));
-    }
-
-    public Table()
-    {
-        AutoGenerateColumns = false;
-        IsReadOnly = true;
-        HeadersVisibility = DataGridHeadersVisibility.Column;
-        GridLinesVisibility = DataGridGridLinesVisibility.None;
-        BorderThickness = new Thickness(0);
+        // Default metadata preserves behavior without imposing local values
+        // that would override styles, bindings and Bordered triggers.
+        AutoGenerateColumnsProperty.OverrideMetadata(typeof(Table), new FrameworkPropertyMetadata(false));
+        IsReadOnlyProperty.OverrideMetadata(typeof(Table), new FrameworkPropertyMetadata(true));
+        HeadersVisibilityProperty.OverrideMetadata(typeof(Table), new FrameworkPropertyMetadata(DataGridHeadersVisibility.Column));
+        GridLinesVisibilityProperty.OverrideMetadata(typeof(Table), new FrameworkPropertyMetadata(DataGridGridLinesVisibility.None));
+        BorderThicknessProperty.OverrideMetadata(typeof(Table), new FrameworkPropertyMetadata(new Thickness(0)));
     }
 
     /// <summary>
@@ -111,15 +109,7 @@ public class Table : DataGrid
     /// </summary>
     public static readonly DependencyProperty TableSizeProperty =
         DependencyProperty.Register(nameof(TableSize), typeof(AntdTableSize), typeof(Table),
-            new PropertyMetadata(AntdTableSize.Middle, OnTableSizeChanged));
-
-    private static void OnTableSizeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        if (d is Table table)
-        {
-            table.UpdateRowHeight();
-        }
-    }
+            new PropertyMetadata(AntdTableSize.Middle));
 
     /// <summary>
     /// Gets or sets whether the table has borders.
@@ -153,19 +143,4 @@ public class Table : DataGrid
         DependencyProperty.Register(nameof(Loading), typeof(bool), typeof(Table),
             new PropertyMetadata(false));
 
-    private void UpdateRowHeight()
-    {
-        switch (TableSize)
-        {
-            case AntdTableSize.Small:
-                RowHeight = 39;
-                break;
-            case AntdTableSize.Middle:
-                RowHeight = 55;
-                break;
-            case AntdTableSize.Large:
-                RowHeight = 71;
-                break;
-        }
-    }
 }
