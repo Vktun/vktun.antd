@@ -33,7 +33,6 @@ public partial class OtherPage : UserControl
     [
         AntdThemeMode.Light,
         AntdThemeMode.Dark,
-        AntdThemeMode.Compact,
     ];
 
     private readonly List<(WpfButton Button, string Hex)> _swatchButtons = [];
@@ -52,7 +51,8 @@ public partial class OtherPage : UserControl
 
     private void InitializeControls()
     {
-        LabModeSegmented.ItemsSource = new[] { "浅色", "深色", "紧凑" };
+        LabModeSegmented.ItemsSource = new[] { "浅色", "深色" };
+        LabDensitySegmented.ItemsSource = new[] { "标准", "紧凑", "触屏" };
 
         var swatchStyle = (Style)Resources["LabSwatchButtonStyle"];
         foreach (var (name, hex) in MainWindow.BrandColorSwatches)
@@ -109,12 +109,8 @@ public partial class OtherPage : UserControl
             var mode = _ownerWindow?.CurrentMode ?? AntdThemeMode.Light;
             var seed = _ownerWindow?.CurrentSeed ?? AntdSeedToken.Default;
 
-            LabModeSegmented.SelectedIndex = mode switch
-            {
-                AntdThemeMode.Dark => 1,
-                AntdThemeMode.Compact => 2,
-                _ => 0,
-            };
+            LabModeSegmented.SelectedIndex = mode == AntdThemeMode.Dark ? 1 : 0;
+            LabDensitySegmented.SelectedIndex = (int)AntdThemeOptions.GetDensity(mode, seed);
 
             var hex = seed.PrimaryColor.ToHex();
             LabHexInput.Text = hex;
@@ -246,7 +242,13 @@ public partial class OtherPage : UserControl
         }
 
         var targetMode = Modes[LabModeSegmented.SelectedIndex];
-        _ownerWindow.ApplyLiveCustomization(targetMode, _ownerWindow.CurrentSeed, targetMode == _ownerWindow.ActivePreset.Mode && _ownerWindow.KeepSceneOverrides);
+        _ownerWindow.ApplyColorMode(targetMode);
+    }
+
+    private void LabDensitySegmented_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isSyncing && _ownerWindow is not null && LabDensitySegmented.SelectedIndex is >= 0 and <= 2)
+            _ownerWindow.ApplyDensity((AntdDensity)LabDensitySegmented.SelectedIndex);
     }
 
     private void LabHexInput_OnTextChanged(object sender, TextChangedEventArgs e)
@@ -282,7 +284,7 @@ public partial class OtherPage : UserControl
         {
             BorderRadius = radius,
             FontSizeBase = fontSize,
-            ControlHeightSmall = Math.Max(26d, heightMid - 8d),
+            ControlHeightSmall = Math.Max(1d, heightMid - 8d),
             ControlHeightMiddle = heightMid,
             ControlHeightLarge = heightMid + 8d,
         };

@@ -341,6 +341,10 @@
                                             Size="Small"
                                             Margin="0,0,10,0"
                                             SelectionChanged="QuickModeSegmented_OnSelectionChanged" />
+                            <antd:Segmented x:Name="QuickDensitySegmented"
+                                            Size="Small"
+                                            Margin="0,0,10,0"
+                                            SelectionChanged="QuickDensitySegmented_OnSelectionChanged" />
                             <antd:Button x:Name="OpenThemeDrawerButton"
                                          Type="Primary"
                                          Size="Small"
@@ -428,11 +432,20 @@
                     <TextBlock FontSize="13"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource Antd.Brush.Text}"
-                               Text="主题算法（Mode）" />
+                               Text="颜色模式（ColorMode）" />
                     <antd:Segmented x:Name="DrawerModeSegmented"
                                     Margin="0,8,0,18"
                                     Block="True"
                                     SelectionChanged="DrawerModeSegmented_OnSelectionChanged" />
+
+                    <TextBlock FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Antd.Brush.Text}"
+                               Text="布局密度（Density）" />
+                    <antd:Segmented x:Name="DrawerDensitySegmented"
+                                    Margin="0,8,0,18"
+                                    Block="True"
+                                    SelectionChanged="DrawerDensitySegmented_OnSelectionChanged" />
 
                     <!-- Primary Color Swatches + Custom Hex -->
                     <TextBlock FontSize="13"

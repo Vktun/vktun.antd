@@ -22,6 +22,27 @@ namespace Vktun.Antd.Wpf.Tests;
 public sealed class ThemeTests
 {
     [TestMethod]
+    public void ThemeManager_ShouldCombineDarkColorAndCompactDensity()
+    {
+        WpfTestHost.Run(() =>
+        {
+            Application.Current!.Resources = new ResourceDictionary();
+            var resources = new AntdThemeResources();
+            Application.Current.Resources.MergedDictionaries.Add(resources);
+
+            AntdThemeManager.Current.Apply(Application.Current, new AntdThemeOptions
+            {
+                ColorMode = AntdColorMode.Dark,
+                Density = AntdDensity.Compact,
+            });
+
+            resources.Theme.Should().Be(AntdThemeMode.Dark);
+            resources[AntdResourceKeys.ControlHeightMiddle].Should().Be(36d);
+            resources[AntdResourceKeys.TableRowHeightMiddle].Should().Be(44d);
+        });
+    }
+
+    [TestMethod]
     public void ThemeResources_ShouldExposeCoreKeys()
     {
         WpfTestHost.Run(() =>

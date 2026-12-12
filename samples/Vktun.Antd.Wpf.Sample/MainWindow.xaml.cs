@@ -33,7 +33,6 @@ public partial class MainWindow : Window
     [
         ("浅色", AntdThemeMode.Light),
         ("深色", AntdThemeMode.Dark),
-        ("紧凑", AntdThemeMode.Compact),
     ];
 
     private readonly ResourceDictionary _sceneOverrides = new();
@@ -77,9 +76,12 @@ public partial class MainWindow : Window
 
     private void InitializeThemeControls()
     {
-        var modeLabels = new[] { "浅色", "深色", "紧凑" };
+        var modeLabels = new[] { "浅色", "深色" };
+        var densityLabels = new[] { "标准", "紧凑", "触屏" };
         QuickModeSegmented.ItemsSource = modeLabels;
         DrawerModeSegmented.ItemsSource = modeLabels;
+        QuickDensitySegmented.ItemsSource = densityLabels;
+        DrawerDensitySegmented.ItemsSource = densityLabels;
 
         var swatchStyle = (Style)Resources["PrimaryColorSwatchButtonStyle"];
         foreach (var (name, hex) in BrandColorSwatches)
@@ -135,7 +137,7 @@ public partial class MainWindow : Window
         }
 
         var targetMode = ModeOptions[QuickModeSegmented.SelectedIndex].Mode;
-        ApplyLiveCustomization(targetMode, _currentSeed, keepSceneOverrides: targetMode == _activePreset.Mode && _keepSceneOverrides);
+        ApplyColorMode(targetMode);
     }
 
     private void DrawerModeSegmented_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -146,7 +148,33 @@ public partial class MainWindow : Window
         }
 
         var targetMode = ModeOptions[DrawerModeSegmented.SelectedIndex].Mode;
-        ApplyLiveCustomization(targetMode, _currentSeed, keepSceneOverrides: targetMode == _activePreset.Mode && _keepSceneOverrides);
+        ApplyColorMode(targetMode);
+    }
+
+    internal void ApplyColorMode(AntdThemeMode mode)
+    {
+        var seed = _currentSeed with { Density = AntdThemeOptions.GetDensity(_currentMode, _currentSeed) };
+        ApplyLiveCustomization(mode, seed, _keepSceneOverrides && SameColorMode(mode, _activePreset.Mode));
+    }
+
+    internal void ApplyDensity(AntdDensity density)
+    {
+        ApplyLiveCustomization(_currentMode, _currentSeed with { Density = density }, _keepSceneOverrides);
+    }
+
+    private static bool SameColorMode(AntdThemeMode left, AntdThemeMode right) =>
+        (left == AntdThemeMode.Dark) == (right == AntdThemeMode.Dark);
+
+    private void QuickDensitySegmented_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isSyncingControls && QuickDensitySegmented.SelectedIndex is >= 0 and <= 2)
+            ApplyDensity((AntdDensity)QuickDensitySegmented.SelectedIndex);
+    }
+
+    private void DrawerDensitySegmented_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isSyncingControls && DrawerDensitySegmented.SelectedIndex is >= 0 and <= 2)
+            ApplyDensity((AntdDensity)DrawerDensitySegmented.SelectedIndex);
     }
 
     private void OpenThemeDrawerButton_OnClick(object sender, RoutedEventArgs e)
@@ -187,7 +215,7 @@ public partial class MainWindow : Window
         {
             BorderRadius = radius,
             FontSizeBase = fontSize,
-            ControlHeightSmall = Math.Max(26d, heightMid - 8d),
+            ControlHeightSmall = Math.Max(1d, heightMid - 8d),
             ControlHeightMiddle = heightMid,
             ControlHeightLarge = heightMid + 8d,
         };
@@ -275,7 +303,7 @@ public partial class MainWindow : Window
         _keepSceneOverrides = keepSceneOverrides;
 
         AntdThemeManager.Current.Apply(Application.Current, mode, seed);
-        if (keepSceneOverrides && mode == _activePreset.Mode)
+        if (keepSceneOverrides && SameColorMode(mode, _activePreset.Mode))
         {
             ApplySceneOverrides(_activePreset);
             ApplyShellVisuals(_activePreset, mode, useSceneChrome: true);
@@ -298,6 +326,8 @@ public partial class MainWindow : Window
         var hSmall = _currentSeed.ControlHeightSmall.ToString("0", CultureInfo.InvariantCulture);
         var hMid = _currentSeed.ControlHeightMiddle.ToString("0", CultureInfo.InvariantCulture);
         var hLarge = _currentSeed.ControlHeightLarge.ToString("0", CultureInfo.InvariantCulture);
+        var density = AntdThemeOptions.GetDensity(_currentMode, _currentSeed);
+        var colorMode = _currentMode == AntdThemeMode.Dark ? AntdColorMode.Dark : AntdColorMode.Light;
 
         return $$"""
 var seed = new AntdSeedToken
@@ -308,12 +338,22 @@ var seed = new AntdSeedToken
     ControlHeightSmall = {{hSmall}}d,
     ControlHeightMiddle = {{hMid}}d,
     ControlHeightLarge = {{hLarge}}d,
+    TableRowHeightSmall = {{_currentSeed.TableRowHeightSmall.ToString("R", CultureInfo.InvariantCulture)}}d,
+    TableRowHeightMiddle = {{_currentSeed.TableRowHeightMiddle.ToString("R", CultureInfo.InvariantCulture)}}d,
+    TableRowHeightLarge = {{_currentSeed.TableRowHeightLarge.ToString("R", CultureInfo.InvariantCulture)}}d,
+    SuccessColor = AntdColor.Parse("{{_currentSeed.SuccessColor.ToHex()}}"),
+    WarningColor = AntdColor.Parse("{{_currentSeed.WarningColor.ToHex()}}"),
+    ErrorColor = AntdColor.Parse("{{_currentSeed.ErrorColor.ToHex()}}"),
 };
 
 AntdThemeManager.Current.Apply(
     Application.Current,
-    AntdThemeMode.{{_currentMode}},
-    seed);
+    new AntdThemeOptions
+    {
+        ColorMode = AntdColorMode.{{colorMode}},
+        Density = AntdDensity.{{density}},
+        Seed = seed,
+    });
 """;
     }
 
@@ -333,12 +373,13 @@ AntdThemeManager.Current.Apply(
     private void ApplyShellVisuals(ThemePreset preset, AntdThemeMode mode, bool useSceneChrome)
     {
         var isDark = mode == AntdThemeMode.Dark;
-        var modeText = mode switch
+        var densityText = AntdThemeOptions.GetDensity(mode, _currentSeed) switch
         {
-            AntdThemeMode.Dark => "深色",
-            AntdThemeMode.Compact => "紧凑",
-            _ => "浅色",
+            AntdDensity.Compact => "紧凑",
+            AntdDensity.Touch => "触屏",
+            _ => "标准",
         };
+        var modeText = $"{(isDark ? "深色" : "浅色")} · {densityText}";
 
         ThemeHeroTitleTextBlock.Text = preset.Name;
         ThemeHeroDescriptionTextBlock.Text = preset.Description;
@@ -398,15 +439,13 @@ AntdThemeManager.Current.Apply(
         _isSyncingControls = true;
         try
         {
-            var modeIndex = _currentMode switch
-            {
-                AntdThemeMode.Dark => 1,
-                AntdThemeMode.Compact => 2,
-                _ => 0,
-            };
+            var modeIndex = _currentMode == AntdThemeMode.Dark ? 1 : 0;
+            var densityIndex = (int)AntdThemeOptions.GetDensity(_currentMode, _currentSeed);
 
             QuickModeSegmented.SelectedIndex = modeIndex;
             DrawerModeSegmented.SelectedIndex = modeIndex;
+            QuickDensitySegmented.SelectedIndex = densityIndex;
+            DrawerDensitySegmented.SelectedIndex = densityIndex;
 
             var hex = _currentSeed.PrimaryColor.ToHex();
             DrawerHexInput.Text = hex;
@@ -430,7 +469,7 @@ AntdThemeManager.Current.Apply(
             DrawerHeightSlider.Value = Math.Clamp(_currentSeed.ControlHeightMiddle, DrawerHeightSlider.Minimum, DrawerHeightSlider.Maximum);
             DrawerHeightValueText.Text = $"{_currentSeed.ControlHeightMiddle:0} px";
 
-            DrawerSceneSwitch.IsChecked = _keepSceneOverrides && _currentMode == _activePreset.Mode;
+            DrawerSceneSwitch.IsChecked = _keepSceneOverrides && SameColorMode(_currentMode, _activePreset.Mode);
             DrawerCodePreviewBox.Text = GenerateThemeCode();
         }
         finally
