@@ -9,6 +9,28 @@ namespace Vktun.Antd.Avalonia.Tests;
 public sealed class AntdThemeResourcesTests
 {
     [TestMethod]
+    public void InvalidThemeUpdate_ShouldPreserveResourcesAndAllowRecovery()
+    {
+        var resources = new AntdThemeResources();
+        var originalSeed = resources.Seed;
+        var originalBrush = resources[AntdResourceKeys.BrushPrimary];
+        var invalidSeed = originalSeed with { FontSizeBase = double.NaN };
+
+        Action setSeed = () => resources.Seed = invalidSeed;
+        Action setTheme = () => resources.Theme = (AntdThemeMode)999;
+        Action apply = () => resources.ApplyTheme(AntdThemeMode.Dark, invalidSeed);
+
+        setSeed.Should().Throw<ArgumentOutOfRangeException>();
+        setTheme.Should().Throw<ArgumentOutOfRangeException>();
+        apply.Should().Throw<ArgumentOutOfRangeException>();
+        resources.Theme.Should().Be(AntdThemeMode.Light);
+        resources.Seed.Should().Be(originalSeed);
+        resources[AntdResourceKeys.BrushPrimary].Should().BeSameAs(originalBrush);
+        resources.ApplyTheme(AntdThemeMode.Light, originalSeed with { PrimaryColor = AntdColor.Parse("#FF69B4") });
+        resources[AntdResourceKeys.BrushPrimary].Should().NotBeSameAs(originalBrush);
+    }
+
+    [TestMethod]
     public void Constructor_ShouldLoadBrushAndMetricResources()
     {
         var resources = new AntdThemeResources();
