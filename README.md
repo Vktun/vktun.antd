@@ -228,7 +228,22 @@ AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new Ant
 });
 ```
 
-### 5. WPF 表格密度
+### 5. 独立颜色模式与布局密度（WPF / Avalonia）
+
+```csharp
+AntdThemeManager.Current.Apply(Application.Current, new AntdThemeOptions
+{
+    ColorMode = AntdColorMode.Dark,
+    Density = AntdDensity.Compact,
+    Seed = AntdSeedToken.Default,
+});
+```
+
+颜色模式 Light / Dark 与布局密度 Comfortable / Compact / Touch 可独立组合。Compact 将基础控件及表格行高减少 4 DIP、主要间距减少 2 DIP；Touch 将高度增加 8 DIP、主要间距增加 4 DIP。旧版 Apply(mode, seed) 保留原行为；Seed.Density 为 null 时沿用旧模式，显式设置时覆盖旧密度而不重复缩放。默认主题不变。只有消费相关动态资源的控件会响应密度；固定尺寸的控件仍需逐步迁移。
+
+WPF Sample 顶部、主题抽屉和主题实验室已提供独立选择控件，导出的 C# 代码使用新配置对象。系统自动明暗跟随尚未实现。
+
+### 6. WPF 表格密度
 
 `TableSize` 支持 Small、Middle、Large。默认行高分别为 39、48、71 DIP，Compact 主题减少 4 DIP。通过 Seed 可统一定制表格行高：
 

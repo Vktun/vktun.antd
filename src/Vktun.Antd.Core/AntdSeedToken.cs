@@ -71,4 +71,9 @@ public sealed record AntdSeedToken
     /// Gets a default token set.
     /// </summary>
     public static AntdSeedToken Default { get; } = new();
+
+    /// <summary>
+    /// Gets the explicit layout density, or null to inherit the legacy theme mode.
+    /// </summary>
+    public AntdDensity? Density { get; init; }
 }

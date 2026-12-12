@@ -44,6 +44,44 @@ public sealed class AntdTokenFactoryTests
     }
 
     [TestMethod]
+    public void Create_IndependentColorAndDensity_CombineWithoutChangingPalette()
+    {
+        foreach (var color in Enum.GetValues<AntdColorMode>())
+        {
+            var standard = AntdTokenFactory.Create(new AntdThemeOptions { ColorMode = color });
+            foreach (var density in Enum.GetValues<AntdDensity>())
+            {
+                var tokens = AntdTokenFactory.Create(new AntdThemeOptions { ColorMode = color, Density = density });
+                var offset = density == AntdDensity.Compact ? -4d : density == AntdDensity.Touch ? 8d : 0d;
+                tokens.ColorBgBase.Should().Be(standard.ColorBgBase);
+                tokens.ColorText.Should().Be(standard.ColorText);
+                tokens.ControlHeightMiddle.Should().Be(standard.ControlHeightMiddle + offset);
+                tokens.TableRowHeightMiddle.Should().Be(standard.TableRowHeightMiddle + offset);
+            }
+        }
+    }
+
+    [TestMethod]
+    public void Create_LegacyCompact_ExplicitDensityOverridesWithoutDoubleScaling()
+    {
+        var legacy = AntdTokenFactory.Create(AntdThemeMode.Compact, AntdSeedToken.Default);
+        var explicitCompact = AntdTokenFactory.Create(AntdThemeMode.Compact,
+            AntdSeedToken.Default with { Density = AntdDensity.Compact });
+        explicitCompact.ControlHeightMiddle.Should().Be(legacy.ControlHeightMiddle);
+        var comfortable = AntdTokenFactory.Create(AntdThemeMode.Compact,
+            AntdSeedToken.Default with { Density = AntdDensity.Comfortable });
+        comfortable.ControlHeightMiddle.Should().Be(40d);
+    }
+
+    [TestMethod]
+    public void Create_InvalidDensity_Throws()
+    {
+        Action invalid = () => AntdTokenFactory.Create(AntdThemeMode.Light,
+            AntdSeedToken.Default with { Density = (AntdDensity)999 });
+        invalid.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [TestMethod]
     public void Create_ShouldResolveLightThemeTokens()
     {
         var tokens = AntdTokenFactory.Create(AntdThemeMode.Light, AntdSeedToken.Default);
