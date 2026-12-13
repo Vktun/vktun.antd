@@ -83,7 +83,7 @@ public static class DataDisplaySnippets
                SearchCommand="{Binding ProSearchCommand}" ResetCommand="{Binding ProResetCommand}"
                RefreshCommand="{Binding ProRefreshCommand}">
     <antd:ProTable.QueryContent>
-        <antd:Input Width="220" Placeholder="搜索版本或状态"
+        <antd:Input Width="220" Prefix="版本 / 状态" AutomationProperties.Name="搜索版本或状态"
                     Text="{Binding ProQuery, UpdateSourceTrigger=PropertyChanged}" />
     </antd:ProTable.QueryContent>
     <antd:Table ItemsSource="{Binding ProRows}" TableSize="Small" Bordered="True">

@@ -43,6 +43,18 @@ public sealed class ProTableTests
                 BindingOperations.IsDataBound(pagination, Pagination.CurrentPageProperty).Should().BeTrue();
                 BindingOperations.IsDataBound(pro, ProTable.CurrentPageProperty).Should().BeTrue();
                 FindVisualChildren<Table>(pro).Should().ContainSingle().Which.Should().BeSameAs(table);
+
+                var toggle = (System.Windows.Controls.Primitives.ToggleButton)pro.Template.FindName("ColumnToggle", pro);
+                toggle.IsChecked = true;
+                WpfTestHost.Pump();
+                var checkbox = FindVisualChildren<Vktun.Antd.Wpf.Checkbox>(pro).Single();
+                checkbox.IsChecked.Should().BeTrue();
+                checkbox.SetCurrentValue(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, false);
+                WpfTestHost.Pump();
+                column.Visibility.Should().Be(Visibility.Collapsed);
+                checkbox.SetCurrentValue(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, true);
+                WpfTestHost.Pump();
+                column.Visibility.Should().Be(Visibility.Visible);
             }
             finally { window.Close(); }
         });
