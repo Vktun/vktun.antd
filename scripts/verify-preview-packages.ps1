@@ -14,9 +14,8 @@ New-Item -ItemType Directory -Force -Path $packageDir | Out-Null
 $ids = @('Vktun.Antd.Core', 'Vktun.Antd.Wpf', 'Vktun.Antd.Avalonia')
 
 function Invoke-DotNet {
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Arguments)
-    & dotnet @Arguments
-    if ($LASTEXITCODE -ne 0) { throw "dotnet failed: $($Arguments -join ' ')" }
+    & dotnet @args
+    if ($LASTEXITCODE -ne 0) { throw "dotnet failed: $($args -join ' ')" }
 }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
