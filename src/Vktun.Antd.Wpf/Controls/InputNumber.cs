@@ -24,7 +24,7 @@ public class InputNumber : Control
     /// </summary>
     public static readonly DependencyProperty ValueProperty =
         DependencyProperty.Register(nameof(Value), typeof(double?), typeof(InputNumber),
-            new PropertyMetadata(null, OnValueChanged));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnValueChanged));
 
     /// <summary>
     /// Identifies the <see cref="Minimum"/> dependency property.
@@ -308,14 +308,17 @@ public class InputNumber : Control
         var text = _textBox.Text?.Trim();
         if (string.IsNullOrEmpty(text))
         {
-            Value = null;
+            SetCurrentValue(ValueProperty, null);
             return;
         }
 
         if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) ||
             double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out parsed))
         {
-            Value = Coerce(parsed);
+            if (double.IsFinite(parsed))
+                SetCurrentValue(ValueProperty, Coerce(parsed));
+            else
+                UpdateText();
             return;
         }
 
@@ -325,7 +328,9 @@ public class InputNumber : Control
     private void StepBy(double delta)
     {
         var current = Value ?? (Minimum != double.MinValue ? Minimum : 0d);
-        Value = Coerce(current + delta);
+        var next = current + delta;
+        if (double.IsFinite(next))
+            SetCurrentValue(ValueProperty, Coerce(next));
     }
 
     private double? Coerce(double? value)
