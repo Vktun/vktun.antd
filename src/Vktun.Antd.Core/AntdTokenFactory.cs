@@ -84,6 +84,8 @@ public static class AntdTokenFactory
 
     private static void ValidateSeed(AntdSeedToken seed)
     {
+        if (!Enum.IsDefined(seed.SurfaceStyle))
+            throw new ArgumentOutOfRangeException(nameof(seed.SurfaceStyle), seed.SurfaceStyle, "Unsupported surface style.");
         if (seed.Density is { } density && !Enum.IsDefined(density))
             throw new ArgumentOutOfRangeException(nameof(seed.Density), density, "Unsupported layout density.");
         // NaN bypasses plain comparisons (NaN <= 0 is false), so finiteness must be checked explicitly.
@@ -228,20 +230,20 @@ public static class AntdTokenFactory
 
     private static AntdAliasToken CreateAlias(AntdThemeMode mode, AntdSeedToken seed)
     {
-        // Compact mode uses Light color scheme with tighter spacing (handled in CreateComponent)
-        return mode switch
+        var isDark = mode switch
         {
-            AntdThemeMode.Dark => DarkAliasTemplate with
-            {
-                ColorBgSpotlight = AntdColorMath.Blend(seed.PrimaryColor, Black, DarkSpotlightBlendRatio),
-                ColorFocusOutline = AntdColorMath.Blend(seed.PrimaryColor, White, DarkFocusOutlineBlendRatio),
-            },
-            AntdThemeMode.Light or AntdThemeMode.Compact => LightAliasTemplate with
-            {
-                ColorBgSpotlight = AntdColorMath.Blend(seed.PrimaryColor, White, LightSpotlightBlendRatio),
-                ColorFocusOutline = AntdColorMath.Blend(seed.PrimaryColor, White, LightFocusOutlineBlendRatio),
-            },
+            AntdThemeMode.Dark => true,
+            AntdThemeMode.Light or AntdThemeMode.Compact => false,
             _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unsupported theme mode."),
+        };
+        var palette = AntdDesktopThemes.GetSurface(seed.SurfaceStyle, isDark,
+            isDark ? DarkAliasTemplate : LightAliasTemplate);
+        return palette with
+        {
+            ColorBgSpotlight = AntdColorMath.Blend(seed.PrimaryColor, isDark ? Black : White,
+                isDark ? DarkSpotlightBlendRatio : LightSpotlightBlendRatio),
+            ColorFocusOutline = AntdColorMath.Blend(seed.PrimaryColor, White,
+                isDark ? DarkFocusOutlineBlendRatio : LightFocusOutlineBlendRatio),
         };
     }
 

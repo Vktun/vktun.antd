@@ -282,11 +282,14 @@ public partial class MainWindow : Window
         _activePreset = preset;
         _currentMode = preset.Mode;
         _currentSeed = preset.Seed;
-        _keepSceneOverrides = true;
+        _keepSceneOverrides = !preset.IsDesktopProfile;
 
         AntdThemeManager.Current.Apply(Application.Current, preset.Mode, preset.Seed);
-        ApplySceneOverrides(preset);
-        ApplyShellVisuals(preset, preset.Mode, useSceneChrome: true);
+        if (_keepSceneOverrides)
+            ApplySceneOverrides(preset);
+        else
+            _sceneOverrides.Clear();
+        ApplyShellVisuals(preset, preset.Mode, useSceneChrome: _keepSceneOverrides);
         SyncThemeInspectorControls();
         ThemeStateChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -300,10 +303,10 @@ public partial class MainWindow : Window
 
         _currentMode = mode;
         _currentSeed = seed;
-        _keepSceneOverrides = keepSceneOverrides;
+        _keepSceneOverrides = keepSceneOverrides && !_activePreset.IsDesktopProfile;
 
         AntdThemeManager.Current.Apply(Application.Current, mode, seed);
-        if (keepSceneOverrides && SameColorMode(mode, _activePreset.Mode))
+        if (_keepSceneOverrides && SameColorMode(mode, _activePreset.Mode))
         {
             ApplySceneOverrides(_activePreset);
             ApplyShellVisuals(_activePreset, mode, useSceneChrome: true);
@@ -333,6 +336,7 @@ public partial class MainWindow : Window
 var seed = new AntdSeedToken
 {
     PrimaryColor = AntdColor.Parse("{{primaryHex}}"),
+    SurfaceStyle = AntdSurfaceStyle.{{_currentSeed.SurfaceStyle}},
     BorderRadius = {{radius}}d,
     FontSizeBase = {{fontSize}}d,
     ControlHeightSmall = {{hSmall}}d,
@@ -873,6 +877,10 @@ AntdThemeManager.Current.Apply(
     {
         return
         [
+            CreateDesktopPreset(ThemePresetKind.Enterprise, "Enterprise 企业管理", "清爽蓝灰，企业后台", AntdDesktopThemes.Enterprise),
+            CreateDesktopPreset(ThemePresetKind.IndustrialDark, "Industrial Dark 工业", "深色监控，高密度", AntdDesktopThemes.IndustrialDark),
+            CreateDesktopPreset(ThemePresetKind.ModernFluent, "Modern Fluent 现代", "冷色层次，轻量圆角", AntdDesktopThemes.ModernFluent),
+            CreateDesktopPreset(ThemePresetKind.Minimal, "Minimal 极简", "低装饰，专业工具", AntdDesktopThemes.Minimal),
             new ThemePreset(ThemePresetKind.Default, ThemeSceneKind.Neutral, ThemePatternKind.Grid, "默认风格", "平衡、清爽，作为主题基线。", "更克制的边框和整洁的留白，适合验证 Ant Design v5 默认观感。", "基础主题：验证所有控件的默认圆角、对比度与弹层层次。", "浅色", AntdThemeMode.Light, CreateSeed("#1677FF", "#52C41A", "#FAAD14", "#FF4D4F", 8d, 14d, 40d), "#F4F7FB", "#EDF3FA", "#C4DFFF", "#DDEEFF", "#FFFFFF", "#E2E8F0", "#FFFFFF", "#FAFBFD", "#E2E8F0", "#E2E8F0", "#CBD5E1", "#93C5FD", 0.08d, false),
             new ThemePreset(ThemePresetKind.Dark, ThemeSceneKind.DarkConsole, ThemePatternKind.None, "暗黑风格", "深色控制台，强调信息密度。", "冷色深背景与更明确的边框对比让输入与弹层在暗色下保持可读。", "重点看深色下 DatePicker、ComboBox 与弹层文字对比。", "深色", AntdThemeMode.Dark, CreateSeed("#2F88FF", "#49AA19", "#D89614", "#FF4D4F", 8d, 14d, 40d), "#0A1018", "#111926", "#173B60", "#14263F", "#101723", "#253545", "#131B24", "#0F151D", "#253545", "#253545", "#4A6985", "#8BBFFF", 0d, false),
             new ThemePreset(ThemePresetKind.Mui, ThemeSceneKind.Material, ThemePatternKind.Grid, "类 MUI 风格", "柔和紫蓝与更圆润的层次。", "更像设计系统演示板，适合检查高圆角和轻阴影下的弹层关系。", "观察填充色和选中态是否在大圆角下仍足够清晰。", "浅色", AntdThemeMode.Light, CreateSeed("#5B6CFF", "#2E7D32", "#ED6C02", "#D32F2F", 12d, 14d, 40d), "#F8F8FF", "#F2F1FF", "#C5CBFF", "#E0D9FF", "#FFFFFF", "#D8D1FF", "#FFFFFF", "#FAF8FF", "#D8D1FF", "#D8D1FF", "#CBC4FF", "#B4C6FF", 0.10d, false),
@@ -883,6 +891,21 @@ AntdThemeManager.Current.Apply(
             new ThemePreset(ThemePresetKind.Glass, ThemeSceneKind.Glass, ThemePatternKind.None, "玻璃风格", "轻透高光与更柔和的蓝调。", "适合检查高亮背景、卡片阴影和弹层浮起感。", "打开 DatePicker 可重点观察弹层边界和内容衬托。", "浅色", AntdThemeMode.Light, CreateSeed("#2F8CFF", "#34C759", "#FF9F0A", "#FF453A", 16d, 14d, 42d), "#EEF7FF", "#F9FCFF", "#B7E4FF", "#E1F2FF", "#F7FCFF", "#B9DFF4", "#FCFFFF", "#F2FAFF", "#B9DFF4", "#B9DFF4", "#8BC5EA", "#88D7FF", 0d, false),
             new ThemePreset(ThemePresetKind.Geek, ThemeSceneKind.Cyber, ThemePatternKind.Matrix, "极客风格", "霓虹绿边框与黑色控制台。", "参考极客与矩阵风格，强调发光描边、终端背景和高对比输入框。", "重点检查深色弹层、绿色强调色和聚焦态是否足够统一。", "深色", AntdThemeMode.Dark, CreateSeed("#49FF43", "#49FF43", "#FADB14", "#FF5D5D", 6d, 14d, 38d), "#050805", "#090C09", "#103D11", "#102910", "#070A07", "#49FF43", "#0B0E0B", "#070907", "#49FF43", "#49FF43", "#49FF43", "#49FF43", 0.36d, true),
         ];
+    }
+
+    private static ThemePreset CreateDesktopPreset(ThemePresetKind kind, string name, string description, AntdThemeOptions options)
+    {
+        var configuration = options.Resolve();
+        var tokens = AntdTokenFactory.Create(options);
+        var layout = tokens.ColorBgLayout.ToHex();
+        var container = tokens.ColorBgContainer.ToHex();
+        var border = tokens.ColorBorderSecondary.ToHex();
+        var primary = tokens.ColorPrimary.ToHex();
+        return new ThemePreset(kind, ThemeSceneKind.Neutral, ThemePatternKind.None,
+            name, description, description, "共享 Core Token，无示例专用色板覆盖。",
+            options.ColorMode == AntdColorMode.Dark ? "深色" : "浅色",
+            configuration.Mode, configuration.Seed, layout, layout, layout, layout,
+            container, border, container, container, border, border, border, primary, 0d, false);
     }
 
     private static AntdSeedToken CreateSeed(string primary, string success, string warning, string error, double borderRadius, double fontSizeBase, double controlHeightMiddle)
@@ -1001,6 +1024,10 @@ AntdThemeManager.Current.Apply(
         Bootstrap,
         Glass,
         Geek,
+        Enterprise,
+        IndustrialDark,
+        ModernFluent,
+        Minimal,
     }
 
     internal enum ThemeSceneKind
@@ -1049,6 +1076,7 @@ AntdThemeManager.Current.Apply(
         bool hardOutline)
     {
         public ThemePresetKind Kind { get; } = kind;
+        public bool IsDesktopProfile => Kind is ThemePresetKind.Enterprise or ThemePresetKind.IndustrialDark or ThemePresetKind.ModernFluent or ThemePresetKind.Minimal;
         public ThemeSceneKind SceneKind { get; } = sceneKind;
         public ThemePatternKind PatternKind { get; } = patternKind;
         public string Name { get; } = name;

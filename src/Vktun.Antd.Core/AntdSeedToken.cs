@@ -76,4 +76,7 @@ public sealed record AntdSeedToken
     /// Gets the explicit layout density, or null to inherit the legacy theme mode.
     /// </summary>
     public AntdDensity? Density { get; init; }
+
+    /// <summary>Gets the surface palette family, independent of brand color and density.</summary>
+    public AntdSurfaceStyle SurfaceStyle { get; init; } = AntdSurfaceStyle.Default;
 }
