@@ -12,6 +12,15 @@
             <TextBlock Style="{StaticResource Catalog.PageDescriptionTextStyle}"
                        Text="补齐基础操作、悬浮入口和排版语义，让 sample 不再只围绕主题演示。" />
 
+            <controls:ComponentDemo Title="AntdWindow"
+                                    Description="可选主题标题栏，保留系统拖动、双击与缩放；原生 Window 样式不变。"
+                                    XamlCode="{x:Static snippets:GeneralSnippets.AntdWindow}">
+                <controls:ComponentDemo.PreviewContent>
+                    <antd:Button Content="打开主题窗口" Type="Primary" HorizontalAlignment="Left"
+                                 Click="OpenThemedWindow_OnClick" />
+                </controls:ComponentDemo.PreviewContent>
+            </controls:ComponentDemo>
+
             <controls:ComponentDemo Title="Button"
                                     Description="直接展示 antd:Button 自身的 Type、Size、Status 等属性，不再通过 ButtonAssist 设置。"
                                     XamlCode="{x:Static snippets:GeneralSnippets.Button}">

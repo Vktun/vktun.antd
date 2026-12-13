@@ -209,12 +209,16 @@ public static class AntdTokenFactory
             AntdThemeMode.Dark => DarkAliasTemplate with
             {
                 ColorBgSpotlight = AntdColorMath.Blend(seed.PrimaryColor, Black, DarkSpotlightBlendRatio),
-                ColorFocusOutline = AntdColorMath.Blend(seed.PrimaryColor, White, DarkFocusOutlineBlendRatio),
+                ColorFocusOutline = AntdColorMath.EnsureFocusContrast(
+                    AntdColorMath.Blend(seed.PrimaryColor, White, DarkFocusOutlineBlendRatio),
+                    DarkAliasTemplate.ColorBgContainer, DarkAliasTemplate.ColorBgLayout),
             },
             AntdThemeMode.Light or AntdThemeMode.Compact => LightAliasTemplate with
             {
                 ColorBgSpotlight = AntdColorMath.Blend(seed.PrimaryColor, White, LightSpotlightBlendRatio),
-                ColorFocusOutline = AntdColorMath.Blend(seed.PrimaryColor, White, LightFocusOutlineBlendRatio),
+                ColorFocusOutline = AntdColorMath.EnsureFocusContrast(
+                    AntdColorMath.Blend(seed.PrimaryColor, White, LightFocusOutlineBlendRatio),
+                    LightAliasTemplate.ColorBgContainer, LightAliasTemplate.ColorBgLayout),
             },
             _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unsupported theme mode."),
         };
