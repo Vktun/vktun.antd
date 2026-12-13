@@ -2,6 +2,10 @@ namespace Vktun.Antd.Wpf.Sample.Snippets;
 
 public static class DataEntrySnippets
 {
+    public static string PropertyGrid => """
+<antd:PropertyGrid SelectedObject="{Binding DeviceSettings}" Height="440" ShowSearch="True" />
+""";
+
     public static string CheckboxGroup => """
 <StackPanel>
     <antd:Checkbox Content="接收通知" />

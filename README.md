@@ -228,6 +228,22 @@ AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new Ant
 });
 ```
 
+### WPF PropertyGrid
+
+PropertyGrid 使用 TypeDescriptor 自动发现 SelectedObject 的可浏览属性，支持 Category、DisplayName、Description、Browsable、ReadOnly 及 DataAnnotations 校验。标记 PasswordPropertyText(true) 的属性不展示。搜索匹配名称、类别及说明。文本编辑在失焦时使用 CLR 类型转换器转换，保留 decimal、long 等类型精度；Boolean 与非 Flags 枚举使用独立编辑器。无法从字符串转换的复杂类型只读展示，不递归展开。
+
+```xml
+<antd:PropertyGrid SelectedObject="{Binding DeviceSettings}"
+                   ShowSearch="True" IsReadOnly="False" Height="440" />
+```
+
+```csharp
+[Category("通讯配置"), DisplayName("端口"), Range(1, 65535)]
+public int Port { get; set; } = 502;
+```
+
+属性级 DataAnnotations 在写入前验证，转换、校验和 getter/setter 异常显示在行内；HasErrors 包含被搜索隐藏的错误。文本失焦即写入对象，Boolean 和枚举立即提交，不提供事务、设备下发、自动保存或撤销。生产设备应绑定独立编辑 DTO，业务层确认后再校验和应用配置。外部修改后显式调用 Refresh()，会丢弃尚未通过校验的文本；本版本不自动订阅外部属性变化。通过 EditorTemplateSelector 可替换编辑器模板；自定义编辑器应使用 PropertyGridEntry.Value 或 TextValue，并遵循 IsReadOnly。仅支持 WPF。
+
 ## 组件覆盖概览
 
 Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空间为准）：
