@@ -12,7 +12,7 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
         <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightMiddle}}" />
-        <Setter Property="Padding" Value="11,0" />
+        <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Input.Padding.Md}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
@@ -35,6 +35,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <ContentPresenter x:Name="PrefixPresenter"
                                               Margin="0,0,6,0"
@@ -50,6 +51,30 @@
                                               VerticalAlignment="Center"
                                               TextElement.Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}"
                                               Content="{TemplateBinding Suffix}" />
+                            <Button x:Name="PART_ClearButton" Grid.Column="3"
+                                    Width="20" Height="20" Margin="4,0,0,0"
+                                    Focusable="False" IsTabStop="False" Cursor="Hand"
+                                    Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}"
+                                    Background="Transparent" BorderThickness="0"
+                                    VerticalAlignment="Center" Visibility="Collapsed"
+                                    ToolTip="清空" AutomationProperties.Name="清空输入">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="ClearSurface" Background="Transparent" CornerRadius="4">
+                                            <Path Width="10" Height="10" Stretch="Uniform" StrokeThickness="1.5"
+                                                  Stroke="{TemplateBinding Foreground}" StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round" Data="M 0,0 L 10,10 M 10,0 L 0,10"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ClearSurface" Property="Background"
+                                                        Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -61,17 +86,30 @@
                             <Setter TargetName="SuffixPresenter" Property="Visibility" Value="Collapsed" />
                         </Trigger>
 
+                        <Trigger Property="AllowClear" Value="True">
+                            <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsReadOnly" Value="True">
+                            <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+
                         <!-- Size triggers -->
                         <Trigger Property="Size" Value="Small">
                             <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightSmall}}" />
                             <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeSmall}}" />
-                            <Setter Property="Padding" Value="8,0" />
+                            <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Input.Padding.Sm}" />
                             <Setter TargetName="Border" Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusSmall}}" />
                         </Trigger>
                         <Trigger Property="Size" Value="Large">
                             <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightLarge}}" />
                             <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeLarge}}" />
-                            <Setter Property="Padding" Value="12,0" />
+                            <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Input.Padding.Lg}" />
                             <Setter TargetName="Border" Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusLarge}}" />
                         </Trigger>
 
@@ -229,13 +267,13 @@
                         <Trigger Property="Size" Value="Small">
                             <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightSmall}}" />
                             <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeSmall}}" />
-                            <Setter Property="Padding" Value="8,0" />
+                            <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Input.Padding.Sm}" />
                             <Setter TargetName="Border" Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusSmall}}" />
                         </Trigger>
                         <Trigger Property="Size" Value="Large">
                             <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightLarge}}" />
                             <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeLarge}}" />
-                            <Setter Property="Padding" Value="12,0" />
+                            <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Input.Padding.Lg}" />
                             <Setter TargetName="Border" Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusLarge}}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
@@ -261,7 +299,7 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}">
-                            <Grid x:Name="ContentGrid" Margin="11,0,11,0">
+                            <Grid x:Name="ContentGrid" Margin="{TemplateBinding Padding}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
@@ -369,13 +407,13 @@
                         <Trigger Property="Size" Value="Small">
                             <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightSmall}}" />
                             <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeSmall}}" />
-                            <Setter TargetName="ContentGrid" Property="Margin" Value="8,0,8,0" />
+                            <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Input.Padding.Sm}" />
                             <Setter TargetName="Border" Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusSmall}}" />
                         </Trigger>
                         <Trigger Property="Size" Value="Large">
                             <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightLarge}}" />
                             <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeLarge}}" />
-                            <Setter TargetName="ContentGrid" Property="Margin" Value="12,0,12,0" />
+                            <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Input.Padding.Lg}" />
                             <Setter TargetName="Border" Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusLarge}}" />
                         </Trigger>
 
@@ -478,8 +516,8 @@
 
     <!-- ComboBoxItem Style (Ant Design v5 Select Option) -->
     <Style TargetType="ComboBoxItem">
-        <Setter Property="MinHeight" Value="32" />
-        <Setter Property="Padding" Value="12,5" />
+        <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightSmall}}" />
+        <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Navigation.Padding}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Background" Value="Transparent" />

@@ -116,7 +116,7 @@ public class MenuItem : HeaderedItemsControl
 
         if (HasSubmenu)
         {
-            IsExpanded = !IsExpanded;
+            SetCurrentValue(IsExpandedProperty, !IsExpanded);
             e.Handled = true;
             return;
         }
