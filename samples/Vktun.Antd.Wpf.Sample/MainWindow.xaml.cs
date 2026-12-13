@@ -9,6 +9,8 @@ using System.Windows.Shapes;
 using Vktun.Antd;
 using Vktun.Antd.Wpf;
 using Vktun.Antd.Wpf.Sample.Pages;
+using Vktun.Antd.Wpf.Sample.Controls;
+using System.Windows.Threading;
 using WpfButton = System.Windows.Controls.Button;
 
 namespace Vktun.Antd.Wpf.Sample;
@@ -42,6 +44,8 @@ public partial class MainWindow : Window
     private readonly List<CatalogNavigationItem> _navigationItems = CreateNavigationItems();
     private readonly List<(WpfButton Button, string Hex)> _drawerSwatchButtons = [];
 
+    private IReadOnlyList<ComponentSearchHit>? _componentIndex;
+    private bool _isSyncingSearch;
     private bool _isSyncingControls;
     private bool _keepSceneOverrides = true;
     private ThemePreset _activePreset;
@@ -439,15 +443,94 @@ AntdThemeManager.Current.Apply(
         }
     }
 
-    private void NavigateTo(string key)
+    private UserControl GetOrCreatePage(string key)
     {
         if (!_pageCache.TryGetValue(key, out var page))
         {
             page = CreatePage(key);
             _pageCache[key] = page;
         }
+        return page;
+    }
 
-        PageHost.Content = page;
+    private void NavigateTo(string key) => PageHost.Content = GetOrCreatePage(key);
+
+    private sealed record ComponentSearchHit(string Key, string Category, string Title, string Description)
+    {
+        public string Label => $"{Title}  ·  {Category}";
+    }
+
+    private IReadOnlyList<ComponentSearchHit> BuildComponentIndex()
+    {
+        var result = new List<ComponentSearchHit>();
+        foreach (var category in _navigationItems)
+        {
+            var page = GetOrCreatePage(category.Key);
+            foreach (var demo in EnumerateDemos(page))
+                result.Add(new ComponentSearchHit(category.Key, category.Title, demo.Title, demo.Description));
+        }
+        return result;
+    }
+
+    private static IEnumerable<ComponentDemo> EnumerateDemos(DependencyObject root)
+    {
+        if (root is ComponentDemo demo)
+        {
+            yield return demo;
+            yield break;
+        }
+        foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+            foreach (var item in EnumerateDemos(child))
+                yield return item;
+    }
+
+    private void ComponentSearch_OnTextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_isSyncingSearch || ComponentSearchResults is null || ComponentSearchEmpty is null)
+            return;
+
+        var query = ComponentSearchBox.Text.Trim();
+        if (query.Length == 0)
+        {
+            ComponentSearchResults.ItemsSource = null;
+            ComponentSearchResults.Visibility = Visibility.Collapsed;
+            ComponentSearchEmpty.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        // Index on first use, not application startup; later searches reuse the cache.
+        _componentIndex ??= BuildComponentIndex();
+        var matches = _componentIndex.Where(hit =>
+            hit.Title.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+            hit.Category.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+            hit.Description.Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToArray();
+        ComponentSearchResults.ItemsSource = matches;
+        ComponentSearchResults.Visibility = matches.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        ComponentSearchEmpty.Visibility = matches.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ComponentSearchResults_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isSyncingSearch || ComponentSearchResults.SelectedItem is not ComponentSearchHit hit)
+            return;
+
+        _isSyncingSearch = true;
+        try
+        {
+            NavigationListBox.SelectedItem = _navigationItems.First(item => item.Key == hit.Key);
+            NavigateTo(hit.Key);
+            ComponentSearchBox.Clear();
+            ComponentSearchResults.ItemsSource = null;
+            ComponentSearchResults.Visibility = Visibility.Collapsed;
+            ComponentSearchEmpty.Visibility = Visibility.Collapsed;
+        }
+        finally { _isSyncingSearch = false; }
+
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            if (ReferenceEquals(PageHost.Content, GetOrCreatePage(hit.Key)))
+                EnumerateDemos(GetOrCreatePage(hit.Key)).FirstOrDefault(d => d.Title == hit.Title)?.BringIntoView();
+        }));
     }
 
     private static List<CatalogNavigationItem> CreateNavigationItems()

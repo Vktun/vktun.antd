@@ -100,6 +100,18 @@
                 </StackPanel>
             </Grid>
 
+            <!-- Optional live property inspector: safe visual properties only. -->
+            <Expander Margin="20,0,20,12" Header="实时属性调试" Expanded="Inspector_OnExpanded"
+                      Foreground="{DynamicResource Antd.Brush.TextSecondary}">
+                <StackPanel Margin="0,8,0,0">
+                    <TextBlock x:Name="InspectorHint" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Antd.Brush.TextSecondary}" />
+                    <antd:PropertyGrid x:Name="LivePropertyGrid" Height="280" Margin="0,8,0,0" ShowSearch="False" />
+                    <antd:Button Content="刷新属性" Size="Small" Type="Default" HorizontalAlignment="Left"
+                                 Margin="0,8,0,0" Click="RefreshInspector_OnClick" />
+                </StackPanel>
+            </Expander>
+
             <!-- Collapsible Code Drawer -->
             <Border Padding="20,16"
                     Background="{DynamicResource Antd.Brush.BgElevated}"

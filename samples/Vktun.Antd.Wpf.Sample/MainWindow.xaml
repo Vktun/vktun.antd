@@ -219,6 +219,16 @@
                                            Text="WPF Design System · v5" />
                             </StackPanel>
                         </StackPanel>
+                        <antd:Input x:Name="ComponentSearchBox" Margin="0,14,0,0"
+                                    Size="Small" Prefix="搜索" AutomationProperties.Name="搜索组件"
+                                    TextChanged="ComponentSearch_OnTextChanged" />
+                        <ListBox x:Name="ComponentSearchResults" Margin="0,6,0,0" MaxHeight="180"
+                                 Visibility="Collapsed" DisplayMemberPath="Label"
+                                 AutomationProperties.Name="组件搜索结果"
+                                 SelectionChanged="ComponentSearchResults_OnSelectionChanged" />
+                        <TextBlock x:Name="ComponentSearchEmpty" Margin="2,6,0,0" Visibility="Collapsed"
+                                   Foreground="{DynamicResource Antd.Brush.TextSecondary}"
+                                   Text="未找到匹配组件" FontSize="12" />
                     </StackPanel>
 
                     <!-- Category Navigation -->

@@ -244,6 +244,10 @@ public int Port { get; set; } = 502;
 
 属性级 DataAnnotations 在写入前验证，转换、校验和 getter/setter 异常显示在行内；HasErrors 包含被搜索隐藏的错误。文本失焦即写入对象，Boolean 和枚举立即提交，不提供事务、设备下发、自动保存或撤销。生产设备应绑定独立编辑 DTO，业务层确认后再校验和应用配置。外部修改后显式调用 Refresh()，会丢弃尚未通过校验的文本；本版本不自动订阅外部属性变化。通过 EditorTemplateSelector 可替换编辑器模板；自定义编辑器应使用 PropertyGridEntry.Value 或 TextValue，并遵循 IsReadOnly。仅支持 WPF。
 
+### WPF Sample 组件工作台
+
+组件目录左侧支持按组件名称、分类和说明搜索，选择结果后定位到对应演示卡片；首次搜索才构建索引，复用原有页面缓存。每张演示卡片提供可折叠实时属性调试面板，使用 PropertyGrid 修改第一个可发现的 Antd Control 的字号、不透明度和启用状态，保留现有绑定表达式；不直接反射编辑任意控件属性，不修改 XAML 源文件。示例代码仍可通过原有复制功能获取。
+
 ## 组件覆盖概览
 
 Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空间为准）：
