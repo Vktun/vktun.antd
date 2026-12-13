@@ -18,7 +18,7 @@ public sealed class AntdThemeResources : ResourceDictionary
     // file. Cache the loaded instance and share it across all scopes instead.
     private static readonly Dictionary<Uri, ResourceDictionary> LoadedSharedDictionaries = [];
 
-    private readonly ResourceDictionary _tokenDictionary = new();
+    private ResourceDictionary _tokenDictionary;
     private AntdThemeMode _theme = AntdThemeMode.Light;
     private AntdSeedToken _seed = AntdSeedToken.Default;
 
@@ -38,8 +38,8 @@ public sealed class AntdThemeResources : ResourceDictionary
             MergedDictionaries.Add(loaded);
         }
 
+        _tokenDictionary = AntdTokenResourceBuilder.Create(_theme, _seed);
         MergedDictionaries.Add(_tokenDictionary);
-        ReloadTokens();
     }
 
     /// <summary>
@@ -55,8 +55,7 @@ public sealed class AntdThemeResources : ResourceDictionary
                 return;
             }
 
-            _theme = value;
-            ReloadTokens();
+            UpdateTokens(value, _seed);
         }
     }
 
@@ -74,9 +73,7 @@ public sealed class AntdThemeResources : ResourceDictionary
             return;
         }
 
-        _theme = theme;
-        _seed = effectiveSeed;
-        ReloadTokens();
+        UpdateTokens(theme, effectiveSeed);
     }
 
     /// <summary>
@@ -93,19 +90,22 @@ public sealed class AntdThemeResources : ResourceDictionary
                 return;
             }
 
-            _seed = effectiveSeed;
-            ReloadTokens();
+            UpdateTokens(_theme, effectiveSeed);
         }
     }
 
-    private void ReloadTokens()
+    private void UpdateTokens(AntdThemeMode theme, AntdSeedToken seed)
     {
-        _tokenDictionary.Clear();
-        var tokens = AntdTokenResourceBuilder.Create(_theme, _seed);
-        foreach (System.Collections.DictionaryEntry entry in tokens)
-        {
-            _tokenDictionary[entry.Key] = entry.Value;
-        }
+        // Build and validate the new resources before touching the active theme.
+        var tokens = AntdTokenResourceBuilder.Create(theme, seed);
+        var index = MergedDictionaries.IndexOf(_tokenDictionary);
+        _theme = theme;
+        _seed = seed;
+        if (index >= 0)
+            MergedDictionaries[index] = tokens;
+        else
+            MergedDictionaries.Add(tokens);
+        _tokenDictionary = tokens;
     }
 }
 
