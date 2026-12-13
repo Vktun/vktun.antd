@@ -1,0 +1,186 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Vktun.Antd.Wpf"
+                    xmlns:core="clr-namespace:Vktun.Antd;assembly=Vktun.Antd.Core">
+    <local:SelectContainsConverter x:Key="Antd.Select.Contains" />
+    <local:SelectDisplayConverter x:Key="Antd.Select.Display" />
+    <Style x:Key="Antd.Select.OptionStyle" TargetType="ListBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource Antd.FocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Surface" Background="Transparent"
+                            Padding="{TemplateBinding Padding}"
+                            MinHeight="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightSmall}}"
+                            CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusSmall}}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Surface" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Surface" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryBg}}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="{x:Type local:Select}">
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+        <Setter Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorder}}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightMiddle}}" />
+        <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type local:Select}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ToggleButton x:Name="PART_Toggle" Background="{TemplateBinding Background}"
+                                      Foreground="{TemplateBinding Foreground}" BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                      AutomationProperties.Name="打开选项" FocusVisualStyle="{DynamicResource Antd.FocusVisualStyle}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Surface" Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}" Padding="10,4">
+                                        <DockPanel LastChildFill="True">
+                                            <Path DockPanel.Dock="Right" Width="8" Height="5" Stretch="Fill" Margin="8,0,0,0"
+                                                  VerticalAlignment="Center" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5"
+                                                  Data="M 0,0 L 4,4 L 8,0" />
+                                            <ContentPresenter VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                            <Grid>
+                                <TextBlock x:Name="PlaceholderLabel" Text="{TemplateBinding Placeholder}" Visibility="Collapsed"
+                                           Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextTertiary}}" />
+                                <ItemsControl x:Name="SelectionItems" ItemsSource="{TemplateBinding CommittedItems}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Margin="0,1,4,1" Padding="5,2"
+                                                    Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}"
+                                                    CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusSmall}}">
+                                                <TextBlock>
+                                                    <TextBlock.Text><MultiBinding Converter="{StaticResource Antd.Select.Display}">
+                                                        <Binding /><Binding Path="DisplayMemberPath" RelativeSource="{RelativeSource AncestorType={x:Type local:Select}}" />
+                                                    </MultiBinding></TextBlock.Text>
+                                                </TextBlock>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                        </ToggleButton>
+                        <local:Button x:Name="PART_Clear" Grid.Column="1" Content="×" Type="Text" Size="Small"
+                                      Margin="4,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="清除选择" />
+                        <Popup x:Name="PART_Popup" Placement="Bottom" PlacementTarget="{Binding ElementName=PART_Toggle}"
+                               StaysOpen="False" AllowsTransparency="True"
+                               IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                            <Border Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgElevated}}"
+                                    BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
+                                    BorderThickness="1" Padding="6"
+                                    CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}"
+                                    MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                                    <local:Input x:Name="PART_Search" Prefix="搜索" Size="Small" Margin="0,0,0,6"
+                                                 AutomationProperties.Name="搜索选项"
+                                                 Text="{Binding SearchText, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Grid Grid.Row="1" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                        <ListBox x:Name="PART_List" ItemsSource="{TemplateBinding VisibleItems}"
+                                                 Background="Transparent" BorderThickness="0"
+                                                 ItemContainerStyle="{StaticResource Antd.Select.OptionStyle}"
+                                                 ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                                            <ListBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel>
+                                                        <Path DockPanel.Dock="Right" Width="10" Height="8" Stretch="Fill" StrokeThickness="1.8"
+                                                              Stroke="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" Data="M 0,4 L 3,7 L 10,0">
+                                                            <Path.Visibility><MultiBinding Converter="{StaticResource Antd.Select.Contains}">
+                                                                <Binding Path="Tag.CommittedItems" RelativeSource="{RelativeSource AncestorType=ListBox}" /><Binding />
+                                                            </MultiBinding></Path.Visibility>
+                                                        </Path>
+                                                        <ContentControl Content="{Binding}" ContentTemplate="{Binding Tag.ItemTemplate, RelativeSource={RelativeSource AncestorType=ListBox}}">
+                                                            <ContentControl.Style>
+                                                                <Style TargetType="ContentControl">
+                                                                    <Style.Triggers>
+                                                                        <Trigger Property="ContentTemplate" Value="{x:Null}">
+                                                                            <Setter Property="Template">
+                                                                                <Setter.Value>
+                                                                                    <ControlTemplate TargetType="ContentControl">
+                                                                                        <TextBlock TextTrimming="CharacterEllipsis">
+                                                                                            <TextBlock.Text><MultiBinding Converter="{StaticResource Antd.Select.Display}">
+                                                                                                <Binding Path="Content" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                                                                <Binding Path="Tag.DisplayMemberPath" RelativeSource="{RelativeSource AncestorType=ListBox}" />
+                                                                                            </MultiBinding></TextBlock.Text>
+                                                                                        </TextBlock>
+                                                                                    </ControlTemplate>
+                                                                                </Setter.Value>
+                                                                            </Setter>
+                                                                        </Trigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </ContentControl.Style>
+                                                        </ContentControl>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                            <ListBox.Tag><Binding RelativeSource="{RelativeSource TemplatedParent}" /></ListBox.Tag>
+                                        </ListBox>
+                                        <TextBlock x:Name="EmptyLabel" Visibility="Collapsed" Text="{TemplateBinding EmptyText}" Margin="16"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}" />
+                                        <Border x:Name="LoadingPanel" Visibility="Collapsed" Padding="18"
+                                                Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}">
+                                            <StackPanel><ProgressBar IsIndeterminate="True" Height="3" />
+                                                <TextBlock Text="正在加载…" HorizontalAlignment="Center" Margin="0,8,0,0" /></StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding CommittedItems.Count, RelativeSource={RelativeSource TemplatedParent}}" Value="0">
+                            <Setter TargetName="PlaceholderLabel" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_Clear" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                        <Trigger Property="AllowClear" Value="False"><Setter TargetName="PART_Clear" Property="Visibility" Value="Collapsed" /></Trigger>
+                        <Trigger Property="ShowSearch" Value="False"><Setter TargetName="PART_Search" Property="Visibility" Value="Collapsed" /></Trigger>
+                        <DataTrigger Binding="{Binding HasItems, ElementName=PART_List}" Value="False">
+                            <Setter TargetName="EmptyLabel" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <Trigger Property="Loading" Value="True">
+                            <Setter TargetName="LoadingPanel" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_List" Property="IsEnabled" Value="False" />
+                            <Setter TargetName="EmptyLabel" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

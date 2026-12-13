@@ -23,6 +23,7 @@
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Foundation.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Buttons.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Inputs.xaml" />
+        <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Select.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/DatePickers.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/SelectionControls.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Navigation.xaml" />
