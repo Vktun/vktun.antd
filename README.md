@@ -260,6 +260,24 @@ AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new Ant
 
 加载优先于空状态；加载遮罩拦截指针操作（不改变键盘焦点），空状态不拦截表头。状态展示依赖 WPF AdornerLayer，自定义窗口模板应保留 AdornerDecorator。排序、列宽拖动和固定列使用原生 DataGrid 行为。
 
+### WPF ProTable（组合式业务表格）
+
+ProTable 接收一个现有 Table 作为 Content，并提供 QueryContent、ToolbarContent、Header、SearchCommand、ResetCommand、RefreshCommand、ExportCommand、Total、CurrentPage、PageSize、ShowPagination、ShowColumnSettings。分页是外部数据模式：业务 ViewModel 根据双向绑定的页码及页大小更新 Table.ItemsSource 和 Total；控件不会自行请求接口、切分数据或导出文件。查询及重置命令应在业务层决定是否回到第一页。列设置直接修改 DataGridColumn.Visibility（不持久化）。基础 Table 的原生排序只影响当前已加载数据；服务端全量排序应由业务处理 Table.Sorting。
+
+```xml
+<antd:ProTable Header="设备列表" Height="480"
+               Total="{Binding Total}" CurrentPage="{Binding Page, Mode=TwoWay}"
+               PageSize="{Binding PageSize, Mode=TwoWay}"
+               SearchCommand="{Binding SearchCommand}" RefreshCommand="{Binding RefreshCommand}">
+    <antd:ProTable.QueryContent>
+        <antd:Input Text="{Binding Keyword, UpdateSourceTrigger=PropertyChanged}" Width="220" />
+    </antd:ProTable.QueryContent>
+    <antd:Table ItemsSource="{Binding Devices}" Loading="{Binding IsBusy}" />
+</antd:ProTable>
+```
+
+提供有限可用高度以保留 DataGrid 虚拟化；完整列定义、选择状态、固定列等使用内层 Table。当前仅 WPF 实现，Avalonia 不包含此控件。
+
 ## 组件覆盖概览
 
 Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空间为准）：
