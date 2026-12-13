@@ -144,7 +144,7 @@
                             <Setter TargetName="PART_MaximizeRestore" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="WindowState" Value="Maximized">
-                            <Setter TargetName="WindowSurface" Property="Margin" Value="{DynamicResource {x:Static SystemParameters.WindowResizeBorderThicknessKey}}" />
+                            <Setter TargetName="WindowSurface" Property="Margin" Value="{x:Static SystemParameters.WindowResizeBorderThickness}" />
                             <Setter TargetName="WindowSurface" Property="BorderThickness" Value="0" />
                             <Setter TargetName="PART_MaximizeRestore" Property="Command" Value="{x:Static SystemCommands.RestoreWindowCommand}" />
                             <Setter TargetName="PART_MaximizeRestore" Property="AutomationProperties.Name" Value="Restore" />
