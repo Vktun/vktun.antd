@@ -258,17 +258,17 @@ public class Pagination : Control
 
         if (!int.TryParse(QuickJumpText, out var page))
         {
-            QuickJumpText = string.Empty;
+            SetCurrentValue(QuickJumpTextProperty, string.Empty);
             return;
         }
 
         ChangePage(page);
-        QuickJumpText = string.Empty;
+        SetCurrentValue(QuickJumpTextProperty, string.Empty);
     }
 
     private void ChangePage(int page)
     {
-        CurrentPage = Math.Max(1, Math.Min(PageCount, page));
+        SetCurrentValue(CurrentPageProperty, Math.Max(1, Math.Min(PageCount, page)));
     }
 
     private bool CanSelectPage(object? parameter)

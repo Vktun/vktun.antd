@@ -30,6 +30,7 @@
         <!-- New component styles -->
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Feedback.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/DataDisplay.xaml" />
+        <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/ProTable.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Layout.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Overlay.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/DataEntry.xaml" />
