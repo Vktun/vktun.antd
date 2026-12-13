@@ -44,3 +44,25 @@ jobs:
 
       - name: Test Avalonia
         run: dotnet test tests/Vktun.Antd.Avalonia.Tests/Vktun.Antd.Avalonia.Tests.csproj
+
+  package:
+    name: pack & verify preview packages
+    needs: [windows, linux]
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Pack and verify NuGet packages
+        shell: pwsh
+        run: ./scripts/verify-preview-packages.ps1
+      - name: Upload preview packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: vktun-antd-preview-packages
+          path: artifacts/preview-packages/*
+          if-no-files-found: error
+          retention-days: 14

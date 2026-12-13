@@ -5,7 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>12.0</LangVersion>
 
-    <Version>1.0.0</Version>
+    <Version>2.0.0-preview.1</Version>
+    <PackageReleaseNotes>Desktop 2.0 preview; see CHANGELOG.md for scope and migration notes.</PackageReleaseNotes>
     <Authors>Vktun</Authors>
     <Company>Vktun</Company>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

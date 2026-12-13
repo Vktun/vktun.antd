@@ -378,6 +378,16 @@ public int Port { get; set; } = 502;
 
 单选绑定 SelectedItem，多选绑定 SelectedItems（IList；用户提交时发布 object[] 快照）。选择独立于当前搜索结果，依赖对象 Equals 判断同一值；远程查询返回的 DTO 建议使用稳定的值相等语义。默认本地过滤 DisplayMemberPath（支持点分隔路径）或 ToString；匹配为当前文化不区分大小写的包含搜索。搜索会枚举本地数据，超大或远程数据建议关闭 FilterLocally 并绑定 SearchText、ItemsSource、Loading，由 ViewModel 处理防抖、取消、异常和过期响应。有限高度的虚拟化选项列表保留原生 ListBox 导航；鼠标点击或 Enter 提交，Esc 关闭，F4 切换。ItemTemplate 自定义选项显示。未实现可创建标签、自定义选中值模板、逐标签关闭或 Avalonia 移植。
 
+### 2.0 Preview 集成与本地打包
+
+当前集成分支使用预发布版本 `2.0.0-preview.1`。此版本号不代表已经发布到 NuGet.org。Windows 环境可执行：
+
+```powershell
+pwsh ./scripts/verify-preview-packages.ps1
+```
+
+脚本以 Release 配置打包 Core、WPF、Avalonia 三个库，检查包元数据、依赖、程序集、README、图标与符号包，并使用本地产物作为源编译一个独立消费者项目。CI 在 Windows 和 Linux 测试通过后执行同一脚本，上传预览包供审查；不自动发布。详细变更与迁移事项见 [CHANGELOG.md](CHANGELOG.md)，发布验收清单见 [docs/preview-release-checklist.md](docs/preview-release-checklist.md)。
+
 ## 组件覆盖概览
 
 Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空间为准）：
