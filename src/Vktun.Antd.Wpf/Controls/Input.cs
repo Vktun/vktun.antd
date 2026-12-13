@@ -1,13 +1,39 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 
 namespace Vktun.Antd.Wpf;
 
 /// <summary>
 /// Represents an Ant Design styled input field with prefix, suffix, size, and status support.
 /// </summary>
+[TemplatePart(Name = "PART_ClearButton", Type = typeof(ButtonBase))]
 public class Input : TextBox
 {
+    private ButtonBase? _clearButton;
+
+    /// <inheritdoc />
+    public override void OnApplyTemplate()
+    {
+        if (_clearButton is not null)
+            _clearButton.Click -= OnClearButtonClick;
+
+        base.OnApplyTemplate();
+        _clearButton = GetTemplateChild("PART_ClearButton") as ButtonBase;
+        if (_clearButton is not null)
+            _clearButton.Click += OnClearButtonClick;
+    }
+
+    private void OnClearButtonClick(object sender, RoutedEventArgs e)
+    {
+        if (!AllowClear || IsReadOnly || !IsEnabled)
+            return;
+
+        SetCurrentValue(TextProperty, string.Empty);
+        Focus();
+        e.Handled = true;
+    }
+
     static Input()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(Input),

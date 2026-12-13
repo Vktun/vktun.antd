@@ -228,6 +228,156 @@ AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new Ant
 });
 ```
 
+### 5. 独立颜色模式与布局密度（WPF / Avalonia）
+
+```csharp
+AntdThemeManager.Current.Apply(Application.Current, new AntdThemeOptions
+{
+    ColorMode = AntdColorMode.Dark,
+    Density = AntdDensity.Compact,
+    Seed = AntdSeedToken.Default,
+});
+```
+
+颜色模式 Light / Dark 与布局密度 Comfortable / Compact / Touch 可独立组合。Compact 将基础控件及表格行高减少 4 DIP、主要间距减少 2 DIP；Touch 将高度增加 8 DIP、主要间距增加 4 DIP。旧版 Apply(mode, seed) 保留原行为；Seed.Density 为 null 时沿用旧模式，显式设置时覆盖旧密度而不重复缩放。默认主题不变。只有消费相关动态资源的控件会响应密度；固定尺寸的控件仍需逐步迁移。
+
+WPF Sample 顶部、主题抽屉和主题实验室已提供独立选择控件，导出的 C# 代码使用新配置对象。系统自动明暗跟随尚未实现。
+
+### 6. WPF 表格密度
+
+`TableSize` 支持 Small、Middle、Large。默认行高分别为 39、48、71 DIP，Compact 主题减少 4 DIP。通过 Seed 可统一定制表格行高：
+
+```csharp
+AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new AntdSeedToken
+{
+    TableRowHeightSmall = 30,
+    TableRowHeightMiddle = 40,
+    TableRowHeightLarge = 56,
+});
+```
+
+```xml
+<antd:Table ItemsSource="{Binding Items}" TableSize="Small" Bordered="True" Height="360" />
+```
+
+表格默认启用行、列虚拟化和容器回收。为保留虚拟化，请提供有限的可用高度，避免把表格放入无限高度的外层 ScrollViewer。显式设置 RowHeight 仍优先于主题行高。Avalonia 目前仅暴露同名行高资源，Table 控件尚未提供与 WPF DataGrid 等价的功能。
+
+### 7. 正式桌面主题配置（WPF / Avalonia）
+
+```csharp
+AntdThemeManager.Current.Apply(Application.Current, AntdDesktopThemes.Enterprise);
+
+// 修改工业暗色主题的品牌色，不改变中性色板、密度和尺寸。
+var industrial = AntdDesktopThemes.IndustrialDark;
+AntdThemeManager.Current.Apply(Application.Current, industrial with
+{
+    Seed = industrial.Seed with { PrimaryColor = AntdColor.Parse("#2DD4BF") }
+});
+```
+
+| Profile | 色彩模式 | 密度 | 基础字号 | 中型控件 / 表格行高 | 圆角 |
+|---|---|---|---:|---:|---:|
+| Enterprise | Light | Comfortable | 14 | 34 / 40 | 6 |
+| IndustrialDark | Dark | Compact | 13 | 36 / 40 | 4 |
+| ModernFluent | Light | Comfortable | 14 | 40 / 44 | 8 |
+| Minimal | Light | Compact | 13 | 32 / 36 | 3 |
+
+单位 DIP。SurfaceStyle 是独立的中性色板族（Default、Fluent、Minimal），均支持明暗模式；Density 只缩放一次。Profile 使用共享 Core 解析，两端 Sample 优先展示正式主题，旧演示主题继续可选。正式主题不依赖 Sample 的场景覆盖。固定尺寸模板、原生系统控件及视觉对比仍需逐项验证，不声称完整主题覆盖或无障碍合规。
+
+### WPF 表格状态与排序
+
+```xml
+<antd:Table ItemsSource="{Binding Items}"
+            Loading="{Binding IsBusy}"
+            LoadingText="正在查询设备数据…"
+            ShowEmptyState="True"
+            EmptyText="暂无符合条件的设备"
+            Height="360" />
+```
+
+加载优先于空状态；加载遮罩拦截指针操作（不改变键盘焦点），空状态不拦截表头。状态展示依赖 WPF AdornerLayer，自定义窗口模板应保留 AdornerDecorator。排序、列宽拖动和固定列使用原生 DataGrid 行为。
+
+### WPF ProTable（组合式业务表格）
+
+ProTable 接收一个现有 Table 作为 Content，并提供 QueryContent、ToolbarContent、Header、SearchCommand、ResetCommand、RefreshCommand、ExportCommand、Total、CurrentPage、PageSize、ShowPagination、ShowColumnSettings。分页是外部数据模式：业务 ViewModel 根据双向绑定的页码及页大小更新 Table.ItemsSource 和 Total；控件不会自行请求接口、切分数据或导出文件。查询及重置命令应在业务层决定是否回到第一页。列设置直接修改 DataGridColumn.Visibility（不持久化）。基础 Table 的原生排序只影响当前已加载数据；服务端全量排序应由业务处理 Table.Sorting。
+
+```xml
+<antd:ProTable Header="设备列表" Height="480"
+               Total="{Binding Total}" CurrentPage="{Binding Page, Mode=TwoWay}"
+               PageSize="{Binding PageSize, Mode=TwoWay}"
+               SearchCommand="{Binding SearchCommand}" RefreshCommand="{Binding RefreshCommand}">
+    <antd:ProTable.QueryContent>
+        <antd:Input Text="{Binding Keyword, UpdateSourceTrigger=PropertyChanged}" Width="220" />
+    </antd:ProTable.QueryContent>
+    <antd:Table ItemsSource="{Binding Devices}" Loading="{Binding IsBusy}" />
+</antd:ProTable>
+```
+
+提供有限可用高度以保留 DataGrid 虚拟化；完整列定义、选择状态、固定列等使用内层 Table。当前仅 WPF 实现，Avalonia 不包含此控件。
+
+### WPF Tree / TreeSelect
+
+Tree 使用原生 WPF TreeView，支持 HierarchicalDataTemplate、ItemContainerStyle、SelectedNode 双向绑定和 ExpandCommand。调用 TrySelectNode 可选中已生成的节点容器；不会自动展开或加载未生成的节点。默认配置虚拟化及容器回收，需提供有限高度，复杂模板的性能仍需实测。懒加载由业务命令完成，未加载的父节点可先提供占位子节点以显示展开箭头；命令应自行防重复请求及处理异常。
+
+```xml
+<antd:Tree ItemsSource="{Binding Organizations}" SelectedNode="{Binding SelectedNode}"
+           ExpandCommand="{Binding LoadChildrenCommand}" Height="320">
+    <antd:Tree.ItemTemplate>
+        <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+            <TextBlock Text="{Binding Name}" />
+        </HierarchicalDataTemplate>
+    </antd:Tree.ItemTemplate>
+</antd:Tree>
+```
+
+TreeSelect 提供单选、清空、占位文本、选择模板、可选搜索输入和展开命令。SearchText 由 ViewModel 接收并更新 ItemsSource；控件不自行递归搜索数据。鼠标点击已选节点或在树内按 Enter 提交选择，Esc 关闭，F4 切换。外部 SelectedItem 可直接设置显示值，但未生成节点不会被自动展开定位。建议 ItemsSource 使用数据对象而不是 UIElement。
+
+```xml
+<antd:TreeSelect ItemsSource="{Binding FilteredOrganizations}" SelectedItem="{Binding Organization}"
+                 ShowSearch="True" SearchText="{Binding Query, Mode=TwoWay}">
+    <antd:TreeSelect.ItemTemplate>
+        <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+            <TextBlock Text="{Binding Name}" />
+        </HierarchicalDataTemplate>
+    </antd:TreeSelect.ItemTemplate>
+    <antd:TreeSelect.SelectionTemplate>
+        <DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate>
+    </antd:TreeSelect.SelectionTemplate>
+</antd:TreeSelect>
+```
+
+多选、父子勾选联动、自动展开定位、内置层级搜索和 Avalonia 版本尚未实现。
+
+### WPF PropertyGrid
+
+PropertyGrid 使用 TypeDescriptor 自动发现 SelectedObject 的可浏览属性，支持 Category、DisplayName、Description、Browsable、ReadOnly 及 DataAnnotations 校验。标记 PasswordPropertyText(true) 的属性不展示。搜索匹配名称、类别及说明。文本编辑在失焦时使用 CLR 类型转换器转换，保留 decimal、long 等类型精度；Boolean 与非 Flags 枚举使用独立编辑器。无法从字符串转换的复杂类型只读展示，不递归展开。
+
+```xml
+<antd:PropertyGrid SelectedObject="{Binding DeviceSettings}"
+                   ShowSearch="True" IsReadOnly="False" Height="440" />
+```
+
+```csharp
+[Category("通讯配置"), DisplayName("端口"), Range(1, 65535)]
+public int Port { get; set; } = 502;
+```
+
+属性级 DataAnnotations 在写入前验证，转换、校验和 getter/setter 异常显示在行内；HasErrors 包含被搜索隐藏的错误。文本失焦即写入对象，Boolean 和枚举立即提交，不提供事务、设备下发、自动保存或撤销。生产设备应绑定独立编辑 DTO，业务层确认后再校验和应用配置。外部修改后显式调用 Refresh()，会丢弃尚未通过校验的文本；本版本不自动订阅外部属性变化。通过 EditorTemplateSelector 可替换编辑器模板；自定义编辑器应使用 PropertyGridEntry.Value 或 TextValue，并遵循 IsReadOnly。仅支持 WPF。
+
+### WPF Sample 组件工作台
+
+组件目录左侧支持按组件名称、分类和说明搜索，选择结果后定位到对应演示卡片；首次搜索才构建索引，复用原有页面缓存。每张演示卡片提供可折叠实时属性调试面板，使用 PropertyGrid 修改第一个可发现的 Antd Control 的字号、不透明度和启用状态，保留现有绑定表达式；不直接反射编辑任意控件属性，不修改 XAML 源文件。示例代码仍可通过原有复制功能获取。
+
+### WPF 高级 Select
+
+```xml
+<antd:Select ItemsSource="{Binding Devices}" DisplayMemberPath="Name"
+             IsMultiple="True" SelectedItems="{Binding SelectedDevices, Mode=TwoWay}"
+             ShowSearch="True" Placeholder="选择设备" />
+```
+
+单选绑定 SelectedItem，多选绑定 SelectedItems（IList；用户提交时发布 object[] 快照）。选择独立于当前搜索结果，依赖对象 Equals 判断同一值；远程查询返回的 DTO 建议使用稳定的值相等语义。默认本地过滤 DisplayMemberPath（支持点分隔路径）或 ToString；匹配为当前文化不区分大小写的包含搜索。搜索会枚举本地数据，超大或远程数据建议关闭 FilterLocally 并绑定 SearchText、ItemsSource、Loading，由 ViewModel 处理防抖、取消、异常和过期响应。有限高度的虚拟化选项列表保留原生 ListBox 导航；鼠标点击或 Enter 提交，Esc 关闭，F4 切换。ItemTemplate 自定义选项显示。未实现可创建标签、自定义选中值模板、逐标签关闭或 Avalonia 移植。
+
 ## 组件覆盖概览
 
 Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空间为准）：

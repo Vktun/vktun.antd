@@ -2,6 +2,10 @@ namespace Vktun.Antd.Wpf.Sample.Snippets;
 
 public static class DataEntrySnippets
 {
+    public static string PropertyGrid => """
+<antd:PropertyGrid SelectedObject="{Binding DeviceSettings}" Height="440" ShowSearch="True" />
+""";
+
     public static string CheckboxGroup => """
 <StackPanel>
     <antd:Checkbox Content="接收通知" />
@@ -28,6 +32,18 @@ public static class DataEntrySnippets
                     Prefix="Lock"
                     Password="DesignSystem!"
                     Status="Warning" />
+""";
+
+    public static string AdvancedSelect => """
+<StackPanel>
+    <antd:Select Width="320" HorizontalAlignment="Left" ItemsSource="{Binding DeviceOptions}"
+                 SelectedItem="{Binding SelectedDevice, Mode=TwoWay}"
+                 DisplayMemberPath="Name" Placeholder="选择设备" />
+    <antd:Select Width="320" Margin="0,12,0,0" HorizontalAlignment="Left"
+                 IsMultiple="True" ItemsSource="{Binding DeviceOptions}"
+                 SelectedItems="{Binding SelectedDevices, Mode=TwoWay}"
+                 DisplayMemberPath="Name" Placeholder="选择多个设备" />
+</StackPanel>
 """;
 
     public static string SelectComboBox => """

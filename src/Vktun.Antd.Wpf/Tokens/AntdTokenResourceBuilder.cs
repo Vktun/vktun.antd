@@ -76,6 +76,9 @@ internal static class AntdTokenResourceBuilder
         dictionary[AntdResourceKeys.ControlHeightSmall] = tokens.ControlHeightSmall;
         dictionary[AntdResourceKeys.ControlHeightMiddle] = tokens.ControlHeightMiddle;
         dictionary[AntdResourceKeys.ControlHeightLarge] = tokens.ControlHeightLarge;
+        dictionary[AntdResourceKeys.TableRowHeightSmall] = tokens.TableRowHeightSmall;
+        dictionary[AntdResourceKeys.TableRowHeightMiddle] = tokens.TableRowHeightMiddle;
+        dictionary[AntdResourceKeys.TableRowHeightLarge] = tokens.TableRowHeightLarge;
         dictionary[AntdResourceKeys.BorderRadiusSmall] = new CornerRadius(tokens.BorderRadiusSmall);
         dictionary[AntdResourceKeys.BorderRadiusMiddle] = new CornerRadius(tokens.BorderRadiusMiddle);
         dictionary[AntdResourceKeys.BorderRadiusLarge] = new CornerRadius(tokens.BorderRadiusLarge);
@@ -83,6 +86,19 @@ internal static class AntdTokenResourceBuilder
         dictionary[AntdResourceKeys.PaddingSm] = tokens.PaddingSm;
         dictionary[AntdResourceKeys.PaddingMd] = tokens.PaddingMd;
         dictionary[AntdResourceKeys.PaddingLg] = tokens.PaddingLg;
+
+        // Typed WPF metrics derived from the platform-neutral spacing scale.
+        // Retain the legacy default button/input horizontal padding.
+        dictionary["Antd.Wpf.Button.Padding.Sm"] = new Thickness(tokens.PaddingSm + 2d, 0d, tokens.PaddingSm + 2d, 0d);
+        dictionary["Antd.Wpf.Button.Padding.Md"] = new Thickness(tokens.PaddingMd + 3d, 0d, tokens.PaddingMd + 3d, 0d);
+        dictionary["Antd.Wpf.Button.Padding.Lg"] = new Thickness(tokens.PaddingLg + 2d, 0d, tokens.PaddingLg + 2d, 0d);
+        dictionary["Antd.Wpf.Input.Padding.Sm"] = new Thickness(tokens.PaddingSm, 0d, tokens.PaddingSm, 0d);
+        var inputMiddle = Math.Max(0d, tokens.PaddingMd - 1d);
+        dictionary["Antd.Wpf.Input.Padding.Md"] = new Thickness(inputMiddle, 0d, inputMiddle, 0d);
+        dictionary["Antd.Wpf.Input.Padding.Lg"] = new Thickness(tokens.PaddingMd, 0d, tokens.PaddingMd, 0d);
+        dictionary["Antd.Wpf.Navigation.Padding"] = new Thickness(tokens.PaddingMd, 2d, tokens.PaddingMd, 2d);
+        dictionary["Antd.Wpf.Navigation.Gap"] = new Thickness(0d, 0d, tokens.PaddingSm, 0d);
+        dictionary["Antd.Wpf.Container.Padding"] = new Thickness(tokens.PaddingLg);
         AddShadow(dictionary, mode, AntdResourceKeys.ShadowCard, AntdShadowLevel.Card);
         AddShadow(dictionary, mode, AntdResourceKeys.ShadowPopup, AntdShadowLevel.Popup);
         AddShadow(dictionary, mode, AntdResourceKeys.ShadowModal, AntdShadowLevel.Modal);

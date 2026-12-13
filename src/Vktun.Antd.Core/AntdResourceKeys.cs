@@ -74,6 +74,12 @@ public static class AntdResourceKeys
     public const string ControlHeightSmall = "Antd.Control.Height.Sm";
     public const string ControlHeightMiddle = "Antd.Control.Height.Md";
     public const string ControlHeightLarge = "Antd.Control.Height.Lg";
+    /// <summary>The small table row height resource key.</summary>
+    public const string TableRowHeightSmall = "Antd.Table.RowHeight.Sm";
+    /// <summary>The middle table row height resource key.</summary>
+    public const string TableRowHeightMiddle = "Antd.Table.RowHeight.Md";
+    /// <summary>The large table row height resource key.</summary>
+    public const string TableRowHeightLarge = "Antd.Table.RowHeight.Lg";
     public const string BorderRadiusSmall = "Antd.BorderRadius.Sm";
     public const string BorderRadiusMiddle = "Antd.BorderRadius.Md";
     public const string BorderRadiusLarge = "Antd.BorderRadius.Lg";

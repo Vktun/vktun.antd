@@ -59,6 +59,43 @@
                 </controls:ComponentDemo.PreviewContent>
             </controls:ComponentDemo>
 
+            <controls:ComponentDemo Title="Tree"
+                                    Description="支持层级模板、原生键盘导航及展开命令。"
+                                    XamlCode="{x:Static snippets:NavigationSnippets.Tree}">
+                <controls:ComponentDemo.PreviewContent>
+                    <antd:Tree ItemsSource="{Binding Organizations}" Height="240">
+                        <antd:Tree.ItemTemplate>
+                            <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                <TextBlock Text="{Binding Name}" />
+                            </HierarchicalDataTemplate>
+                        </antd:Tree.ItemTemplate>
+                    </antd:Tree>
+                </controls:ComponentDemo.PreviewContent>
+            </controls:ComponentDemo>
+
+            <controls:ComponentDemo Title="TreeSelect"
+                                    Description="单选组织节点，支持清空和业务侧搜索过滤。"
+                                    XamlCode="{x:Static snippets:NavigationSnippets.TreeSelect}">
+                <controls:ComponentDemo.PreviewContent>
+                    <StackPanel>
+                        <antd:TreeSelect Width="300" HorizontalAlignment="Left"
+                                         Placeholder="请选择所属组织" ItemsSource="{Binding FilteredOrganizations}"
+                                         SelectedItem="{Binding SelectedOrganization, Mode=TwoWay}"
+                                         ShowSearch="True" SearchText="{Binding OrganizationQuery, Mode=TwoWay}">
+                            <antd:TreeSelect.ItemTemplate>
+                                <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                    <TextBlock Text="{Binding Name}" />
+                                </HierarchicalDataTemplate>
+                            </antd:TreeSelect.ItemTemplate>
+                            <antd:TreeSelect.SelectionTemplate>
+                                <DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate>
+                            </antd:TreeSelect.SelectionTemplate>
+                        </antd:TreeSelect>
+                        <TextBlock Margin="0,8,0,0" Text="{Binding SelectedOrganization.Name, TargetNullValue=未选择}" />
+                    </StackPanel>
+                </controls:ComponentDemo.PreviewContent>
+            </controls:ComponentDemo>
+
             <controls:ComponentDemo Title="Menu"
                                     Description="支持 Menu、Submenu 和 SelectedKey，适合侧边导航和顶部导航。"
                                     XamlCode="{x:Static snippets:NavigationSnippets.Menu}"

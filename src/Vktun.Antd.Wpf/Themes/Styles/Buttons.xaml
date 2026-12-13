@@ -11,7 +11,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorder}}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
-        <Setter Property="Padding" Value="15,0" />
+        <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Button.Padding.Md}" />
         <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightMiddle}}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="VerticalAlignment" Value="Center" />
@@ -64,8 +64,8 @@
                                    Stroke="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorder}}"
                                    StrokeThickness="1"
                                    StrokeDashArray="4 2"
-                                   RadiusX="6"
-                                   RadiusY="6"
+                                   RadiusX="{Binding CornerRadius.TopLeft, ElementName=RootBorder}"
+                                   RadiusY="{Binding CornerRadius.TopLeft, ElementName=RootBorder}"
                                    Fill="Transparent"
                                    IsHitTestVisible="False"
                                    Visibility="Collapsed"
@@ -84,19 +84,15 @@
                         <!-- Size triggers -->
                         <Trigger Property="Size" Value="Small">
                             <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightSmall}}" />
-                            <Setter Property="Padding" Value="10,0" />
+                            <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Button.Padding.Sm}" />
                             <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeSmall}}" />
                             <Setter TargetName="RootBorder" Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusSmall}}" />
-                            <Setter TargetName="DashedOutline" Property="RadiusX" Value="4" />
-                            <Setter TargetName="DashedOutline" Property="RadiusY" Value="4" />
                         </Trigger>
                         <Trigger Property="Size" Value="Large">
                             <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightLarge}}" />
-                            <Setter Property="Padding" Value="18,0" />
+                            <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Button.Padding.Lg}" />
                             <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeLarge}}" />
                             <Setter TargetName="RootBorder" Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusLarge}}" />
-                            <Setter TargetName="DashedOutline" Property="RadiusX" Value="8" />
-                            <Setter TargetName="DashedOutline" Property="RadiusY" Value="8" />
                         </Trigger>
 
                         <!-- Default hover / press (Antd v5: border & text tint primary, container surface stays clean) -->

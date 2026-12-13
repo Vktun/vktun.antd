@@ -36,6 +36,35 @@ public static class NavigationSnippets
 </antd:DropdownButton>
 """;
 
+    public static string Tree => """
+<antd:Tree ItemsSource="{Binding Organizations}" Height="240">
+    <antd:Tree.ItemTemplate>
+        <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+            <TextBlock Text="{Binding Name}" />
+        </HierarchicalDataTemplate>
+    </antd:Tree.ItemTemplate>
+</antd:Tree>
+""";
+
+    public static string TreeSelect => """
+<StackPanel>
+    <antd:TreeSelect Width="300" HorizontalAlignment="Left"
+                     Placeholder="请选择所属组织" ItemsSource="{Binding FilteredOrganizations}"
+                     SelectedItem="{Binding SelectedOrganization, Mode=TwoWay}"
+                     ShowSearch="True" SearchText="{Binding OrganizationQuery, Mode=TwoWay}">
+        <antd:TreeSelect.ItemTemplate>
+            <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                <TextBlock Text="{Binding Name}" />
+            </HierarchicalDataTemplate>
+        </antd:TreeSelect.ItemTemplate>
+        <antd:TreeSelect.SelectionTemplate>
+            <DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate>
+        </antd:TreeSelect.SelectionTemplate>
+    </antd:TreeSelect>
+    <TextBlock Margin="0,8,0,0" Text="{Binding SelectedOrganization.Name, TargetNullValue=未选择}" />
+</StackPanel>
+""";
+
     public static string Menu => """
 <antd:Menu Width="220" SelectedKey="dashboard">
     <antd:MenuItem Header="Dashboard" Key="dashboard" />

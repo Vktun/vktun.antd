@@ -139,4 +139,23 @@ public sealed class AntdColorMathTests
 
         result.A.Should().Be(0);
     }
+
+    [TestMethod]
+    public void FocusOutline_ShouldContrastAgainstContainerAndLayout()
+    {
+        foreach (var mode in new[] { AntdThemeMode.Light, AntdThemeMode.Dark, AntdThemeMode.Compact })
+        foreach (var color in new[] { "#1677FF", "#FFFFFF", "#000000", "#FAAD14", "#001677FF" })
+        {
+            var tokens = AntdTokenFactory.Create(mode, AntdSeedToken.Default with { PrimaryColor = AntdColor.Parse(color) });
+            tokens.ColorFocusOutline.A.Should().Be(255);
+            AntdColorMath.ContrastRatio(tokens.ColorFocusOutline, tokens.ColorBgContainer).Should().BeGreaterThanOrEqualTo(3d);
+            AntdColorMath.ContrastRatio(tokens.ColorFocusOutline, tokens.ColorBgLayout).Should().BeGreaterThanOrEqualTo(3d);
+        }
+    }
+
+    [TestMethod]
+    public void ContrastRatio_BlackAndWhite_ShouldBe21()
+    {
+        AntdColorMath.ContrastRatio(AntdColor.Parse("#000000"), AntdColor.Parse("#FFFFFF")).Should().BeApproximately(21d, 0.0001d);
+    }
 }

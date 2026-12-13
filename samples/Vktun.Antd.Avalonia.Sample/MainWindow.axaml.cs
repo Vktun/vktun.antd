@@ -43,9 +43,19 @@ public partial class MainWindow : Window
         }
 
         AntdThemeManager.Current.Apply(Application.Current, preset.Mode, preset.Seed);
-        Application.Current.Resources[AntdResourceKeys.BrushBgLayout] = Brush(preset.LayoutBackground);
-        Application.Current.Resources[AntdResourceKeys.BrushBgContainer] = Brush(preset.ContainerBackground);
-        Application.Current.Resources[AntdResourceKeys.BrushBorderSecondary] = Brush(preset.Border);
+        if (preset.IsDesktopProfile)
+        {
+            // Remove the sample's previous root overrides; resolve from shared Core instead.
+            Application.Current.Resources.Remove(AntdResourceKeys.BrushBgLayout);
+            Application.Current.Resources.Remove(AntdResourceKeys.BrushBgContainer);
+            Application.Current.Resources.Remove(AntdResourceKeys.BrushBorderSecondary);
+        }
+        else
+        {
+            Application.Current.Resources[AntdResourceKeys.BrushBgLayout] = Brush(preset.LayoutBackground);
+            Application.Current.Resources[AntdResourceKeys.BrushBgContainer] = Brush(preset.ContainerBackground);
+            Application.Current.Resources[AntdResourceKeys.BrushBorderSecondary] = Brush(preset.Border);
+        }
 
         ThemeHeroTitleTextBlock.Text = preset.Name;
         ThemeHeroDescriptionTextBlock.Text = preset.Description;
@@ -73,6 +83,10 @@ public partial class MainWindow : Window
     {
         return
         [
+            DesktopPreset("Enterprise 企业管理", "清爽蓝灰，企业后台", AntdDesktopThemes.Enterprise),
+            DesktopPreset("Industrial Dark 工业", "深色监控，高密度", AntdDesktopThemes.IndustrialDark),
+            DesktopPreset("Modern Fluent 现代", "冷色层次，轻量圆角", AntdDesktopThemes.ModernFluent),
+            DesktopPreset("Minimal 极简", "低装饰，专业工具", AntdDesktopThemes.Minimal),
             new("默认风格", "平衡清爽", "平衡、清爽，作为主题基线。", AntdThemeMode.Light, Seed("#1677FF", "#52C41A", "#FAAD14", "#FF4D4F", 10), "#F6FBFF", "#FFFFFF", "#D0D9E4"),
             new("暗黑风格", "深色控制台", "深色背景与明确边界，检查暗色可读性。", AntdThemeMode.Dark, Seed("#2F88FF", "#49AA19", "#D89614", "#FF4D4F", 10), "#0A1018", "#121A24", "#33495D"),
             new("类 MUI 风格", "柔和紫蓝", "圆润层次和轻量边界。", AntdThemeMode.Light, Seed("#5B6CFF", "#2E7D32", "#ED6C02", "#D32F2F", 14), "#F8F8FF", "#FFFFFF", "#D8D1FF"),
@@ -83,6 +97,14 @@ public partial class MainWindow : Window
             new("玻璃风格", "轻透蓝调", "轻透高光和柔和蓝调。", AntdThemeMode.Light, Seed("#2F8CFF", "#34C759", "#FF9F0A", "#FF453A", 20), "#EEF7FF", "#FCFFFF", "#B9DFF4"),
             new("极客风格", "霓虹控制台", "霓虹绿边框与黑色控制台。", AntdThemeMode.Dark, Seed("#49FF43", "#49FF43", "#FADB14", "#FF5D5D", 8), "#050805", "#0B0E0B", "#49FF43"),
         ];
+    }
+
+    private static ThemePreset DesktopPreset(string name, string description, AntdThemeOptions options)
+    {
+        var configuration = options.Resolve();
+        var tokens = AntdTokenFactory.Create(options);
+        return new ThemePreset(name, description, description, configuration.Mode, configuration.Seed,
+            tokens.ColorBgLayout.ToHex(), tokens.ColorBgContainer.ToHex(), tokens.ColorBorderSecondary.ToHex(), true);
     }
 
     private static AntdSeedToken Seed(string primary, string success, string warning, string error, double radius)
@@ -105,5 +127,6 @@ public partial class MainWindow : Window
         AntdSeedToken Seed,
         string LayoutBackground,
         string ContainerBackground,
-        string Border);
+        string Border,
+        bool IsDesktopProfile = false);
 }
