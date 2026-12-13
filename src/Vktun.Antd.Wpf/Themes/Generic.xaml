@@ -26,6 +26,7 @@
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/DatePickers.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/SelectionControls.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Navigation.xaml" />
+        <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Tree.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Containers.xaml" />
         <!-- New component styles -->
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Feedback.xaml" />
