@@ -69,7 +69,11 @@ foreach ($id in $ids) {
 $smoke = Join-Path ([System.IO.Path]::GetTempPath()) ("antd-package-smoke-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $smoke | Out-Null
 try {
-    $projectFile = Join-Path $smoke 'PackageSmoke.csproj'
+    $wpfDir = Join-Path $smoke 'WpfConsumer'
+    $avaloniaDir = Join-Path $smoke 'AvaloniaConsumer'
+    New-Item -ItemType Directory -Path $wpfDir, $avaloniaDir | Out-Null
+    $wpfProject = Join-Path $wpfDir 'WpfConsumer.csproj'
+    $avaloniaProject = Join-Path $avaloniaDir 'AvaloniaConsumer.csproj'
     @"
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -77,23 +81,37 @@ try {
     <UseWPF>true</UseWPF>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Vktun.Antd.Core" Version="[$version]" />
     <PackageReference Include="Vktun.Antd.Wpf" Version="[$version]" />
-    <PackageReference Include="Vktun.Antd.Avalonia" Version="[$version]" />
   </ItemGroup>
 </Project>
-"@ | Set-Content -LiteralPath $projectFile -Encoding utf8
+"@ | Set-Content -LiteralPath $wpfProject -Encoding utf8
     @'
-public static class PackageSmoke
+public static class WpfConsumer
 {
     public static Vktun.Antd.AntdThemeOptions Theme => Vktun.Antd.AntdDesktopThemes.Enterprise;
     public static Vktun.Antd.Wpf.ProTable CreateTable() => new();
     public static Vktun.Antd.Wpf.TreeSelect CreateTreeSelect() => new();
     public static Vktun.Antd.Wpf.PropertyGrid CreatePropertyGrid() => new();
     public static Vktun.Antd.Wpf.Select CreateSelect() => new();
-    public static Vktun.Antd.Avalonia.AntdThemeResources CreateAvaloniaTheme() => new();
 }
-'@ | Set-Content -LiteralPath (Join-Path $smoke 'PackageSmoke.cs') -Encoding utf8
+'@ | Set-Content -LiteralPath (Join-Path $wpfDir 'PackageSmoke.cs') -Encoding utf8
+    @"
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Vktun.Antd.Avalonia" Version="[$version]" />
+  </ItemGroup>
+</Project>
+"@ | Set-Content -LiteralPath $avaloniaProject -Encoding utf8
+    @'
+public static class AvaloniaConsumer
+{
+    public static Vktun.Antd.AntdThemeOptions Theme => Vktun.Antd.AntdDesktopThemes.IndustrialDark;
+    public static Vktun.Antd.Avalonia.AntdThemeResources CreateTheme() => new();
+}
+'@ | Set-Content -LiteralPath (Join-Path $avaloniaDir 'PackageSmoke.cs') -Encoding utf8
     $config = Join-Path $smoke 'NuGet.Config'
     $escapedSource = [System.Security.SecurityElement]::Escape($packageDir)
     @"
@@ -111,8 +129,10 @@ public static class PackageSmoke
 </configuration>
 "@ | Set-Content -LiteralPath $config -Encoding utf8
     $cache = Join-Path $smoke 'packages'
-    Invoke-DotNet restore $projectFile --configfile $config --packages $cache
-    Invoke-DotNet build $projectFile -c Release --no-restore
+    foreach ($projectFile in @($wpfProject, $avaloniaProject)) {
+        Invoke-DotNet restore $projectFile --configfile $config --packages $cache
+        Invoke-DotNet build $projectFile -c Release --no-restore
+    }
 } finally {
     Remove-Item -LiteralPath $smoke -Recurse -Force
 }
