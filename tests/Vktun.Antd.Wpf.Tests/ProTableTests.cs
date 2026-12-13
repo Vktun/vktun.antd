@@ -39,6 +39,11 @@ public sealed class ProTableTests
                 pagination.NextPageCommand.Execute(null);
                 WpfTestHost.Pump();
                 pro.CurrentPage.Should().Be(2);
+                pro.Padding.Left.Should().Be(12d);
+                AntdThemeManager.Current.Apply(Application.Current!, AntdDesktopThemes.Minimal);
+                WpfTestHost.Pump();
+                pro.Padding.Left.Should().Be(10d);
+                table.RowHeight.Should().Be(36d);
                 model.Page.Should().Be(2);
                 BindingOperations.IsDataBound(pagination, Pagination.CurrentPageProperty).Should().BeTrue();
                 BindingOperations.IsDataBound(pro, ProTable.CurrentPageProperty).Should().BeTrue();

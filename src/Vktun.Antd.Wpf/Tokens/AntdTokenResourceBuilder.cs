@@ -99,6 +99,12 @@ internal static class AntdTokenResourceBuilder
         dictionary["Antd.Wpf.Navigation.Padding"] = new Thickness(tokens.PaddingMd, 2d, tokens.PaddingMd, 2d);
         dictionary["Antd.Wpf.Navigation.Gap"] = new Thickness(0d, 0d, tokens.PaddingSm, 0d);
         dictionary["Antd.Wpf.Container.Padding"] = new Thickness(tokens.PaddingLg);
+        dictionary["Antd.Wpf.Table.HeaderPadding"] = new Thickness(tokens.PaddingMd, tokens.PaddingSm, tokens.PaddingMd, tokens.PaddingSm);
+        dictionary["Antd.Wpf.Table.CellPadding"] = new Thickness(tokens.PaddingMd, tokens.PaddingSm / 2d, tokens.PaddingMd, tokens.PaddingSm / 2d);
+        dictionary["Antd.Wpf.ProTable.Padding"] = new Thickness(tokens.PaddingMd);
+        dictionary["Antd.Wpf.ProTable.SectionGap"] = new Thickness(0d, 0d, 0d, tokens.PaddingMd);
+        dictionary["Antd.Wpf.ProTable.ActionGap"] = new Thickness(tokens.PaddingSm, 0d, 0d, 0d);
+        dictionary["Antd.Wpf.ProTable.FooterGap"] = new Thickness(0d, tokens.PaddingMd, 0d, 0d);
         AddShadow(dictionary, mode, AntdResourceKeys.ShadowCard, AntdShadowLevel.Card);
         AddShadow(dictionary, mode, AntdResourceKeys.ShadowPopup, AntdShadowLevel.Popup);
         AddShadow(dictionary, mode, AntdResourceKeys.ShadowModal, AntdShadowLevel.Modal);

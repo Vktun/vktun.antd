@@ -496,7 +496,48 @@ AntdThemeManager.Current.Apply(
         return page;
     }
 
-    private void NavigateTo(string key) => PageHost.Content = GetOrCreatePage(key);
+    private void NavigateTo(string key)
+    {
+        var page = GetOrCreatePage(key);
+        if (!ReferenceEquals(PageHost.Content, page))
+            CloseStudioInspector();
+        PageHost.Content = page;
+    }
+
+    internal void ShowStudioInspector(ComponentDemo demo)
+    {
+        var target = demo.GetPreviewControl();
+        StudioInspectorTitle.Text = demo.Title;
+        StudioInspectorHint.Text = target is null
+            ? "没有可编辑的 Antd Control；仍可查看示例代码。"
+            : $"调试 {target.GetType().Name} 的安全属性。修改仅作用于当前示例，代码为原始 XAML。";
+        StudioPropertyGrid.SelectedObject = target is null ? null : new PreviewControlProperties(target);
+        StudioCodeBox.Text = demo.XamlCode;
+        InspectorColumn.Width = new GridLength(300);
+        InspectorGapColumn.Width = new GridLength(8);
+        InspectorRail.Visibility = Visibility.Visible;
+        InspectorSplitter.Visibility = Visibility.Visible;
+    }
+
+    private void CloseStudioInspector()
+    {
+        StudioPropertyGrid.SelectedObject = null;
+        StudioCodeBox.Text = string.Empty;
+        InspectorRail.Visibility = Visibility.Collapsed;
+        InspectorSplitter.Visibility = Visibility.Collapsed;
+        InspectorColumn.Width = new GridLength(0);
+        InspectorGapColumn.Width = new GridLength(0);
+    }
+
+    private void CloseInspector_OnClick(object sender, RoutedEventArgs e) => CloseStudioInspector();
+    private void RefreshStudioInspector_OnClick(object sender, RoutedEventArgs e) => StudioPropertyGrid.Refresh();
+
+    private void CopyStudioCode_OnClick(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(StudioCodeBox.Text)) return;
+        try { Clipboard.SetText(StudioCodeBox.Text); }
+        catch (System.Runtime.InteropServices.COMException) { }
+    }
 
     private sealed record ComponentSearchHit(string Key, string Category, string Title, string Description)
     {
@@ -571,8 +612,12 @@ AntdThemeManager.Current.Apply(
 
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
         {
-            if (ReferenceEquals(PageHost.Content, GetOrCreatePage(hit.Key)))
-                EnumerateDemos(GetOrCreatePage(hit.Key)).FirstOrDefault(d => d.Title == hit.Title)?.BringIntoView();
+            if (ReferenceEquals(PageHost.Content, GetOrCreatePage(hit.Key)) &&
+                EnumerateDemos(GetOrCreatePage(hit.Key)).FirstOrDefault(d => d.Title == hit.Title) is { } demo)
+            {
+                demo.BringIntoView();
+                ShowStudioInspector(demo);
+            }
         }));
     }
 

@@ -93,19 +93,13 @@ public partial class ComponentDemo : UserControl
         demo.HasCode = !string.IsNullOrWhiteSpace(demo.XamlCode) || !string.IsNullOrWhiteSpace(demo.CSharpCode);
     }
 
-    private void Inspector_OnExpanded(object sender, RoutedEventArgs e)
+    internal Control? GetPreviewControl() => FindPreviewControl(PreviewContent as DependencyObject);
+
+    private void OpenStudioInspector_OnClick(object sender, RoutedEventArgs e)
     {
-        if (!ReferenceEquals(sender, e.Source))
-            return;
-
-        var target = FindPreviewControl(PreviewContent as DependencyObject);
-        LivePropertyGrid.SelectedObject = target is null ? null : new PreviewControlProperties(target);
-        InspectorHint.Text = target is null
-            ? "此演示没有可调试的 Antd Control。"
-            : $"正在调试 {target.GetType().Name} · 仅修改当前示例的视觉参数，不改源码。";
+        if (Window.GetWindow(this) is MainWindow window)
+            window.ShowStudioInspector(this);
     }
-
-    private void RefreshInspector_OnClick(object sender, RoutedEventArgs e) => LivePropertyGrid.Refresh();
 
     private static Control? FindPreviewControl(DependencyObject? root)
     {

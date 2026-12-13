@@ -363,11 +363,12 @@
         <Setter Property="ColumnHeaderStyle">
             <Setter.Value>
                 <Style TargetType="DataGridColumnHeader">
-                    <Setter Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillQuaternary}}" />
+                    <Setter Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
                     <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
                     <Setter Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}" />
                     <Setter Property="BorderThickness" Value="0,0,0,1" />
-                    <Setter Property="Padding" Value="12,8" />
+                    <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Table.HeaderPadding}" />
+                    <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightMiddle}}" />
                     <Setter Property="FontWeight" Value="SemiBold" />
                     <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
                     <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -389,7 +390,7 @@
                                             </Setter>
                                         </Style>
                                     </Grid.Resources>
-                                    <Border Background="{TemplateBinding Background}"
+                                    <Border x:Name="HeaderSurface" Background="{TemplateBinding Background}"
                                             BorderBrush="{TemplateBinding BorderBrush}"
                                             BorderThickness="{TemplateBinding BorderThickness}"
                                             Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
@@ -411,6 +412,10 @@
                                     <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" />
                                 </Grid>
                                 <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="HeaderSurface" Property="Background"
+                                                Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillTertiary}}" />
+                                    </Trigger>
                                     <Trigger Property="SortDirection" Value="Ascending">
                                         <Setter TargetName="SortGlyph" Property="Visibility" Value="Visible" />
                                     </Trigger>
@@ -451,9 +456,9 @@
                     <Setter Property="Background" Value="Transparent" />
                     <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
                     <Setter Property="BorderThickness" Value="0" />
-                    <Setter Property="Padding" Value="12,4" />
+                    <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Table.CellPadding}" />
                     <Setter Property="VerticalContentAlignment" Value="Center" />
-                    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                    <Setter Property="FocusVisualStyle" Value="{DynamicResource Antd.FocusVisualStyle}" />
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="DataGridCell">
