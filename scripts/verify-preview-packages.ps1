@@ -134,6 +134,9 @@ public static class AvaloniaConsumer
         Invoke-DotNet build $projectFile -c Release --no-restore
     }
 } finally {
-    Remove-Item -LiteralPath $smoke -Recurse -Force
+    # Avalonia build services/MSBuild can keep DLLs open on Windows.
+    & dotnet build-server shutdown | Out-Host
+    try { Remove-Item -LiteralPath $smoke -Recurse -Force -ErrorAction Stop }
+    catch { Write-Warning "Could not remove temporary consumer directory: $smoke ($($_.Exception.Message))" }
 }
 Write-Host "Preview packages and isolated consumer build verified: $packageDir"
