@@ -18,7 +18,7 @@ public sealed class AntdThemeResources : ResourceDictionary
     /// </summary>
     public AntdThemeResources()
     {
-        ReloadTokens();
+        ReloadTokens(AntdTokenFactory.Create(_theme, _seed));
     }
 
     /// <summary>
@@ -34,9 +34,7 @@ public sealed class AntdThemeResources : ResourceDictionary
                 return;
             }
 
-            _theme = value;
-            SyncPlatformThemeVariant();
-            ReloadTokens();
+            UpdateTokens(value, _seed, syncVariant: true);
         }
     }
 
@@ -54,10 +52,7 @@ public sealed class AntdThemeResources : ResourceDictionary
             return;
         }
 
-        _theme = theme;
-        _seed = effectiveSeed;
-        SyncPlatformThemeVariant();
-        ReloadTokens();
+        UpdateTokens(theme, effectiveSeed, syncVariant: true);
     }
 
     /// <summary>
@@ -91,15 +86,24 @@ public sealed class AntdThemeResources : ResourceDictionary
                 return;
             }
 
-            _seed = effectiveSeed;
-            ReloadTokens();
+            UpdateTokens(_theme, effectiveSeed, syncVariant: false);
         }
     }
 
-    private void ReloadTokens()
+    private void UpdateTokens(AntdThemeMode theme, AntdSeedToken seed, bool syncVariant)
+    {
+        // Reject invalid input before clearing existing resources or changing the platform variant.
+        var tokens = AntdTokenFactory.Create(theme, seed);
+        _theme = theme;
+        _seed = seed;
+        ReloadTokens(tokens);
+        if (syncVariant)
+            SyncPlatformThemeVariant();
+    }
+
+    private void ReloadTokens(AntdTokenSet tokens)
     {
         Clear();
-        var tokens = AntdTokenFactory.Create(_theme, _seed);
 
         AddColor(AntdResourceKeys.ColorPrimary, tokens.ColorPrimary);
         AddColor(AntdResourceKeys.ColorSuccess, tokens.ColorSuccess);
