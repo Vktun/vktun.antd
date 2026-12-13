@@ -142,7 +142,7 @@ public class Select : Control
         DependencyProperty.Register(nameof(ItemTemplate), typeof(DataTemplate), typeof(Select),
             new PropertyMetadata(null));
 
-    /// <summary>Optional option and selected-value template.</summary>
+    /// <summary>Optional option template.</summary>
     public DataTemplate? ItemTemplate
     {
         get => (DataTemplate?)GetValue(ItemTemplateProperty);
@@ -233,7 +233,7 @@ public class Select : Control
 
     private static readonly DependencyPropertyKey CommittedItemsPropertyKey =
         DependencyProperty.RegisterReadOnly(nameof(CommittedItems), typeof(IReadOnlyList<object>), typeof(Select),
-            new PropertyMetadata(Array.Empty<object>()));
+            new PropertyMetadata(Array.AsReadOnly(Array.Empty<object>())));
 
     /// <summary>Identifies the current selection snapshot.</summary>
     public static readonly DependencyProperty CommittedItemsProperty = CommittedItemsPropertyKey.DependencyProperty;
@@ -316,7 +316,7 @@ public class Select : Control
     /// <summary>Commits a single value or toggles a value in multiple mode.</summary>
     public void CommitItem(object? item)
     {
-        if (item is null || Loading || !IsEnabled) return;
+        if (item is null || item == DependencyProperty.UnsetValue || Loading || !IsEnabled) return;
 
         if (!IsMultiple)
         {
