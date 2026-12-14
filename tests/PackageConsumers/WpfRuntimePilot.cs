@@ -63,6 +63,16 @@ public sealed class WpfRuntimePilot
             window.Show();
             Pump();
             Assert.IsNotNull(select.Template);
+            var search = form.Items.OfType<Antd.Input>().Single();
+            Assert.AreEqual("Search devices", search.Placeholder);
+            Assert.AreEqual(string.Empty, search.Text);
+            search.ApplyTemplate();
+            var hint = (System.Windows.Controls.TextBlock)search.Template.FindName("PART_Placeholder", search);
+            Assert.AreEqual(Visibility.Visible, hint.Visibility);
+            search.Text = "Pump";
+            Assert.AreEqual(Visibility.Collapsed, hint.Visibility);
+            search.Text = "";
+            Assert.AreEqual(Visibility.Visible, hint.Visibility);
             Assert.IsFalse(form.Validate());
             select.CommitItem(source[2]);
             Assert.IsNull(settings.Device);

@@ -45,6 +45,12 @@
                             <ScrollViewer x:Name="PART_ContentHost"
                                           Grid.Column="1"
                                           VerticalAlignment="Center" />
+                            <TextBlock x:Name="PART_Placeholder" Grid.Column="1"
+                                       Text="{TemplateBinding Placeholder}"
+                                       TextAlignment="{TemplateBinding TextAlignment}"
+                                       Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextTertiary}}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       IsHitTestVisible="False" Visibility="Collapsed" />
                             <ContentPresenter x:Name="SuffixPresenter"
                                               Grid.Column="2"
                                               Margin="6,0,0,0"
@@ -91,6 +97,13 @@
                         </Trigger>
                         <Trigger Property="Text" Value="">
                             <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="Placeholder" Value="">
+                            <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Placeholder" Value="{x:Null}">
+                            <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="IsReadOnly" Value="True">
                             <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Collapsed" />

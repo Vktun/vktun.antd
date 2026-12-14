@@ -169,3 +169,54 @@ jobs:
           path: artifacts/preview-pilot-handoff/
           if-no-files-found: error
           retention-days: 14
+
+  downstream-pilot:
+    name: pinned downstream WPF business pilot
+    needs: [package]
+    if: github.event_name == 'pull_request' && github.head_ref == 'integration/desktop-v2-preview' && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout reviewed downstream migration snapshot
+        uses: actions/checkout@v5
+        with:
+          repository: Vktun/desktop.boilerplate
+          ref: 14169655c025fb7de62e0a83d7120927b83ed839
+          path: downstream
+          persist-credentials: false
+      - name: Download verified handoff from this run
+        uses: actions/download-artifact@v7
+        with:
+          name: vktun-antd-preview-pilot-handoff
+          path: ${{ runner.temp }}/antd-pilot-handoff
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Verify handoff and original view contracts
+        shell: pwsh
+        run: |
+          $handoff = Join-Path $env:RUNNER_TEMP 'antd-pilot-handoff'
+          & (Join-Path $handoff 'verify-package-manifest.ps1') -PackageDirectory (Join-Path $handoff 'feed') -Version '2.0.0-preview.1' -SourceCommit $env:GITHUB_SHA
+          & ./downstream/scripts/verify-antd-view-contracts.ps1
+      - name: Build legacy host without preview flag
+        shell: pwsh
+        run: |
+          dotnet build downstream/src/Vk.Dbp.WpfWindow/Vk.Dbp.WpfWindow.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { throw 'Downstream legacy build failed' }
+      - name: Build migrated host and run offline preview smoke
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $feed = Join-Path $env:RUNNER_TEMP 'antd-pilot-handoff/feed'
+          & ./downstream/scripts/build-antd-device-preview.ps1 -PackageDirectory $feed -RequireNoHandyControl *>&1 |
+            Tee-Object -FilePath (Join-Path $env:RUNNER_TEMP 'downstream-pilot.log')
+      - name: Upload downstream diagnostic log
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: vktun-antd-downstream-pilot-log
+          path: ${{ runner.temp }}/downstream-pilot.log
+          if-no-files-found: warn
+          retention-days: 14

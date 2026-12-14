@@ -847,4 +847,36 @@ public sealed class ControlTemplateTests
             finally { window.Close(); }
         });
     }
+    [TestMethod]
+    public void Input_PlaceholderDoesNotChangeTextOrInterceptInput()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var input = new Input { Placeholder = "Search devices", AllowClear = true };
+            var window = CreateWindow(input);
+            try
+            {
+                window.Show();
+                input.ApplyTemplate();
+                WpfTestHost.Pump();
+                var hint = (TextBlock)input.Template.FindName("PART_Placeholder", input);
+                hint.Text.Should().Be("Search devices");
+                hint.Visibility.Should().Be(Visibility.Visible);
+                hint.IsHitTestVisible.Should().BeFalse();
+                input.Text.Should().BeEmpty();
+                input.Text = "Pump";
+                hint.Visibility.Should().Be(Visibility.Collapsed);
+                input.Text = "";
+                hint.Visibility.Should().Be(Visibility.Visible);
+                input.Placeholder = "";
+                hint.Visibility.Should().Be(Visibility.Collapsed);
+                input.Placeholder = "Filter";
+                hint.Text.Should().Be("Filter");
+                hint.Visibility.Should().Be(Visibility.Visible);
+                input.Text.Should().BeEmpty();
+            }
+            finally { window.Close(); }
+        });
+    }
 }

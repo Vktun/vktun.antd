@@ -75,6 +75,18 @@ public class Input : TextBox
         DependencyProperty.Register(nameof(Suffix), typeof(object), typeof(Input),
             new PropertyMetadata(null));
 
+    /// <summary>Identifies the optional hint shown while the text is empty.</summary>
+    public static readonly DependencyProperty PlaceholderProperty =
+        DependencyProperty.Register(nameof(Placeholder), typeof(string), typeof(Input),
+            new PropertyMetadata(string.Empty));
+
+    /// <summary>Gets or sets the hint displayed when Text is empty. It is not part of Text.</summary>
+    public string Placeholder
+    {
+        get => (string)GetValue(PlaceholderProperty);
+        set => SetValue(PlaceholderProperty, value);
+    }
+
     /// <summary>
     /// Identifies the <see cref="AllowClear"/> dependency property.
     /// </summary>
