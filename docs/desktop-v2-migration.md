@@ -11,7 +11,7 @@ Target: 2.0.0-preview.1. This is an unreleased integration preview. Binary/API v
 | WPF Form | Model lookup using FormItem.Name, FormSubmit | Retained. Required now performs validation; Value (including explicit null) overrides Model and the direct editor. FieldName is additive. Review forms that previously submitted empty fields. |
 | PatternRule | Invalid expression may throw | Both platforms return false for malformed patterns or timeout (250 ms). |
 | WPF Select | Previously ComboBox; advanced Select is new | Advanced Select publishes an object[] snapshot in multiple mode. Use IList-compatible binding targets; external selected values can survive filtering but user CommitItem requires a current enabled option. |
-| Avalonia Select | New advanced picker | Prefers mutation of writable bound IList; use ObservableCollection<T> for change notifications. No option virtualization guarantee. |
+| Avalonia Select | New advanced picker | Prefers mutation of writable bound IList; use ObservableCollection<T> for change notifications. Options use a bounded virtualizing ListBox; local filtering still enumerates the source. |
 | Dropdown / Popconfirm | Imperative Open while detached is a no-op | Preserved. Bound IsOpen=true can defer until attached, and Popconfirm native dismissal emits Cancel; programmatic Close is not Cancel. |
 | Modal services | Caller provides content | Content is detached after completion and can be reused; Avalonia host detach completes pending modals with false, WPF owner close/cancellation returns null. |
 | IconButton | Deprecated but present | Retained; migrate new code to Button.Icon. |
@@ -24,6 +24,8 @@ Target: 2.0.0-preview.1. This is an unreleased integration preview. Binary/API v
 3. Exercise login/settings forms, required and optional values, legacy Row layouts, remote selection, popups, modal re-entry, theme switching and cancellation.
 4. Verify 100/125/150/200 percent DPI, keyboard accessibility and realistic device/record counts. Record actual UI screenshots and diagnostics on target hardware.
 5. If issues occur, restore the previous package versions and lock files; do not update production until the pilot is accepted.
+
+The package verification script also builds and runs a synthetic device-configuration pilot in two independent temporary test projects, exercising packaged markup, two-way binding, required fields, disabled options, themes and modal release. Review the TRX artifact from CI. This does not replace the five-step real downstream migration above.
 
 ## API gate scope
 

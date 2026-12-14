@@ -128,6 +128,14 @@ The baseline is run 49241218318; both runs have zero surviving tracked windows. 
 
 The next default-template revision attaches VisibleItemsView only while IsDropDownOpen is true, eliminating unnecessary option-view binding and refresh for Select instances that have never opened. The public view remains stable once explicitly requested, and committed snapshots remain live. Tests assert closed list ItemsSource is null, first open uses the current query, and reopening uses the same view. The retention suite adds a separate select-open-filter scenario and tracks both option and committed views; all six workloads can also run in separate processes via the isolation script. A new CI run is required to verify correctness and residual growth. No full memory-leak certification is claimed.
 
+### Delayed Select view binding verification
+
+Run [49242706327](https://github.com/Vktun/vktun.antd/actions/runs/49242706327) passed both platform test jobs. [Windows diagnostic archive](https://github.com/Vktun/vktun.antd/actions/runs/49242706327/artifacts/16729313402). The closed-select 25-cycle delta fell from 3,075,624 bytes (original) to 294,536 bytes (stable views) and then 167,616 bytes (deferred binding). The 100-window mixed delta fell from 12,373,112 to 880,496 bytes (92.9% reduction). Open-select filtering added 135,720 bytes over 25 windows. All tracked option and committed views were collected. Small residual growth remains; these short forced-GC tests are not leak certification.
+
+## Independent package runtime pilot
+
+The existing temporary C#/XAML/AXAML consumers now also execute MSTest runtime fixtures using only the packed libraries and public dependencies. A synthetic device settings form validates required fields, rejects disabled options, filters and commits selection, checks two-way binding in both directions, switches theme and exercises modal content release. WPF uses an STA window and Avalonia uses an isolated headless application. Exact preview versions and local-feed mapping are retained; the pilot is part of the package gate and produces TRX evidence. These fixtures are representative downstream scenarios, **not** a migration of an actual production business repository.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.

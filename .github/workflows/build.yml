@@ -120,6 +120,14 @@ jobs:
       - name: Pack and verify NuGet packages
         shell: pwsh
         run: ./scripts/verify-preview-packages.ps1
+      - name: Upload independent package runtime pilot results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vktun-antd-package-runtime-pilot
+          path: artifacts/package-pilot/*.trx
+          if-no-files-found: warn
+          retention-days: 14
       - name: Upload preview packages
         uses: actions/upload-artifact@v4
         with:

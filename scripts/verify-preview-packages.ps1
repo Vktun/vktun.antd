@@ -101,8 +101,12 @@ try {
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.0.2" />
     <PackageReference Include="Vktun.Antd.Wpf" Version="[$version]" />
   </ItemGroup>
 </Project>
@@ -123,8 +127,14 @@ public static class WpfPackageSmoke
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.0.2" />
+    <PackageReference Include="Avalonia.Headless" Version="11.3.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.2" />
     <PackageReference Include="Vktun.Antd.Avalonia" Version="[$version]" />
   </ItemGroup>
 </Project>
@@ -206,10 +216,33 @@ public partial class AvaloniaPackageView : Avalonia.Controls.UserControl
   </packageSourceMapping>
 </configuration>
 "@ | Set-Content -LiteralPath $config -Encoding utf8
+    # Copy test-only fixtures outside the repository. No ProjectReference or
+    # repository build output can satisfy these consumers.
+    $fixtures = Join-Path $root 'tests/PackageConsumers'
+    Copy-Item -LiteralPath (Join-Path $fixtures 'WpfRuntimePilot.cs') -Destination $wpfDir
+    Copy-Item -LiteralPath (Join-Path $fixtures 'AvaloniaRuntimePilot.cs') -Destination $avaloniaDir
+    Copy-Item -LiteralPath (Join-Path $fixtures 'DeviceSettings.cs') -Destination $wpfDir
+    Copy-Item -LiteralPath (Join-Path $fixtures 'DeviceSettings.cs') -Destination $avaloniaDir
+    $results = Join-Path $root 'artifacts/package-pilot'
+    New-Item -ItemType Directory -Force -Path $results | Out-Null
+    foreach ($name in @('WpfConsumer.trx','AvaloniaConsumer.trx')) {
+        $oldResult = Join-Path $results $name
+        if (Test-Path -LiteralPath $oldResult) { Remove-Item -LiteralPath $oldResult -Force }
+    }
     $cache = Join-Path $smoke 'packages'
     foreach ($projectFile in @($wpfProject, $avaloniaProject)) {
         Invoke-DotNet restore $projectFile --configfile $config --packages $cache
         Invoke-DotNet build $projectFile -c Release --no-restore
+        $name = [IO.Path]::GetFileNameWithoutExtension($projectFile)
+        Invoke-DotNet test $projectFile -c Release --no-build --no-restore --results-directory $results --logger "trx;LogFileName=$name.trx"
+        $trxPath = Join-Path $results "$name.trx"
+        if (!(Test-Path -LiteralPath $trxPath)) { throw "Missing runtime pilot report: $name" }
+        [xml]$trx = Get-Content -LiteralPath $trxPath -Raw
+        $counters = $trx.SelectSingleNode("//*[local-name()='ResultSummary']/*[local-name()='Counters']")
+        if (!$counters -or [int]$counters.GetAttribute('passed') -lt 1 -or
+            [int]$counters.GetAttribute('failed') -ne 0) {
+            throw "Runtime pilot did not pass: $name"
+        }
     }
 } finally {
     # Avalonia build services/MSBuild can keep DLLs open on Windows.
