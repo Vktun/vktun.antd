@@ -25,11 +25,13 @@ public sealed class TestApplication : Application
 
 internal static class HeadlessTestHost
 {
-    public static async Task Run(Action action)
+    public static Task Run(Action action) => Task.Run(() =>
     {
+        // Dispose on the caller worker, not on the headless dispatcher that
+        // completes Dispatch. Dispose joins the dispatcher task.
         using var session = HeadlessUnitTestSession.StartNew(typeof(TestApplication));
-        await session.Dispatch(action, CancellationToken.None);
-    }
+        session.Dispatch(action, CancellationToken.None).GetAwaiter().GetResult();
+    });
 
     public static void Flush(Window window)
     {
