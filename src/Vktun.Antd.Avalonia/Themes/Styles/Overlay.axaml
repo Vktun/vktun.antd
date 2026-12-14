@@ -89,6 +89,15 @@
 
   <!-- DropdownItem -->
   <Style Selector="antd|DropdownItem">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                CornerRadius="{TemplateBinding CornerRadius}">
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
     <Setter Property="MinHeight" Value="32" />
     <Setter Property="Padding" Value="12,4" />
     <Setter Property="CornerRadius" Value="6" />
@@ -138,7 +147,7 @@
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
   </Style>
-  <Style Selector="antd|Popover">
+  <Style Selector="antd|Popover, antd|Dropdown, antd|Popconfirm">
     <Setter Property="Template">
       <ControlTemplate>
         <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"

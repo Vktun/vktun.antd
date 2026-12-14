@@ -4,6 +4,7 @@
 
   <!-- Input / PasswordInput -->
   <Style Selector="antd|Input, antd|PasswordInput">
+    <Setter Property="Theme" Value="{DynamicResource {x:Type TextBox}}" />
     <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
     <Setter Property="Padding" Value="10,0" />
     <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
@@ -51,6 +52,7 @@
 
   <!-- ComboBox -->
   <Style Selector="antd|ComboBox">
+    <Setter Property="Theme" Value="{DynamicResource {x:Type ComboBox}}" />
     <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
     <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
     <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
@@ -70,6 +72,7 @@
 
   <!-- Switch -->
   <Style Selector="antd|Switch">
+    <Setter Property="Theme" Value="{DynamicResource {x:Type ToggleButton}}" />
     <Setter Property="Width" Value="52" />
     <Setter Property="Height" Value="28" />
     <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillQuaternary}" />
@@ -82,6 +85,7 @@
 
   <!-- DatePicker (native picker with antd surface) -->
   <Style Selector="antd|DatePicker">
+    <Setter Property="Theme" Value="{DynamicResource {x:Type DatePicker}}" />
     <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
     <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
     <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
@@ -315,5 +319,11 @@
   </Style>
   <Style Selector="antd|RangePicker:disabled">
     <Setter Property="Opacity" Value="0.55" />
+  </Style>
+  <Style Selector="antd|Checkbox">
+    <Setter Property="Theme" Value="{DynamicResource {x:Type CheckBox}}" />
+  </Style>
+  <Style Selector="antd|Radio">
+    <Setter Property="Theme" Value="{DynamicResource {x:Type RadioButton}}" />
   </Style>
 </Styles>
