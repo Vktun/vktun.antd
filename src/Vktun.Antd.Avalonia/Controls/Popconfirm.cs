@@ -6,6 +6,8 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using Avalonia.Threading;
+using Avalonia.Interactivity;
 
 namespace Vktun.Antd.Avalonia;
 
@@ -39,7 +41,21 @@ public class Popconfirm : ContentControl
     /// </summary>
     public event EventHandler? Cancel;
 
-    private Flyout? _flyout;
+    private AnchoredFlyoutSession? _session;
+    private bool _detaching;
+    private bool _syncing;
+    private bool _explicitClose;
+
+    private AnchoredFlyoutSession Session => _session ??= new(this, CreateFlyout, OnVisibilityChanged);
+
+    public Popconfirm()
+    {
+        AddHandler(global::Avalonia.Controls.Button.ClickEvent, OnButtonClick, RoutingStrategies.Bubble, true);
+        AddHandler(PointerPressedEvent, OnAnchorPressed, RoutingStrategies.Bubble, true);
+    }
+
+    /// <summary>Occurs when the popup actually opens or closes.</summary>
+    public event EventHandler<bool>? VisibleChange;
 
     public object? Title
     {
@@ -71,111 +87,133 @@ public class Popconfirm : ContentControl
         set => SetValue(PlacementProperty, value);
     }
 
-    /// <summary>
-    /// Opens the confirmation popup.
-    /// </summary>
+    /// <summary>Opens the popup; an imperative call while detached remains a no-op.</summary>
     public void Open()
     {
-        if (IsOpen || this.GetVisualRoot() is null)
-        {
-            return;
-        }
-
-        EnsureFlyout().ShowAt(this);
-        SetCurrentValue(IsOpenProperty, true);
+        if (IsEffectivelyEnabled && this.GetVisualRoot() is not null)
+            SetCurrentValue(IsOpenProperty, true);
     }
 
-    /// <summary>
-    /// Closes the confirmation popup without raising an event.
-    /// </summary>
+    /// <summary>Closes the confirmation popup without raising a decision event.</summary>
     public void Close()
     {
-        if (!IsOpen)
-        {
-            return;
-        }
-
-        _flyout?.Hide();
+        _explicitClose = true;
+        try { SetCurrentValue(IsOpenProperty, false); }
+        finally { _explicitClose = false; }
     }
 
-    /// <summary>
-    /// Raises <see cref="Confirm"/> and closes the popup.
-    /// </summary>
+    /// <summary>Raises the explicit confirm event and closes the popup.</summary>
     public void RaiseConfirm()
     {
         Close();
         Confirm?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>
-    /// Raises <see cref="Cancel"/> and closes the popup.
-    /// </summary>
+    /// <summary>Raises the explicit cancel event and closes the popup.</summary>
     public void RaiseCancel()
     {
         Close();
         Cancel?.Invoke(this, EventArgs.Empty);
     }
 
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    private bool IsAnchorSource(object? source, bool skipButtons)
     {
-        base.OnPointerPressed(e);
-        if (IsOpen)
+        for (Visual? node = source as Visual; node is not null; node = node.GetVisualParent())
         {
-            Close();
+            if (ReferenceEquals(node, this)) return true;
+            if (skipButtons && node is global::Avalonia.Controls.Button) return false;
         }
-        else
-        {
-            Open();
-        }
+        return false;
+    }
+
+    private void OnAnchorPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && IsAnchorSource(e.Source, true))
+            Toggle();
+    }
+
+    private void OnButtonClick(object? sender, RoutedEventArgs e)
+    {
+        if (IsAnchorSource(e.Source, false)) Toggle();
+    }
+
+    private void Toggle()
+    {
+        if (IsOpen) Close(); else Open();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _detaching = false;
+        if (IsOpen) Dispatcher.UIThread.Post(SyncPopup);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _detaching = true;
+        Close();
+        _session?.Release();
         base.OnDetachedFromVisualTree(e);
-
-        if (_flyout?.IsOpen == true)
-        {
-            _flyout.Hide();
-        }
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        switch (change.Property)
-        {
-            case var p when p == TitleProperty || p == OkTextProperty || p == CancelTextProperty:
-                if (_flyout is not null)
-                {
-                    _flyout.Content = BuildPopupContent();
-                }
-
-                break;
-            case var p when p == PlacementProperty && _flyout is not null:
-                _flyout.Placement = Placement;
-                break;
-        }
+        var p = change.Property;
+        if (p == IsOpenProperty) SyncPopup();
+        else if (p == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled) Close();
+        else if ((p == TitleProperty || p == OkTextProperty || p == CancelTextProperty) &&
+                 _session?.Current is { } flyout)
+            flyout.Content = BuildPopupContent();
+        else if (p == PlacementProperty && _session?.Current is { } current)
+            current.Placement = Placement;
     }
 
-    private Flyout EnsureFlyout()
+    private void SyncPopup()
     {
-        if (_flyout is not null)
+        if (_syncing) return;
+        if (!IsOpen)
         {
-            return _flyout;
+            // A bound false is also a programmatic close, not a cancel action.
+            bool wasExplicit = _explicitClose;
+            _explicitClose = true;
+            try { _session?.Hide(); }
+            finally { _explicitClose = wasExplicit; }
+            return;
         }
+        if (_detaching || !IsEffectivelyEnabled)
+        {
+            Close();
+            return;
+        }
+        if (this.GetVisualRoot() is null) return;
+        if (!Session.Show() && IsOpen) Close();
+    }
 
-        _flyout = new Flyout
+    private Flyout CreateFlyout()
+    {
+        var flyout = new Flyout
         {
             Content = BuildPopupContent(),
             Placement = Placement,
             ShowMode = FlyoutShowMode.Standard,
         };
-        _flyout.FlyoutPresenterClasses.Add("antd-dropdown");
-        _flyout.Closed += (_, _) =>
+        flyout.FlyoutPresenterClasses.Add("antd-dropdown");
+        return flyout;
+    }
+
+    private void OnVisibilityChanged(bool visible)
+    {
+        bool dismissed = !visible && !_explicitClose && !_detaching;
+        if (!visible)
         {
-            SetCurrentValue(IsOpenProperty, false);
-        };
-        return _flyout;
+            _syncing = true;
+            try { SetCurrentValue(IsOpenProperty, false); }
+            finally { _syncing = false; }
+        }
+        VisibleChange?.Invoke(this, visible);
+        if (dismissed) Cancel?.Invoke(this, EventArgs.Empty);
     }
 
     private Control BuildPopupContent()

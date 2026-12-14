@@ -103,95 +103,24 @@ public sealed class AntdThemeResources : ResourceDictionary
 
     private void ReloadTokens(AntdTokenSet tokens)
     {
+        var resources = AntdThemeResourceMap.Create(tokens, _theme);
         Clear();
-
-        AddColor(AntdResourceKeys.ColorPrimary, tokens.ColorPrimary);
-        AddColor(AntdResourceKeys.ColorSuccess, tokens.ColorSuccess);
-        AddColor(AntdResourceKeys.ColorWarning, tokens.ColorWarning);
-        AddColor(AntdResourceKeys.ColorError, tokens.ColorError);
-
-        AddBrush(AntdResourceKeys.BrushPrimary, tokens.ColorPrimary);
-        AddBrush(AntdResourceKeys.BrushPrimaryHover, tokens.ColorPrimaryHover);
-        AddBrush(AntdResourceKeys.BrushPrimaryActive, tokens.ColorPrimaryActive);
-        AddBrush(AntdResourceKeys.BrushPrimaryBg, tokens.ColorPrimaryBg);
-        AddBrush(AntdResourceKeys.BrushPrimaryBorder, tokens.ColorPrimaryBorder);
-        AddBrush(AntdResourceKeys.BrushInfoBg, tokens.ColorInfoBg);
-        AddBrush(AntdResourceKeys.BrushInfoBorder, tokens.ColorInfoBorder);
-        AddBrush(AntdResourceKeys.BrushSuccess, tokens.ColorSuccess);
-        AddBrush(AntdResourceKeys.BrushSuccessHover, tokens.ColorSuccessHover);
-        AddBrush(AntdResourceKeys.BrushSuccessBg, tokens.ColorSuccessBg);
-        AddBrush(AntdResourceKeys.BrushSuccessBorder, tokens.ColorSuccessBorder);
-        AddBrush(AntdResourceKeys.BrushWarning, tokens.ColorWarning);
-        AddBrush(AntdResourceKeys.BrushWarningHover, tokens.ColorWarningHover);
-        AddBrush(AntdResourceKeys.BrushWarningBg, tokens.ColorWarningBg);
-        AddBrush(AntdResourceKeys.BrushWarningBorder, tokens.ColorWarningBorder);
-        AddBrush(AntdResourceKeys.BrushError, tokens.ColorError);
-        AddBrush(AntdResourceKeys.BrushErrorHover, tokens.ColorErrorHover);
-        AddBrush(AntdResourceKeys.BrushErrorActive, tokens.ColorErrorActive);
-        AddBrush(AntdResourceKeys.BrushErrorBg, tokens.ColorErrorBg);
-        AddBrush(AntdResourceKeys.BrushErrorBorder, tokens.ColorErrorBorder);
-        AddBrush(AntdResourceKeys.BrushTooltipBg, tokens.ColorTooltipBg);
-        AddBrush(AntdResourceKeys.BrushMarkBg, tokens.ColorMarkBg);
-        AddBrush(AntdResourceKeys.BrushText, tokens.ColorText);
-        AddBrush(AntdResourceKeys.BrushTextSecondary, tokens.ColorTextSecondary);
-        AddBrush(AntdResourceKeys.BrushTextTertiary, tokens.ColorTextTertiary);
-        AddBrush(AntdResourceKeys.BrushLink, tokens.ColorLink);
-        AddBrush(AntdResourceKeys.BrushBgBase, tokens.ColorBgBase);
-        AddBrush(AntdResourceKeys.BrushBgLayout, tokens.ColorBgLayout);
-        AddBrush(AntdResourceKeys.BrushBgContainer, tokens.ColorBgContainer);
-        AddBrush(AntdResourceKeys.BrushBgElevated, tokens.ColorBgElevated);
-        AddBrush(AntdResourceKeys.BrushBgSpotlight, tokens.ColorBgSpotlight);
-        AddBrush(AntdResourceKeys.BrushFillSecondary, tokens.ColorFillSecondary);
-        AddBrush(AntdResourceKeys.BrushFillTertiary, tokens.ColorFillTertiary);
-        AddBrush(AntdResourceKeys.BrushFillQuaternary, tokens.ColorFillQuaternary);
-        AddBrush(AntdResourceKeys.BrushBorder, tokens.ColorBorder);
-        AddBrush(AntdResourceKeys.BrushBorderSecondary, tokens.ColorBorderSecondary);
-        AddBrush(AntdResourceKeys.BrushFocusOutline, tokens.ColorFocusOutline);
-        AddBrush(AntdResourceKeys.BrushMask, tokens.ColorMask);
-        AddBrush(AntdResourceKeys.BrushTagDefaultBackground, tokens.ColorTagDefaultBackground);
-        AddBrush(AntdResourceKeys.BrushTagDefaultForeground, tokens.ColorTagDefaultForeground);
-        AddBrush(AntdResourceKeys.BrushBadgeBackground, tokens.ColorBadgeBackground);
-        AddBrush(AntdResourceKeys.BrushWhite, tokens.ColorWhite);
-        AddBrush(AntdResourceKeys.BrushTransparent, tokens.ColorTransparent);
-
-        foreach (var (color, preset) in AntdTagPresets.GetPalette(_theme))
+        foreach (var resource in resources)
         {
-            AddBrush(AntdTagPresets.BackgroundKey(color), preset.Background);
-            AddBrush(AntdTagPresets.ForegroundKey(color), preset.Foreground);
+            this[resource.Key] = resource.Kind switch
+            {
+                AntdThemeResourceKind.Color => AntdColorHelper.ToAvaloniaColor((AntdColor)resource.Value),
+                AntdThemeResourceKind.Brush => AntdColorHelper.Brush((AntdColor)resource.Value),
+                AntdThemeResourceKind.Metric => (double)resource.Value,
+                AntdThemeResourceKind.CornerRadius => new CornerRadius((double)resource.Value),
+                AntdThemeResourceKind.Shadow => CreateShadow((AntdShadowSpec)resource.Value),
+                _ => throw new ArgumentOutOfRangeException(nameof(resource)),
+            };
         }
-
-        this[AntdResourceKeys.FontSizeBase] = tokens.FontSizeBase;
-        this[AntdResourceKeys.FontSizeSmall] = tokens.FontSizeSmall;
-        this[AntdResourceKeys.FontSizeLarge] = tokens.FontSizeLarge;
-        this[AntdResourceKeys.ControlHeightSmall] = tokens.ControlHeightSmall;
-        this[AntdResourceKeys.ControlHeightMiddle] = tokens.ControlHeightMiddle;
-        this[AntdResourceKeys.ControlHeightLarge] = tokens.ControlHeightLarge;
-        this[AntdResourceKeys.BorderRadiusSmall] = new CornerRadius(tokens.BorderRadiusSmall);
-        this[AntdResourceKeys.BorderRadiusMiddle] = new CornerRadius(tokens.BorderRadiusMiddle);
-        this[AntdResourceKeys.BorderRadiusLarge] = new CornerRadius(tokens.BorderRadiusLarge);
-        this[AntdResourceKeys.PaddingXs] = tokens.PaddingXs;
-        this[AntdResourceKeys.PaddingSm] = tokens.PaddingSm;
-        this[AntdResourceKeys.PaddingMd] = tokens.PaddingMd;
-        this[AntdResourceKeys.PaddingLg] = tokens.PaddingLg;
-        this[AntdResourceKeys.ShadowCard] = CreateShadow(_theme, AntdShadowLevel.Card);
-        this[AntdResourceKeys.ShadowPopup] = CreateShadow(_theme, AntdShadowLevel.Popup);
-        this[AntdResourceKeys.ShadowModal] = CreateShadow(_theme, AntdShadowLevel.Modal);
     }
 
-    private void AddColor(string key, AntdColor color)
+    private static BoxShadows CreateShadow(AntdShadowSpec spec)
     {
-        this[key] = AntdColorHelper.ToAvaloniaColor(color);
-    }
-
-    private void AddBrush(string key, AntdColor color)
-    {
-        this[key] = AntdColorHelper.Brush(color);
-    }
-
-    private static BoxShadows CreateShadow(AntdThemeMode mode, AntdShadowLevel level)
-    {
-        // Shared Core spec so both platforms render matching elevations.
-        var spec = AntdShadows.Get(mode, level);
         return new BoxShadows(new BoxShadow
         {
             Color = Color.FromArgb((byte)Math.Clamp(spec.Opacity * 255d, 0d, 255d), 0, 0, 0),

@@ -113,6 +113,93 @@ xmlns:antd="clr-namespace:Vktun.Antd.Avalonia;assembly=Vktun.Antd.Avalonia"
 </StackPanel>
 ```
 
+分组控件支持直接子项和 `Options` 数据源，`Value` 默认双向绑定。多选建议绑定可写的 `ObservableCollection<T>`；单选以 `Tag ?? Content` 为键，组内使用唯一且非空的键，不跨组共享原生 `GroupName`。
+
+```xml
+<antd:CheckboxGroup Value="{Binding SelectedRegions}">
+  <antd:Checkbox Content="北京" Tag="beijing" />
+  <antd:Checkbox Content="上海" Tag="shanghai" />
+</antd:CheckboxGroup>
+<antd:RadioGroup Options="{Binding Periods}"
+                 Value="{Binding SelectedPeriod}"
+                 IsButtonStyle="True" ButtonStyle="Solid" />
+```
+
+表单使用 `FormItem.FieldName` 指定模型字段（保留 Avalonia 自身的 Name 命名语义）。校验取值优先级为显式 `Value`、`Model` 中的命名字段、直接子编辑器的值；组件不会隐式写入模型，请使用 MVVM 绑定。支持 Required、LengthRule、PatternRule 和自定义同步 FormRule。
+
+```xml
+<antd:Form Layout="Vertical">
+  <antd:FormItem Label="应用名称" Required="True" Help="至少 3 个字符">
+    <antd:FormItem.Rules>
+      <antd:LengthRule Min="3" Message="名称至少 3 个字符" />
+    </antd:FormItem.Rules>
+    <antd:Input Text="{Binding AppName, Mode=TwoWay}" />
+  </antd:FormItem>
+</antd:Form>
+```
+
+调用 `Validate()` 校验所有字段，`SubmitForm()` 根据结果触发 `FormSubmit` 或 `FormSubmitFailed`；`ResetValidation()` 仅重置反馈，不清空或还原业务数据。异步规则和数据快照恢复暂未提供。
+
+Select 提供独立的单选/多选、搜索、清除和禁用选项。用 `DisplayMemberPath` 指定显示属性，`DisabledMemberPath` 指定布尔禁用属性；关闭 `FilterLocally` 后由 ViewModel 根据 `SearchText` 更新 ItemsSource，已提交的选择不会被搜索结果替换。多选建议使用可写的 `ObservableCollection<T>` 或 `IList`；不可写集合会替换为新的 IList。当前选项使用对象相等性匹配，暂不提供 SelectedValuePath 或大数据虚拟化。
+
+```xml
+<antd:Select ItemsSource="{Binding Regions}"
+             DisplayMemberPath="Name"
+             DisabledMemberPath="Disabled"
+             IsMultiple="True"
+             SelectedItems="{Binding SelectedRegions}"
+             SearchText="{Binding RegionQuery}"
+             AllowClear="True" />
+```
+
+RangePicker 使用与 WPF 对齐的 `DateTime?` 类型 StartValue / EndValue（按日期比较），支持 MinDate / MaxDate、Format、快捷范围及清除。用户提交完整范围时拒绝逆序和越界值；外部绑定传入的无效或不完整区间保留原值并标记 IsRangeValid=false。FormItem 会拒绝不完整或无效区间；必填项同时拒绝空区间。当前采用两个日期端点入口和原生 Calendar 弹层，不提供时分秒或双月联动视图。
+
+```xml
+<antd:RangePicker StartValue="{Binding StartDate}"
+                  EndValue="{Binding EndDate}"
+                  MinDate="{Binding EarliestDate}"
+                  MaxDate="{Binding LatestDate}"
+                  Format="yyyy-MM-dd" ShowPresets="True" />
+```
+
+Popover 支持 Click / Hover / Focus、自定义标题与内容、Placement、双向 IsOpen 和 VisibleChange。使用原生 Flyout 提供定位和外部点击关闭；Hover 通过延时处理触发区和浮层之间的鼠标移动，Focus 使用不主动抢焦点的弹层。当前不提供 WPF ShowArrow、箭头定位或自定义触发器组合。
+
+```xml
+<antd:Popover Title="部署信息" Trigger="Click" Placement="Bottom"
+              IsOpen="{Binding IsDetailsOpen}">
+  <antd:Popover.PopoverContent>
+    <TextBlock Text="{Binding DeploymentDescription}" TextWrapping="Wrap" />
+  </antd:Popover.PopoverContent>
+  <antd:Button Content="查看详情" />
+</antd:Popover>
+```
+
+Row / Col 提供 24 列容器级响应式布局。Gutter 是水平间距，RowGutter 是换行间距，Wrap 默认开启。响应式断点按 Row 实际可用宽度计算（Xs=0、Sm=576、Md=768、Lg=992、Xl=1200、Xxl=1600，单位 DIP），从较小断点向较大断点继承。Span 为 1–24，响应式 Span=0 表示继承；响应式 Offset=-1 表示继承，0 表示明确取消偏移。WPF 与 Avalonia 共用 Core 的栅格计算。Avalonia 默认 LayoutMode=Responsive，WPF 默认 LayoutMode=Legacy（保留原断点和每行间距规则）；WPF 新页面可设置 LayoutMode=Responsive，获得跨行一致轨道与移动优先继承。WPF 响应式 Offset 的显式 0 重置偏移，未设置则继承；Avalonia 使用 -1 表示继承。Wrap=false 允许超出 24 列预算而溢出；使用有限宽度容器获得响应式效果。
+
+```xml
+<antd:Row Gutter="16" RowGutter="12" Align="Stretch">
+  <antd:Col Span="8" XsSpan="24" SmSpan="12" MdSpan="8">
+    <antd:Card Title="Overview" />
+  </antd:Col>
+  <antd:Col Span="8" XsSpan="24" SmSpan="12" MdSpan="8">
+    <antd:Card Title="Metrics" />
+  </antd:Col>
+  <antd:Col Span="8" XsSpan="24" SmSpan="12" MdSpan="8">
+    <antd:Card Title="Events" />
+  </antd:Col>
+</antd:Row>
+```
+
+Typography 保留现有轻量 TextBlock 派生控件，同时新增与 WPF 命名一致的 TypographyTitle、TypographyText、TypographyParagraph。标题五级字号采用 WPF 的 38/30/24/20/16 DIP，正文使用主题字体资源。支持 Type、Mark、Strong、Code、Underline、Delete、Ellipsis、EllipsisRows 与 IsCopyable；复制始终使用完整 Text。省略依赖有限布局宽度，Clipboard 需要已附加到桌面 TopLevel；未提供内联富文本编辑或展开/收起。
+
+```xml
+<antd:TypographyTitle Level="2" Text="应用配置" />
+<antd:TypographyText Type="Success" Strong="True" Text="部署成功" />
+<antd:TypographyText Code="True" IsCopyable="True" Text="dotnet build" />
+<antd:TypographyParagraph Ellipsis="True" EllipsisRows="2"
+                          IsCopyable="True" Text="{Binding Description}" />
+```
+
 ### 4. 运行时切换主题
 
 使用 `AntdThemeManager` 切换 Light/Dark 或自定义 seed token。`Apply` 会同时把 `Application.RequestedThemeVariant` 同步为对应的明暗，让 FluentTheme 样式的原生控件（滚动条、下拉弹层、文本光标等）跟随同一套明暗切换（Compact 按浅色映射）：
@@ -179,7 +266,7 @@ dotnet run --project samples/Vktun.Antd.Avalonia.Sample/Vktun.Antd.Avalonia.Samp
 - 左侧组件分类导航。
 - 默认、暗黑、类 MUI、类 shadcn、卡通、插画、Bootstrap、玻璃、极客等主题预设。
 - WPF sample 中出现过的控件逐项展示。
-- 对尚未提供同名 Avalonia 控件的 WPF-only 项，先使用 Avalonia 原生控件或组合控件做“原生适配”展示。
+- 对尚未提供同名 Avalonia 控件的 WPF-only 项，优先组合现有 Vktun.Antd 控件，缺少基础组件时再使用 Avalonia 原生控件做“原生适配”展示。组合预览不代表完整的同名 API 或行为已移植。
 
 ## WPF 使用方法
 
@@ -210,11 +297,21 @@ dotnet add package Vktun.Antd.Wpf
 ### 3. 使用 WPF 控件和附加属性
 
 ```xml
-<Button Content="Primary" antd:ButtonAssist.Type="Primary" />
-<TextBox antd:InputAssist.Prefix="@"
-         antd:StatusAssist.Status="Success" />
+<antd:Button Content="Primary" Type="Primary" />
+<antd:Input Prefix="@" Status="Success" />
 <antd:Switch IsChecked="True" />
-<antd:Tag antd:StatusAssist.Status="Warning">Warning</antd:Tag>
+<antd:Tag Color="Warning">Warning</antd:Tag>
+```
+
+WPF FormItem 支持独立 Rules 集合、Required、FieldName 与 Value。旧 Name 字段仍可用于 Model 查找；显式 Value（含 null）优先于 Model，其次读取直接子编辑器。SubmitForm() 仅在全部字段有效时触发 FormSubmit，失败触发 FormSubmitFailed；ResetValidation() 仅清除校验反馈。Required 现在真正参与校验，不再只是标签星号。
+
+```xml
+<antd:Form Layout="Vertical">
+  <antd:FormItem FieldName="name" Label="应用名称"
+                 Required="True" Help="请输入应用名称">
+    <antd:Input Text="{Binding AppName, UpdateSourceTrigger=PropertyChanged}" />
+  </antd:FormItem>
+</antd:Form>
 ```
 
 ### 4. 运行时切换主题
@@ -232,17 +329,17 @@ AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new Ant
 
 Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空间为准）：
 
-- 通用：`Button`、`IconButton`（已废弃）、`Typography`、`FloatButton`、`Tag`（13 个预设色走 Core token）。
-- 布局：`Divider`、`Grid`、`Space`、`Flex`、`Layout`、`Splitter`。
+- 通用：`Button`、`IconButton`（已废弃）、`Typography` / `TypographyTitle` / `TypographyText` / `TypographyParagraph`、`FloatButton`、`Tag`（13 个预设色走 Core token）。
+- 布局：`Divider`、`Grid`、`Row` / `Col`、`Space`、`Flex`、`Layout`、`Splitter`。
 - 导航：`Breadcrumb`、`Dropdown`（Flyout 弹出）+ `DropdownMenu`/`DropdownItem`、`Menu`（内联手风琴）+ `MenuItem`/`Submenu`、`Pagination`、`Steps` + `Step`、`Tabs` + `TabPane`。
-- 数据录入：`Checkbox`、`Input`、`PasswordInput`、`InputNumber`、`ComboBox`、`DatePicker`、`Form`、`Radio`、`Slider`。
-- 数据展示：`Avatar`、`Badge`、`Card`、`Collapse` + `CollapsePanel`（手风琴）、`Descriptions`、`Empty`、`List`、`Tooltip`、`Table`、`Timeline` + `TimelineItem`、`Calendar`、`Segmented`、`Statistic`。
+- 数据录入：`Checkbox` / `CheckboxGroup`、`Input`、`PasswordInput`、`InputNumber`、`ComboBox`、`Select`、`DatePicker`、`RangePicker`、`Form` / `FormItem`、`Radio` / `RadioGroup`、`Slider`。
+- 数据展示：`Avatar`、`Badge`、`Card`、`Collapse` + `CollapsePanel`（手风琴）、`Descriptions`、`Empty`、`List`、`Tooltip`、`Popover`、`Table`、`Timeline` + `TimelineItem`、`Calendar`、`Segmented`、`Statistic`。
 - 反馈：`Alert`、`Drawer`（开合 + 四向放置）、`Message`、`Modal`、`Notification`、`Popconfirm`（确认气泡）、`Progress`、`Result`、`Skeleton`、`Spin`、`Watermark`（平铺水印）。
 
 Avalonia 版的行为说明：`Dropdown`/`Popconfirm` 基于 Avalonia `Flyout`（自动获得定位与点击外部关闭）；
 `Menu` 为内联手风琴模式（WPF 版的弹出式子菜单未移植）；`FloatButton` 通过 `OverlayHost` 浮动层钉边；
 主题切换会同步 `Application.RequestedThemeVariant`，让 FluentTheme 原生控件跟随明暗。
-尚未移植的 WPF 项：`Row`/`Col`、`Select`、`RangePicker`、`Popover`、`TypographyTitle/Text/Paragraph` 等。
+仍有部分 WPF 独立子组件及交互尚未移植，以 Catalog 的实际兼容性标记为准。
 另外 Avalonia `Menu` 的配色属性为 `MenuTheme`（避免与 `TemplatedControl.Theme` 冲突）。
 
 ## 构建和测试

@@ -202,4 +202,39 @@ public sealed class OverlayServiceTests
             window.Close();
         });
     }
+    [TestMethod]
+    public void Modal_PreCancelledRequestDoesNotAttachOverlay()
+    {
+        WpfTestHost.Run(() =>
+        {
+            var window = new Window { Content = new Grid() };
+            using var source = new System.Threading.CancellationTokenSource();
+            source.Cancel();
+            var task = new ModalService().ShowAsync(window, new ModalRequest { Title = "Cancelled" }, source.Token);
+            task.IsCompletedSuccessfully.Should().BeTrue();
+            task.Result.Should().BeNull();
+            OverlayHost.Get(window).Should().BeNull();
+            window.Close();
+        });
+    }
+
+    [TestMethod]
+    public void Modal_CancellationFromWorkerCompletesWithoutBlockingDispatcher()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var window = CreateWindow(new Grid());
+            using var source = new System.Threading.CancellationTokenSource();
+            var task = new ModalService().ShowAsync(window, new ModalRequest { Title = "Cancel" }, source.Token);
+            var cancel = Task.Run(() => source.Cancel());
+            // The worker must not wait for this STA dispatcher.
+            bool returned = cancel.Wait(TimeSpan.FromSeconds(3));
+            WpfTestHost.Pump();
+            returned.Should().BeTrue();
+            task.IsCompletedSuccessfully.Should().BeTrue();
+            task.Result.Should().BeNull();
+            window.Close();
+        });
+    }
 }

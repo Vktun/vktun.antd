@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
 
 namespace Vktun.Antd.Wpf;
 
@@ -43,13 +44,7 @@ public class RequiredRule : FormRule
     /// <summary>
     /// Validates that the value is not null or empty.
     /// </summary>
-    public override bool Validate(object? value)
-    {
-        if (value == null) return false;
-        if (value is string str) return !string.IsNullOrWhiteSpace(str);
-        if (value is ICollection col) return col.Count > 0;
-        return true;
-    }
+    public override bool Validate(object? value) => AntdValidation.IsRequiredValuePresent(value);
 }
 
 /// <summary>
@@ -92,14 +87,7 @@ public class LengthRule : FormRule
     /// <summary>
     /// Validates the string length.
     /// </summary>
-    public override bool Validate(object? value)
-    {
-        if (value is string str)
-        {
-            return str.Length >= Min && str.Length <= Max;
-        }
-        return true;
-    }
+    public override bool Validate(object? value) => AntdValidation.IsLengthValid(value, Min, Max);
 }
 
 /// <summary>
@@ -126,14 +114,7 @@ public class PatternRule : FormRule
     /// <summary>
     /// Validates against the pattern.
     /// </summary>
-    public override bool Validate(object? value)
-    {
-        if (value is string str && !string.IsNullOrEmpty(Pattern))
-        {
-            return System.Text.RegularExpressions.Regex.IsMatch(str, Pattern);
-        }
-        return true;
-    }
+    public override bool Validate(object? value) => AntdValidation.IsPatternValid(value, Pattern);
 }
 
 /// <summary>
@@ -178,6 +159,30 @@ public class FormItem : ContentControl
         DependencyProperty.Register(nameof(Name), typeof(string), typeof(FormItem),
             new PropertyMetadata(string.Empty));
 
+    /// <summary>Identifies the model field key. The existing Name remains a fallback.</summary>
+    public static readonly DependencyProperty FieldNameProperty =
+        DependencyProperty.Register(nameof(FieldName), typeof(string), typeof(FormItem),
+            new PropertyMetadata(string.Empty));
+
+    /// <summary>Gets or sets the model field key independently of the control name.</summary>
+    public string FieldName
+    {
+        get => (string)GetValue(FieldNameProperty);
+        set => SetValue(FieldNameProperty, value);
+    }
+
+    /// <summary>Identifies the explicit field value (including a bound null).</summary>
+    public static readonly DependencyProperty ValueProperty =
+        DependencyProperty.Register(nameof(Value), typeof(object), typeof(FormItem),
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
+    /// <summary>Gets or sets the explicit value to validate.</summary>
+    public object? Value
+    {
+        get => GetValue(ValueProperty);
+        set => SetValue(ValueProperty, value);
+    }
+
     /// <summary>
     /// Gets or sets whether the field is required.
     /// </summary>
@@ -208,7 +213,7 @@ public class FormItem : ContentControl
     /// </summary>
     public static readonly DependencyProperty HelpProperty =
         DependencyProperty.Register(nameof(Help), typeof(string), typeof(FormItem),
-            new PropertyMetadata(string.Empty));
+            new PropertyMetadata(string.Empty, OnFeedbackChanged));
 
     /// <summary>
     /// Gets or sets the validation status.
@@ -279,8 +284,17 @@ public class FormItem : ContentControl
     /// </summary>
     public List<FormRule> Rules
     {
-        get => (List<FormRule>)GetValue(RulesProperty);
+        get => (List<FormRule>?)GetValue(RulesProperty) ?? _defaultRules;
         set => SetValue(RulesProperty, value);
+    }
+
+    private readonly List<FormRule> _defaultRules = new();
+
+    /// <summary>Initializes instance-owned rules without a shared metadata collection.</summary>
+    public FormItem()
+    {
+        SetCurrentValue(RulesProperty, _defaultRules);
+        IsKeyboardFocusWithinChanged += OnFieldFocusChanged;
     }
 
     /// <summary>
@@ -288,7 +302,7 @@ public class FormItem : ContentControl
     /// </summary>
     public static readonly DependencyProperty RulesProperty =
         DependencyProperty.Register(nameof(Rules), typeof(List<FormRule>), typeof(FormItem),
-            new PropertyMetadata(new List<FormRule>()));
+            new PropertyMetadata(null));
 
     /// <summary>
     /// Gets or sets the error message.
@@ -304,35 +318,118 @@ public class FormItem : ContentControl
     /// </summary>
     public static readonly DependencyProperty ErrorMessageProperty =
         DependencyProperty.Register(nameof(ErrorMessage), typeof(string), typeof(FormItem),
+            new PropertyMetadata(string.Empty, OnFeedbackChanged));
+
+    private static readonly DependencyPropertyKey DisplayHelpPropertyKey =
+        DependencyProperty.RegisterReadOnly(nameof(DisplayHelp), typeof(string), typeof(FormItem),
             new PropertyMetadata(string.Empty));
 
-    /// <summary>
-    /// Validates the form item.
-    /// </summary>
+    /// <summary>Identifies the computed help or error text.</summary>
+    public static readonly DependencyProperty DisplayHelpProperty = DisplayHelpPropertyKey.DependencyProperty;
+
+    /// <summary>Gets the error message when present, otherwise the configured help.</summary>
+    public string DisplayHelp => (string)GetValue(DisplayHelpProperty);
+
+    private static void OnFeedbackChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var item = (FormItem)d;
+        item.SetValue(DisplayHelpPropertyKey, !string.IsNullOrEmpty(item.ErrorMessage)
+            ? item.ErrorMessage : item.Help ?? string.Empty);
+    }
+
+    /// <summary>Validates this field against the enclosing form, if present.</summary>
+    public bool Validate() => Validate(ResolveValue(FindOwningForm()?.Model));
+
+    /// <summary>Validates the supplied value and updates feedback without replacing bindings.</summary>
     public bool Validate(object? value)
     {
+        if (Content is RangePicker range &&
+            (range.StartValue.HasValue != range.EndValue.HasValue ||
+             (range.StartValue.HasValue && range.EndValue.HasValue && range.StartValue.Value.Date > range.EndValue.Value.Date)))
+            return Fail("Select a complete, ordered date range.");
+
+        if (Required && !AntdValidation.IsRequiredValuePresent(value))
+        {
+            var requiredRule = Rules.Find(rule => rule is RequiredRule);
+            return Fail(string.IsNullOrWhiteSpace(requiredRule?.Message) ? "This field is required." : requiredRule.Message);
+        }
+
         foreach (var rule in Rules)
         {
             if (!rule.Validate(value))
-            {
-                ValidateStatus = AntdFormValidateStatus.Error;
-                ErrorMessage = rule.Message;
-                return false;
-            }
+                return Fail(string.IsNullOrWhiteSpace(rule.Message) ? "Invalid value." : rule.Message);
         }
 
-        ValidateStatus = AntdFormValidateStatus.Success;
-        ErrorMessage = string.Empty;
+        SetCurrentValue(ErrorMessageProperty, string.Empty);
+        SetCurrentValue(ValidateStatusProperty, AntdFormValidateStatus.Success);
         return true;
     }
 
-    /// <summary>
-    /// Resets the validation status.
-    /// </summary>
+    /// <summary>Clears validation feedback without clearing or resetting the business data.</summary>
     public void ResetValidation()
     {
-        ValidateStatus = AntdFormValidateStatus.Default;
-        ErrorMessage = string.Empty;
+        SetCurrentValue(ErrorMessageProperty, string.Empty);
+        SetCurrentValue(ValidateStatusProperty, AntdFormValidateStatus.Default);
+    }
+
+    internal object? ResolveValue(IDictionary<string, object?>? model)
+    {
+        // An explicit value or binding (even null) wins over the model and editor.
+        var source = DependencyPropertyHelper.GetValueSource(this, ValueProperty);
+        if (source.BaseValueSource != BaseValueSource.Default || source.IsExpression || source.IsCurrent)
+            return Value;
+
+        string key = !string.IsNullOrWhiteSpace(FieldName) ? FieldName
+            : !string.IsNullOrWhiteSpace(Name) ? Name : base.Name;
+        if (!string.IsNullOrWhiteSpace(key) && model?.TryGetValue(key, out var value) == true)
+            return value;
+
+        return Content switch
+        {
+            CheckboxGroup group => group.Value,
+            RadioGroup group => group.Value,
+            RangePicker range => range.StartValue is { } start && range.EndValue is { } end
+                ? new[] { start.Date, end.Date } : null,
+            DatePicker date => date.Value,
+            System.Windows.Controls.DatePicker date => date.SelectedDate,
+            PasswordInput password => password.Password,
+            PasswordBox password => password.Password,
+            InputNumber number => number.Value,
+            TextBox text => text.Text,
+            System.Windows.Controls.ComboBox combo when combo.IsEditable => combo.Text,
+            ListBox list when list.SelectionMode != SelectionMode.Single => list.SelectedItems,
+            Selector selector => selector.SelectedItem,
+            ToggleButton toggle => toggle.IsChecked,
+            RangeBase range => range.Value,
+            _ => null,
+        };
+    }
+
+    private Form? FindOwningForm()
+    {
+        for (DependencyObject? parent = LogicalTreeHelper.GetParent(this); parent is not null;
+             parent = LogicalTreeHelper.GetParent(parent))
+            if (parent is Form form) return form;
+        return null;
+    }
+
+    private void OnFieldFocusChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is not false || FindOwningForm() is not { ValidateOnBlur: true } form)
+            return;
+        // Allow LostFocus bindings to update their sources before reading the model.
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+        {
+            if (!IsKeyboardFocusWithin && ReferenceEquals(FindOwningForm(), form) && form.ValidateOnBlur)
+                Validate(ResolveValue(form.Model));
+        }));
+    }
+
+    private bool Fail(string message)
+    {
+        SetCurrentValue(ErrorMessageProperty, message);
+        SetCurrentValue(ValidateStatusProperty, AntdFormValidateStatus.Error);
+        return false;
     }
 }
 
@@ -447,55 +544,62 @@ public class Form : ItemsControl
     /// </summary>
     public bool Validate()
     {
-        bool isValid = true;
-
-        foreach (var item in Items)
-        {
-            if (item is FormItem formItem)
-            {
-                var value = GetFieldValue(formItem.Name);
-                if (!formItem.Validate(value))
-                {
-                    isValid = false;
-                }
-            }
-        }
-
-        return isValid;
+        bool valid = true;
+        foreach (var item in Fields())
+            if (!item.Validate(item.ResolveValue(Model)))
+                valid = false;
+        return valid;
     }
 
-    /// <summary>
-    /// Resets all form validations.
-    /// </summary>
+    /// <summary>Resets all validation feedback without modifying the model.</summary>
     public void ResetValidation()
     {
-        foreach (var item in Items)
-        {
-            if (item is FormItem formItem)
-            {
-                formItem.ResetValidation();
-            }
-        }
+        foreach (var item in Fields())
+            item.ResetValidation();
     }
 
-    /// <summary>
-    /// Submits the form.
-    /// </summary>
+    /// <summary>Validates the form and raises the success or failure routed event.</summary>
     public void SubmitForm()
     {
         if (Validate())
-        {
             RaiseFormSubmitEvent();
-        }
+        else
+            RaiseEvent(new RoutedEventArgs(FormSubmitFailedEvent, this));
     }
 
-    private object? GetFieldValue(string fieldName)
+    private IEnumerable<FormItem> Fields()
     {
-        if (Model != null && Model.TryGetValue(fieldName, out var value))
+        foreach (var item in Items)
+            if (item is DependencyObject element)
+                foreach (var field in WalkFields(element))
+                    yield return field;
+    }
+
+    private static IEnumerable<FormItem> WalkFields(DependencyObject element)
+    {
+        // Nested forms own their own validation; editors inside a field are not separate fields.
+        if (element is Form) yield break;
+        if (element is FormItem field)
         {
-            return value;
+            yield return field;
+            yield break;
         }
-        return null;
+        foreach (var child in LogicalTreeHelper.GetChildren(element))
+            if (child is DependencyObject dependency)
+                foreach (var item in WalkFields(dependency))
+                    yield return item;
+    }
+
+    /// <summary>Identifies the failed submission routed event.</summary>
+    public static readonly RoutedEvent FormSubmitFailedEvent =
+        EventManager.RegisterRoutedEvent(nameof(FormSubmitFailed), RoutingStrategy.Direct,
+            typeof(RoutedEventHandler), typeof(Form));
+
+    /// <summary>Occurs after a submission fails validation.</summary>
+    public event RoutedEventHandler FormSubmitFailed
+    {
+        add => AddHandler(FormSubmitFailedEvent, value);
+        remove => RemoveHandler(FormSubmitFailedEvent, value);
     }
 
     /// <summary>

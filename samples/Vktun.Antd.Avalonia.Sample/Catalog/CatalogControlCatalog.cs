@@ -27,7 +27,7 @@ public enum CatalogSupportStatus
     Compatible,
 
     /// <summary>
-    /// The entry is rendered through Avalonia native controls or a native control composition.
+    /// The entry is rendered with a composition of Antd or native Avalonia controls, not a direct equivalent.
     /// </summary>
     NativeAdaptation,
 
@@ -107,13 +107,13 @@ public static class CatalogControlCatalog
         [
             Compatible("general", "Button", "Button", "Avalonia 同名控件，保留 Type、Size、Status、Icon 语义。", ButtonPreview),
             Compatible("general", "FloatButton", "FloatButton", "Avalonia 同名控件，保留 Shape、Placement 语义。", FloatButtonPreview),
-            Incompatible("general", "TypographyTitle", "Typography.Title", "WPF 的 Title 分级控件尚未拆分；Avalonia 目前仅提供 Typography 文本基类。"),
-            Incompatible("general", "TypographyText", "Typography.Text", "WPF 的 Text 专用控件尚未拆分；Avalonia 目前仅提供 Typography 文本基类。"),
-            Incompatible("general", "TypographyParagraph", "Typography.Paragraph", "WPF 的 Paragraph 专用控件尚未拆分；Avalonia 目前仅提供 Typography 文本基类。"),
+            Compatible("general", "TypographyTitle", "Typography.Title", "五级标题、语义颜色与复制。", TypographyTitlePreview),
+            Compatible("general", "TypographyText", "Typography.Text", "语义颜色、加粗、高亮、代码、删除线与复制。", TypographyTextPreview),
+            Compatible("general", "TypographyParagraph", "Typography.Paragraph", "自动换行、多行省略与复制。", TypographyParagraphPreview),
 
             Compatible("layout", "Divider", "Divider", "Avalonia 同名控件，支持水平/垂直和文本位置。", DividerPreview),
-            Incompatible("layout", "Row", "Row", "WPF 栅格行组件依赖 WPF 布局实现；Avalonia 侧暂以原生 Grid/Flex 组合替代。"),
-            Incompatible("layout", "Col", "Col", "WPF 栅格列组件依赖 WPF 布局实现；Avalonia 侧暂以原生 Grid/Flex 组合替代。"),
+            Compatible("layout", "Row", "Row", "24 列响应式栅格，支持 Gutter、RowGutter、Wrap、Justify、Align。", RowPreview),
+            Compatible("layout", "Col", "Col", "支持 Span、Offset、Xs/Sm/Md/Lg/Xl/Xxl 响应式覆盖。", ColPreview),
             Compatible("layout", "Space", "Space", "Avalonia 同名控件，使用 StackPanel 能力承载间距布局。", SpacePreview),
             Compatible("layout", "Flex", "Flex", "Avalonia 同名控件，使用 StackPanel/Flex 语义展示子项。", FlexPreview),
             Compatible("layout", "Layout", "Layout", "Avalonia 同名容器可承载布局内容。", LayoutPreview),
@@ -138,17 +138,17 @@ public static class CatalogControlCatalog
             Compatible("navigation", "Tabs", "Tabs", "Avalonia 同名控件，使用 TabPane 集合切换。", TabsPreview),
 
             Compatible("data-entry", "Checkbox", "Checkbox", "Avalonia 同名控件，保留 Status。", CheckboxPreview),
-            Incompatible("data-entry", "CheckboxGroup", "CheckboxGroup", "WPF 组合控件暂未迁移；Avalonia 可先用多个 Checkbox 组合。"),
+            Compatible("data-entry", "CheckboxGroup", "CheckboxGroup", "支持 Value 集合、Options 和 IsDisabled。", CheckboxGroupPreview),
             Compatible("data-entry", "Input", "Input", "Avalonia 同名控件，保留 Prefix、Suffix、Status、Size、Variant。", InputPreview),
             Compatible("data-entry", "PasswordInput", "PasswordInput", "Avalonia 同名控件，沿用 Input 语义。", PasswordInputPreview),
             Compatible("data-entry", "ComboBox", "ComboBox", "Avalonia 同名控件，保留 Variant、Status、Size。", ComboBoxPreview),
-            Compatible("data-entry", "Select", "Select", "WPF Select 在 Avalonia 侧映射为 ComboBox。", SelectPreview),
-            Compatible("data-entry", "Form", "Form", "Avalonia 同名容器，保留 Layout。", FormPreview),
-            Incompatible("data-entry", "FormItem", "FormItem", "WPF 表单项控件暂未迁移；Avalonia 当前用 Form + 文本/输入组合。"),
+            Compatible("data-entry", "Select", "Select", "正式选择器：搜索、单选、多选、清除、禁用选项与表单集成。", SelectPreview),
+            Compatible("data-entry", "Form", "Form", "支持 Model、字段验证、提交与重置校验反馈。", FormPreview),
+            Compatible("data-entry", "FormItem", "FormItem", "支持 Label、FieldName、Required、Help、Rules 与 ValidateStatus。", FormItemPreview),
             Compatible("data-entry", "Radio", "Radio", "Avalonia 同名控件，保留 Status。", RadioPreview),
-            Incompatible("data-entry", "RadioGroup", "RadioGroup", "WPF 单选组暂未迁移；Avalonia 可先用多个 Radio 组合。"),
+            Compatible("data-entry", "RadioGroup", "RadioGroup", "支持 Value、Options、IsDisabled 和按钮样式。", RadioGroupPreview),
             Compatible("data-entry", "DatePicker", "DatePicker", "Avalonia 同名控件，保留 Status 与 Variant。", DatePickerPreview),
-            Incompatible("data-entry", "RangePicker", "RangePicker", "WPF 日期范围选择暂未迁移；Avalonia 目前没有同名控件。"),
+            Compatible("data-entry", "RangePicker", "RangePicker", "支持起止日期、范围约束、快捷选择、清除与表单验证。", RangePickerPreview),
             Compatible("data-entry", "Switch", "Switch", "Avalonia 同名控件，保留 Size。", SwitchPreview),
             Compatible("data-entry", "InputNumber", "InputNumber", "Avalonia 同名控件，保留 Minimum、Maximum、Step、Precision。", InputNumberPreview),
             Compatible("data-entry", "Slider", "Slider", "Avalonia 同名控件。", SliderPreview),
@@ -164,7 +164,7 @@ public static class CatalogControlCatalog
             Compatible("data-display", "List", "List", "Avalonia 同名 ItemsControl，保留 Layout。", ListPreview),
             Incompatible("data-display", "ListItem", "ListItem", "WPF 列表项暂未拆分；Avalonia 当前通过 List.ItemsSource 显示。"),
             Compatible("data-display", "Tooltip", "Tooltip", "Avalonia 同名控件，保留 Text 与 Content。", TooltipPreview),
-            Incompatible("data-display", "Popover", "Popover", "WPF Popover 暂未迁移；Avalonia 当前只有 Tooltip 和 Popconfirm。"),
+            Compatible("data-display", "Popover", "Popover", "支持 Click / Hover / Focus、自定义内容和浮层定位。", PopoverPreview),
             Compatible("data-display", "Table", "Table", "Avalonia 同名 ItemsControl，保留 Size。", TablePreview),
             Compatible("data-display", "Tag", "Tag", "Avalonia 同名控件，保留 Color、Checkable、Closable。", TagPreview),
             Compatible("data-display", "Timeline", "Timeline", "Avalonia 同名 ItemsControl，保留 Mode。", TimelinePreview),
@@ -204,7 +204,7 @@ public static class CatalogControlCatalog
             name,
             wpfMapping,
             CatalogSupportStatus.NativeAdaptation,
-            $"{notes} 已先使用 Avalonia 原生控件或原生组合进行展示适配。",
+            $"{notes} 已先使用 Vktun.Antd 控件或 Avalonia 原生控件组合进行展示适配。",
             () => CreateNativeAdaptationPreview(name));
     }
 
@@ -448,26 +448,6 @@ public static class CatalogControlCatalog
     {
         return name switch
         {
-            "TypographyTitle" => new TextBlock
-            {
-                Text = "Native TextBlock Title",
-                FontSize = 24,
-                FontWeight = FontWeight.SemiBold,
-                Foreground = TextBrush(),
-            },
-            "TypographyText" => new TextBlock
-            {
-                Text = "Native TextBlock text",
-                Foreground = TextBrush(),
-            },
-            "TypographyParagraph" => new TextBlock
-            {
-                Text = "Native TextBlock paragraph wraps across multiple lines to match paragraph usage.",
-                TextWrapping = TextWrapping.Wrap,
-                Foreground = SecondaryTextBrush(),
-            },
-            "Row" => NativeGridPreview(),
-            "Col" => NativeGridPreview(),
             "LayoutHeader" => NativeLayoutRegionPreview("Header", "#1677FF"),
             "LayoutSider" => NativeLayoutRegionPreview("Sider", "#0958D9"),
             "LayoutContent" => NativeLayoutRegionPreview("Content", "#4096FF"),
@@ -479,18 +459,6 @@ public static class CatalogControlCatalog
             "MenuItem" => NativeMenuPreview(),
             "Submenu" => NativeMenuPreview(),
             "Step" => NativeInlineText("1. Start", "2. Review", "3. Ship"),
-            "CheckboxGroup" => NativeInline(
-                new global::Avalonia.Controls.CheckBox { Content = "A", IsChecked = true },
-                new global::Avalonia.Controls.CheckBox { Content = "B" },
-                new global::Avalonia.Controls.CheckBox { Content = "C" }),
-            "FormItem" => NativeFormItemPreview(),
-            "RadioGroup" => NativeInline(
-                new global::Avalonia.Controls.RadioButton { Content = "Daily", GroupName = "native-radio", IsChecked = true },
-                new global::Avalonia.Controls.RadioButton { Content = "Weekly", GroupName = "native-radio" }),
-            "RangePicker" => NativeInline(
-                new global::Avalonia.Controls.DatePicker { SelectedDate = DateTimeOffset.Now.Date },
-                new TextBlock { Text = "to", VerticalAlignment = VerticalAlignment.Center, Foreground = SecondaryTextBrush() },
-                new global::Avalonia.Controls.DatePicker { SelectedDate = DateTimeOffset.Now.Date.AddDays(7) }),
             "DescriptionItem" => NativeDescriptionItemPreview(),
             "ListItem" => new global::Avalonia.Controls.ListBox
             {
@@ -500,7 +468,6 @@ public static class CatalogControlCatalog
                     new global::Avalonia.Controls.ListBoxItem { Content = "Native list item B" },
                 },
             },
-            "Popover" => NativePopoverPreview(),
             "TimelineItem" => NativeTimelineItemPreview(),
             "Message" => NativeNoticePreview("Message", "Saved successfully"),
             "Modal" => NativeModalPreview(),
@@ -509,30 +476,69 @@ public static class CatalogControlCatalog
         };
     }
 
-    private static Control NativeGridPreview()
+    private static Control TypographyTitlePreview()
     {
-        var grid = new global::Avalonia.Controls.Grid
+        var panel = new StackPanel { Spacing = 6 };
+        for (var level = 1; level <= 5; level++)
+            panel.Children.Add(new TypographyTitle { Text = $"Heading level {level}", Level = level });
+        return panel;
+    }
+
+    private static Control TypographyTextPreview() => new StackPanel
+    {
+        Spacing = 8,
+        Children =
         {
-            ColumnDefinitions = new ColumnDefinitions("*,*"),
-            RowDefinitions = new RowDefinitions("Auto,Auto"),
-        };
+            new TypographyText { Text = "Default text" },
+            new TypographyText { Text = "Secondary text", Type = AntdTypographyType.Secondary },
+            new TypographyText { Text = "Operation succeeded", Type = AntdTypographyType.Success, Strong = true },
+            new TypographyText { Text = "Warning message", Type = AntdTypographyType.Warning },
+            new TypographyText { Text = "Error message", Type = AntdTypographyType.Error },
+            new TypographyText { Text = "Highlighted text", Mark = true },
+            new TypographyText { Text = "AntdThemeManager.Current.Apply(...)", Code = true, IsCopyable = true },
+            new TypographyText { Text = "Underline and strikethrough", Underline = true, Delete = true },
+        },
+    };
 
-        AddGridCell(grid, "col-12", 0, 0);
-        AddGridCell(grid, "col-12", 1, 0);
-        AddGridCell(grid, "row", 0, 1);
-        global::Avalonia.Controls.Grid.SetColumnSpan(grid.Children[^1], 2);
-
-        return grid;
-    }
-
-    private static void AddGridCell(global::Avalonia.Controls.Grid grid, string text, int column, int row)
+    private static Control TypographyParagraphPreview() => new StackPanel
     {
-        var border = NativeBlock(text);
-        border.Margin = new Thickness(0, 0, 8, 8);
-        global::Avalonia.Controls.Grid.SetColumn(border, column);
-        global::Avalonia.Controls.Grid.SetRow(border, row);
-        grid.Children.Add(border);
-    }
+        Spacing = 8,
+        Children =
+        {
+            new TypographyParagraph
+            {
+                Text = "Paragraph content wraps naturally within the available width. It follows the active theme and can be copied in full.",
+                IsCopyable = true,
+            },
+            new TypographyParagraph
+            {
+                Text = "Long paragraph content demonstrates multi-line ellipsis. The displayed text may be shortened, but the copy action retains all of the original text.",
+                Width = 220, Ellipsis = true, EllipsisRows = 2, IsCopyable = true,
+            },
+        },
+    };
+
+    private static Control RowPreview() => new Row
+    {
+        Gutter = 12, RowGutter = 12, Align = VerticalAlignment.Stretch,
+        Children =
+        {
+            new Col { Span = 8, XsSpan = 24, SmSpan = 12, MdSpan = 8, Content = NativeBlock("Responsive A") },
+            new Col { Span = 8, XsSpan = 24, SmSpan = 12, MdSpan = 8, Content = NativeBlock("Responsive B") },
+            new Col { Span = 8, XsSpan = 24, SmSpan = 12, MdSpan = 8, Content = NativeBlock("Responsive C") },
+        },
+    };
+
+    private static Control ColPreview() => new Row
+    {
+        Gutter = 8, RowGutter = 8,
+        Children =
+        {
+            new Col { Span = 8, Offset = 4, Content = NativeBlock("Span 8 / Offset 4") },
+            new Col { Span = 12, Content = NativeBlock("Span 12") },
+            new Col { Span = 24, Content = NativeBlock("Span 24") },
+        },
+    };
 
     private static Control NativeLayoutRegionPreview(string text, string color)
     {
@@ -634,25 +640,35 @@ public static class CatalogControlCatalog
         return grid;
     }
 
-    private static Control NativePopoverPreview()
+    private static Control PopoverPreview()
     {
-        return new Border
+        var click = new Popover
         {
-            Padding = new Thickness(12),
-            CornerRadius = new CornerRadius(8),
-            Background = SurfaceBrush(),
-            BorderBrush = BorderBrush(),
-            BorderThickness = new Thickness(1),
-            Child = new StackPanel
-            {
-                Spacing = 6,
-                Children =
-                {
-                    new TextBlock { Text = "Native popover", FontWeight = FontWeight.SemiBold, Foreground = TextBrush() },
-                    new TextBlock { Text = "Composed with Border + StackPanel.", Foreground = SecondaryTextBrush() },
-                },
-            },
+            Title = "Deployment details",
+            Trigger = AntdPopoverTrigger.Click,
+            Placement = PlacementMode.Bottom,
+            Content = new AntdButton { Content = "Click" },
         };
+        var close = new AntdButton { Content = "Close", Type = AntdButtonType.Primary };
+        close.Click += (_, _) => click.Close();
+        click.PopoverContent = new StackPanel
+        {
+            Spacing = 8,
+            Children = { new TextBlock { Text = "Version 1.0 · Ready" }, close },
+        };
+        return Inline(click,
+            new Popover
+            {
+                Title = "Hover preview", PopoverContent = "Move the pointer into this card.",
+                Content = new AntdButton { Content = "Hover" },
+                Trigger = AntdPopoverTrigger.Hover,
+            },
+            new Popover
+            {
+                Title = "Field guidance", PopoverContent = "Enter your application name.",
+                Content = new Input { Watermark = "Focus here", Width = 160 },
+                Trigger = AntdPopoverTrigger.Focus,
+            });
     }
 
     private static Control NativeTimelineItemPreview()
@@ -1017,14 +1033,52 @@ public static class CatalogControlCatalog
         };
     }
 
+    private sealed record SelectDemoOption(string Label, bool Disabled = false);
+
     private static Control SelectPreview()
     {
-        return new AntdComboBox
+        var options = new[]
         {
-            ItemsSource = new[] { "Select A", "Select B", "Select C" },
-            SelectedIndex = 1,
+            new SelectDemoOption("Beijing"), new SelectDemoOption("Shanghai"),
+            new SelectDemoOption("Shenzhen"), new SelectDemoOption("Archived", true),
         };
+        return Inline(
+            new Select
+            {
+                Width = 220, ItemsSource = options, SelectedItem = options[0],
+                DisplayMemberPath = nameof(SelectDemoOption.Label),
+                DisabledMemberPath = nameof(SelectDemoOption.Disabled),
+            },
+            new Select
+            {
+                Width = 260, IsMultiple = true, ItemsSource = options,
+                SelectedItems = new System.Collections.ObjectModel.ObservableCollection<SelectDemoOption> { options[0], options[1] },
+                DisplayMemberPath = nameof(SelectDemoOption.Label),
+                DisabledMemberPath = nameof(SelectDemoOption.Disabled),
+            });
     }
+
+    private static Control CheckboxGroupPreview() => new CheckboxGroup
+    {
+        Options = new[] { "Beijing", "Shanghai", "Shenzhen" },
+        Value = new System.Collections.ObjectModel.ObservableCollection<string> { "Beijing" },
+    };
+
+    private static Control RadioGroupPreview() => new RadioGroup
+    {
+        Options = new[] { "Daily", "Weekly", "Monthly" },
+        Value = "Weekly",
+        IsButtonStyle = true,
+    };
+
+    private static Control RangePickerPreview() => new RangePicker
+    {
+        Width = 330,
+        StartValue = DateTime.Today.AddDays(-6),
+        EndValue = DateTime.Today,
+        MinDate = DateTime.Today.AddYears(-1),
+        MaxDate = DateTime.Today,
+    };
 
     private static Control DatePickerPreview()
     {
@@ -1048,17 +1102,38 @@ public static class CatalogControlCatalog
         return new AntdSlider { Minimum = 0, Maximum = 100, Value = 64 };
     }
 
+    private static Control FormItemPreview() => new FormItem
+    {
+        Label = "Application name",
+        Required = true,
+        Help = "At least 3 characters.",
+        Rules = new System.Collections.ObjectModel.ObservableCollection<FormRule>
+        {
+            new LengthRule { Min = 3, Message = "Enter at least 3 characters." },
+        },
+        Content = new Input { Watermark = "Application name" },
+    };
+
     private static Control FormPreview()
     {
-        return new Form
+        var form = new Form { Spacing = 12 };
+        form.Children.Add(FormItemPreview());
+        form.Children.Add(new FormItem
         {
-            Spacing = 8,
-            Children =
-            {
-                new TextBlock { Text = "Name", Foreground = SecondaryTextBrush() },
-                new Input { Watermark = "Form input" },
-            },
-        };
+            Label = "Deployment",
+            Required = true,
+            Content = new RadioGroup { Options = new[] { "Production", "Staging" }, Value = "Staging" },
+        });
+        var result = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        var submit = new AntdButton { Content = "Submit", Type = AntdButtonType.Primary };
+        var reset = new AntdButton { Content = "Reset validation" };
+        submit.Click += (_, _) => form.SubmitForm();
+        reset.Click += (_, _) => { form.ResetValidation(); result.Text = string.Empty; };
+        form.FormSubmit += (_, _) => result.Text = "Validation passed.";
+        form.FormSubmitFailed += (_, _) => result.Text = "Check the highlighted fields.";
+        form.Children.Add(Inline(submit, reset));
+        form.Children.Add(result);
+        return form;
     }
 
     private static Control AvatarPreview()

@@ -4,6 +4,7 @@
 
   <!-- Button -->
   <Style Selector="antd|Button">
+    <Setter Property="Theme" Value="{DynamicResource {x:Type Button}}" />
     <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
     <Setter Property="Padding" Value="16,0" />
     <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
@@ -118,6 +119,7 @@
 
   <!-- FloatButton -->
   <Style Selector="antd|FloatButton">
+    <Setter Property="Theme" Value="{DynamicResource {x:Type Button}}" />
     <Setter Property="Width" Value="48" />
     <Setter Property="Height" Value="48" />
     <Setter Property="Padding" Value="0" />
