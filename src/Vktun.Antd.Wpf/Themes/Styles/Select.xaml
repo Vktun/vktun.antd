@@ -119,7 +119,7 @@
                                                  AutomationProperties.Name="搜索选项"
                                                  Text="{Binding SearchText, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                     <Grid Grid.Row="1" MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                        <ListBox x:Name="PART_List" ItemsSource="{Binding VisibleItemsView, RelativeSource={RelativeSource TemplatedParent}, Mode=OneTime}"
+                                        <ListBox x:Name="PART_List"
                                                  Background="Transparent" BorderThickness="0"
                                                  ItemContainerStyle="{StaticResource Antd.Select.OptionStyle}"
                                                  ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -183,6 +183,7 @@
                             <Setter TargetName="SelectionSurface" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFocusOutline}}" />
                         </Trigger>
                         <Trigger Property="IsDropDownOpen" Value="True">
+                            <Setter TargetName="PART_List" Property="ItemsSource" Value="{Binding VisibleItemsView, RelativeSource={RelativeSource TemplatedParent}, Mode=OneTime}" />
                             <Setter TargetName="SelectionSurface" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
                         </Trigger>
                         <DataTrigger Binding="{Binding CommittedItems.Count, RelativeSource={RelativeSource TemplatedParent}}" Value="0">

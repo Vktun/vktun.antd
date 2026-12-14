@@ -23,7 +23,7 @@ public sealed class WpfRetentionIsolationTests
         {
             InitializeThemeResources();
             var options = Enumerable.Range(0, 10000).Select(i => $"Device {i:D5}").ToArray();
-            var scenarios = new[] { "window-only", "select-filter", "theme-switch", "modal", "toast" };
+            var scenarios = new[] { "window-only", "select-filter", "theme-switch", "modal", "toast", "select-open-filter" };
             var selectedScenario = Environment.GetEnvironmentVariable("ANTD_RETENTION_SCENARIO");
             if (!string.IsNullOrWhiteSpace(selectedScenario))
             {
@@ -97,7 +97,7 @@ public sealed class WpfRetentionIsolationTests
         Track(references, "window", window);
         Track(references, "root", root);
         Select? select = null;
-        if (scenario == "select-filter")
+        if (scenario is "select-filter" or "select-open-filter")
         {
             select = new Select { ItemsSource = options, SelectedItem = options[0] };
             root.Children.Add(select);
@@ -110,13 +110,32 @@ public sealed class WpfRetentionIsolationTests
             switch (scenario)
             {
                 case "select-filter":
+                case "select-open-filter":
+                    select!.ApplyTemplate();
+                    var list = (ListBox)select.Template.FindName("PART_List", select);
+                    list.ItemsSource.Should().BeNull();
+                    if (scenario == "select-open-filter")
+                    {
+                        select.IsDropDownOpen = true;
+                        WpfTestHost.Pump();
+                        list.ItemsSource.Should().BeSameAs(select.VisibleItemsView);
+                        Track(references, "option-view", select.VisibleItemsView);
+                    }
+                    Track(references, "committed-view", select.CommittedItemsView);
                     for (int i = 0; i < 10; i++)
                     {
                         select!.SearchText = (9999 - i).ToString("D5");
                         select.VisibleItems.Cast<object>().Should().ContainSingle()
                             .Which.Should().Be(options[9999 - i]);
                         select.SelectedItem.Should().Be(options[0]);
+                        if (scenario == "select-open-filter")
+                            list.Items.Cast<object>().Should().Equal(options[9999 - i]);
+                        else
+                            list.ItemsSource.Should().BeNull();
                     }
+                    select.IsDropDownOpen = false;
+                    WpfTestHost.Pump();
+                    list.ItemsSource.Should().BeNull();
                     break;
                 case "theme-switch":
                     var resources = Application.Current!.Resources.MergedDictionaries

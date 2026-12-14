@@ -115,6 +115,19 @@ Run [49241218318](https://github.com/Vktun/vktun.antd/actions/runs/49241218318) 
 
 All tracked weak references were collected, including 125 previous token dictionaries, 250 completed modal tasks and 25 Select instances. Growth is concentrated in Select filtering (approximately 120 KiB per window after warmup), not the other scenarios. This identifies a workload, not a GC root. The WPF default template previously bound a different enumerable snapshot on every filter/selection update, potentially creating new WPF collection views. The new default template binds two stable per-control ListCollectionViews backed by resettable observable lists. Existing VisibleItems and CommittedItems snapshots and their dependency properties are preserved. New additive view properties are intended for templates. Regression tests check view identity, actual item updates, historical snapshot independence and selection preservation. Rerun the same soak and independent scenario measurements before concluding the retained memory is fixed.
 
+### Collection-view optimization verification
+
+[Run 49242011113](https://github.com/Vktun/vktun.antd/actions/runs/49242011113) completed Windows and Linux regression jobs including 100-window soak and 25-window Select isolation; [raw Windows reports](https://github.com/Vktun/vktun.antd/actions/runs/49242011113/artifacts/16730195781). Package/API job was pending at the time of this review.
+
+| Workload | Before delta (bytes) | After delta (bytes) | Reduction |
+| --- | ---: | ---: | ---: |
+| 25-window closed Select filter | 3,075,624 | 294,536 | 90.4% |
+| 100-window mixed WPF soak | 12,373,112 | 1,348,944 | 89.1% |
+
+The baseline is run 49241218318; both runs have zero surviving tracked windows. Compare each run's start-to-end change rather than absolute process memory. Runtime and test ordering may differ. The remaining approximately 11.5 KiB per window in Select isolation is not attributed to a confirmed GC root.
+
+The next default-template revision attaches VisibleItemsView only while IsDropDownOpen is true, eliminating unnecessary option-view binding and refresh for Select instances that have never opened. The public view remains stable once explicitly requested, and committed snapshots remain live. Tests assert closed list ItemsSource is null, first open uses the current query, and reopening uses the same view. The retention suite adds a separate select-open-filter scenario and tracks both option and committed views; all six workloads can also run in separate processes via the isolation script. A new CI run is required to verify correctness and residual growth. No full memory-leak certification is claimed.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.

@@ -13,7 +13,7 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 $project = Join-Path $root 'tests/Vktun.Antd.Wpf.Tests/Vktun.Antd.Wpf.Tests.csproj'
-$scenarios = @('window-only','select-filter','theme-switch','modal','toast')
+$scenarios = @('window-only','select-filter','theme-switch','modal','toast','select-open-filter')
 $envNames = @('ANTD_RETENTION_SCENARIO','ANTD_RETENTION_CYCLES','ANTD_SOAK_ARTIFACTS')
 $previous = @{}
 foreach ($name in $envNames) { $previous[$name] = [Environment]::GetEnvironmentVariable($name) }
