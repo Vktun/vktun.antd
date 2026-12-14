@@ -7,7 +7,7 @@ Target: 2.0.0-preview.1. This is an unreleased integration preview. Binary/API v
 | Area | Legacy usage | Preview behavior / migration |
 | --- | --- | --- |
 | Theme | Apply(mode, seed) | Retained. Explicit Seed.Density overrides the legacy Compact mode; independent color/density options are additive. |
-| WPF Row / Col | Default layout and responsive offsets | Default LayoutMode=Legacy preserves historical breakpoint/gutter behavior. Set Responsive explicitly for new pages; its zero-offset handling differs. |
+| WPF Row / Col | Default layout and responsive offsets | Default LayoutMode=Legacy preserves historical breakpoint/gutter behavior, including falling through toward larger eligible bands below XL when a span or offset is unspecified. Set Responsive explicitly for new pages; it inherits smaller breakpoints and its zero-offset handling differs. |
 | WPF Form | Model lookup using FormItem.Name, FormSubmit | Retained. Required now performs validation; Value (including explicit null) overrides Model and the direct editor. FieldName is additive. Review forms that previously submitted empty fields. |
 | PatternRule | Invalid expression may throw | Both platforms return false for malformed patterns or timeout (250 ms). |
 | WPF Select | Previously ComboBox; advanced Select is new | Advanced Select publishes an object[] snapshot in multiple mode. Use IList-compatible binding targets; external selected values can survive filtering but user CommitItem requires a current enabled option. |

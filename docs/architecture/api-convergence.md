@@ -32,7 +32,7 @@ AntdValidation centralizes Required, Length and Pattern without moving or deleti
 
 ## Grid convergence
 
-The shared engine resolves breakpoints and plans wrap, widths, offsets and horizontal gutters. Legacy preserves WPF exact-band fallback (including XXL-to-XL) and per-line tracks. Responsive uses inherited breakpoints and common tracks. Both expose LayoutMode and RowGutter; WPF retains its existing offset defaults and distinguishes unset from explicitly assigned zero in Responsive mode. Layout measure/arrange, vertical alignment and native visibility behavior stay in each platform adapter. Existing WPF layouts are not automatically migrated.
+The shared engine resolves breakpoints and plans wrap, widths, offsets and horizontal gutters. Legacy preserves WPF legacy breakpoint fall-through fallback (including XXL-to-XL) and per-line tracks. Responsive uses inherited breakpoints and common tracks. Both expose LayoutMode and RowGutter; WPF retains its existing offset defaults and distinguishes unset from explicitly assigned zero in Responsive mode. Layout measure/arrange, vertical alignment and native visibility behavior stay in each platform adapter. Existing WPF layouts are not automatically migrated.
 
 ## WPF form convergence
 
@@ -57,3 +57,7 @@ A separate MSTest project uses Avalonia.Headless 11.3.2 and its HeadlessUnitTest
 ## Desktop V2 integration (PR #14)
 
 The previous integration of PRs #2–#13 is retained. The merge includes the latest PR #15 and the newer WPF Select PR #9 with both source heads as parents. Shared resource projection additionally includes the three table row height tokens (92 total common resource entries including tags); WPF-only Thickness resources remain in its native adapter. The WPF Form adapter now reads the advanced Select directly. Linux Headless tests run before the existing preview packaging gate. The integration requires fresh Windows, Linux and package verification; source PRs remain open and main is not modified.
+
+### Legacy grid compatibility correction
+
+The original WPF 1.0 selection order evaluates XS, SM, MD and LG eligible bands independently for span and offset, then falls back to the base values. At XXL it independently falls back to XL. Legacy resolution now reproduces this order; Responsive remains mobile-first. An exhaustive test compares all 64 span and 64 offset presence masks across 13 widths (53,248 cases), plus a WPF layout regression for sparse overrides.

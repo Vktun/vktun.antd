@@ -136,6 +136,14 @@ Run [49242706327](https://github.com/Vktun/vktun.antd/actions/runs/49242706327) 
 
 The existing temporary C#/XAML/AXAML consumers now also execute MSTest runtime fixtures using only the packed libraries and public dependencies. A synthetic device settings form validates required fields, rejects disabled options, filters and commits selection, checks two-way binding in both directions, switches theme and exercises modal content release. WPF uses an STA window and Avalonia uses an isolated headless application. Exact preview versions and local-feed mapping are retained; the pilot is part of the package gate and produces TRX evidence. These fixtures are representative downstream scenarios, **not** a migration of an actual production business repository.
 
+### Independent package runtime pilot evidence
+
+Run [49243698455](https://github.com/Vktun/vktun.antd/actions/runs/49243698455), head `3c33095bfcc7916ce99f4d1f782c618d93c56901`, passed all jobs including both independent NuGet consumer runtime pilots and all three API comparisons. [Runtime TRX reports](https://github.com/Vktun/vktun.antd/actions/runs/49243698455/artifacts/16730518588). [Validated preview packages](https://github.com/Vktun/vktun.antd/actions/runs/49243698455/artifacts/16730103396). This is representative synthetic business acceptance, not an actual downstream production migration.
+
+### Runtime behavior compatibility: legacy Grid
+
+Source comparison against pinned WPF 1.0 found that Legacy breakpoint resolution used an exact band below XL rather than the original fallback sequence. The correction restores independent span and offset fall-through (XS toward LG when eligible, XXL toward XL), without changing Responsive semantics. Added a 53,248-case Core comparison with the historical branch order and a WPF layout test for sparse overrides. This is an example of behavior not covered by API signature comparison. New tests and package runtime pilots must pass final CI.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.

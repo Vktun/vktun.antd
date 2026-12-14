@@ -35,16 +35,21 @@ public static class AntdGridLayout
         int offset = Math.Clamp(fallback.Offset, 0, 24);
         if (mode == AntdGridLayoutMode.Legacy)
         {
-            // Historical WPF behavior: exact band below XL; XXL falls back to XL.
-            int band = width >= 1600 ? 5 : width >= 1200 ? 4 : width < 576 ? 0 :
-                width < 768 ? 1 : width < 992 ? 2 : 3;
-            if (!double.IsFinite(width)) band = 0;
-            if (band == 5)
+            // Apply lower-priority eligible overrides first. WPF 1.0 resolves
+            // span and offset independently, falling through from XS toward LG.
+            if (!double.IsFinite(width)) width = 0;
+            if (width >= 1200)
             {
                 ApplyLegacy(4);
-                ApplyLegacy(5);
+                if (width >= 1600) ApplyLegacy(5);
             }
-            else ApplyLegacy(band);
+            else
+            {
+                ApplyLegacy(3);
+                if (width < 992) ApplyLegacy(2);
+                if (width < 768) ApplyLegacy(1);
+                if (width < 576) ApplyLegacy(0);
+            }
             return new(span, offset);
         }
 
