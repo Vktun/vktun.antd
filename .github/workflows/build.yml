@@ -55,6 +55,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -68,4 +70,16 @@ jobs:
           name: vktun-antd-preview-packages
           path: artifacts/preview-packages/*
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Compare public API against 1.0 source baseline
+        shell: pwsh
+        run: ./scripts/verify-api-compat.ps1
+      - name: Upload API compatibility reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vktun-antd-api-compat
+          path: artifacts/api-compat/*
+          if-no-files-found: warn
           retention-days: 14

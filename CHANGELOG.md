@@ -10,13 +10,15 @@ Desktop integration preview. No NuGet.org publication has been performed.
 - WPF ProTable, Tree, TreeSelect, advanced Select, PropertyGrid and opt-in AntdWindow.
 - Table loading/empty states, sorting indicators, column resize template parts and density tokens.
 - WPF Sample component search, docked property inspector and original XAML preview.
+- Avalonia CheckboxGroup, RadioGroup, Form/FormItem, Select, RangePicker, Popover, Row/Col and Typography family.
+- Shared Core validation, grid, selection and resource projection; headless Avalonia UI regression tests.
 
 ### Changed
 
 - Theme updates validate before replacing resources; original default theme remains available.
 - WPF control spacing, focus contrast, scrollbar hit targets and table surfaces follow theme resources.
 - Avalonia overlay host lifetime follows its root panel; transient state is cleaned on detach.
-- CI covers stacked pull requests and builds/verifies preview packages after tests.
+- CI covers stacked pull requests and builds/verifies preview packages after tests; independent C# and markup consumers, package hashes and baseline API comparison are release gates.
 
 ### Migration notes
 
@@ -24,6 +26,9 @@ Desktop integration preview. No NuGet.org publication has been performed.
 - ProTable paging, remote search, export and device configuration persistence are application-owned.
 - PropertyGrid writes the selected object on commit; use a separate editing DTO for production settings.
 - WPF Select multi-selection publishes an IList-compatible object array; do not bind to a concrete typed collection that cannot accept that array.
-- New advanced controls are WPF-first; Avalonia is not feature-equivalent.
+- ProTable, TreeSelect, PropertyGrid and several advanced controls remain WPF-first. Avalonia Select retains mutable-list updates rather than WPF's snapshot replacement.
+- WPF Row defaults to Legacy; use LayoutMode=Responsive for shared grid behavior. Avalonia defaults to Responsive.
+- Required is enforced, explicit FormItem.Value takes precedence over Model and editor values, and invalid regex patterns fail validation instead of throwing.
+- IconButton remains obsolete but is retained for compatibility in this preview.
 - AntdWindow is opt-in; native Window remains unchanged.
 - Actual UI rendering, DPI and long-running performance acceptance remain separate from automated tests.

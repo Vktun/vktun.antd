@@ -11,7 +11,7 @@ namespace Vktun.Antd.Avalonia;
 /// <summary>
 /// Represents an icon-oriented Ant Design button.
 /// </summary>
-[Obsolete("Use Button with Icon property instead. Will be removed in v2.0.")]
+[Obsolete("Use Button with Icon property instead. Retained for compatibility; use Button for new code.")]
 public class IconButton : Button
 {
 }

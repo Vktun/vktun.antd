@@ -31,7 +31,9 @@ public sealed class ControlSmokeTests
                 new Divider(),
                 new Drawer { IsOpen = true, Title = "t", Content = "c" },
                 new Empty(),
+#pragma warning disable CS0618 // Explicitly retain coverage for the legacy public API.
                 new IconButton { Content = "+" },
+#pragma warning restore CS0618
                 new Input { Prefix = "@" },
                 new List(),
                 new Menu(),

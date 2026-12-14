@@ -5,10 +5,16 @@ Target: 2.0.0-preview.1 (unreleased). Integration PR #14.
 ## Automated gates
 
 - [ ] Windows solution build and regression tests pass for final commit.
-- [ ] Linux Core and Avalonia tests pass for final commit.
+- [ ] Linux Core, Avalonia and Headless UI tests pass for final commit.
 - [ ] Large-data tests verify bounded realized Table rows and flat Tree root containers, plus Select filtering and selection preservation at 10,000 items. Wall-clock timings are diagnostic only, not latency SLAs.
 - [ ] Release-pack Core, WPF and Avalonia; verify package metadata, symbols, readme, icon and consistent Core dependency.
-- [ ] Restore and compile an independent consumer from the local packages and public dependencies (no project references to the repository).
+- [ ] Restore and compile independent C# and XAML/AXAML consumers from local packages and public dependencies (no project references).
+- [ ] Verify target frameworks, dependency allowlists and SHA-256 manifest.
+- [ ] Compare public API against packages built from the pinned 1.0 source baseline; review each incompatibility (no automatic suppression).
+
+## Prior integration evidence (not a substitute for the final-commit gates)
+
+Commit `52605843f68fdd21e55f33f3c4eafbd5b9cb41ba`, [run 49223750042](https://github.com/Vktun/vktun.antd/actions/runs/49223750042): Windows 273/273, Linux 188/188; three packages and symbols verified, two isolated C# consumers compiled. [Preview artifact](https://github.com/Vktun/vktun.antd/actions/runs/49223750042/artifacts/16722486538) expires 2026-12-28. Five test-only build warnings were identified; the next commit addresses those warnings and strengthens the package gates. The new markup, hash and API-baseline checks require their own successful run.
 
 ## Manual acceptance (not yet completed)
 

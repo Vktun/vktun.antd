@@ -583,11 +583,10 @@ public sealed class AvaloniaControlsTests
         var light = new AntdThemeResources();
         var dark = new AntdThemeResources { Theme = AntdThemeMode.Dark };
 
-        light[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)].Should().BeAssignableTo<ISolidColorBrush>();
-        dark[AntdTagPresets.ForegroundKey(AntdTagColor.Blue)].Should().BeAssignableTo<ISolidColorBrush>();
-
-        var lightBlue = (ISolidColorBrush)light[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)];
-        var darkBlue = (ISolidColorBrush)dark[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)];
+        var lightBlue = light[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)]
+            .Should().BeAssignableTo<ISolidColorBrush>().Subject;
+        var darkBlue = dark[AntdTagPresets.ForegroundKey(AntdTagColor.Blue)]
+            .Should().BeAssignableTo<ISolidColorBrush>().Subject;
         (lightBlue.Color.R + lightBlue.Color.G + lightBlue.Color.B)
             .Should()
             .BeGreaterThan(darkBlue.Color.R + darkBlue.Color.G + darkBlue.Color.B);
