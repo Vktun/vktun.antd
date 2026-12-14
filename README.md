@@ -179,7 +179,7 @@ dotnet run --project samples/Vktun.Antd.Avalonia.Sample/Vktun.Antd.Avalonia.Samp
 - 左侧组件分类导航。
 - 默认、暗黑、类 MUI、类 shadcn、卡通、插画、Bootstrap、玻璃、极客等主题预设。
 - WPF sample 中出现过的控件逐项展示。
-- 对尚未提供同名 Avalonia 控件的 WPF-only 项，先使用 Avalonia 原生控件或组合控件做“原生适配”展示。
+- 对尚未提供同名 Avalonia 控件的 WPF-only 项，优先组合现有 Vktun.Antd 控件，缺少基础组件时再使用 Avalonia 原生控件做“原生适配”展示。组合预览不代表完整的同名 API 或行为已移植。
 
 ## WPF 使用方法
 
@@ -210,11 +210,10 @@ dotnet add package Vktun.Antd.Wpf
 ### 3. 使用 WPF 控件和附加属性
 
 ```xml
-<Button Content="Primary" antd:ButtonAssist.Type="Primary" />
-<TextBox antd:InputAssist.Prefix="@"
-         antd:StatusAssist.Status="Success" />
+<antd:Button Content="Primary" Type="Primary" />
+<antd:Input Prefix="@" Status="Success" />
 <antd:Switch IsChecked="True" />
-<antd:Tag antd:StatusAssist.Status="Warning">Warning</antd:Tag>
+<antd:Tag Color="Warning">Warning</antd:Tag>
 ```
 
 ### 4. 运行时切换主题

@@ -6,11 +6,14 @@ using Avalonia.Media;
 using AntdAlert = Vktun.Antd.Avalonia.Alert;
 using AntdButton = Vktun.Antd.Avalonia.Button;
 using AntdCalendar = Vktun.Antd.Avalonia.Calendar;
+using AntdCheckbox = Vktun.Antd.Avalonia.Checkbox;
 using AntdComboBox = Vktun.Antd.Avalonia.ComboBox;
+using AntdDatePicker = Vktun.Antd.Avalonia.DatePicker;
 using AntdGrid = Vktun.Antd.Avalonia.Grid;
 using AntdLayout = Vktun.Antd.Avalonia.Layout;
 using AntdList = Vktun.Antd.Avalonia.List;
 using AntdProgress = Vktun.Antd.Avalonia.Progress;
+using AntdRadio = Vktun.Antd.Avalonia.Radio;
 using AntdSlider = Vktun.Antd.Avalonia.Slider;
 using AntdSwitch = Vktun.Antd.Avalonia.Switch;
 
@@ -27,7 +30,7 @@ public enum CatalogSupportStatus
     Compatible,
 
     /// <summary>
-    /// The entry is rendered through Avalonia native controls or a native control composition.
+    /// The entry is rendered with a composition of Antd or native Avalonia controls, not a direct equivalent.
     /// </summary>
     NativeAdaptation,
 
@@ -148,7 +151,7 @@ public static class CatalogControlCatalog
             Compatible("data-entry", "Radio", "Radio", "Avalonia 同名控件，保留 Status。", RadioPreview),
             Incompatible("data-entry", "RadioGroup", "RadioGroup", "WPF 单选组暂未迁移；Avalonia 可先用多个 Radio 组合。"),
             Compatible("data-entry", "DatePicker", "DatePicker", "Avalonia 同名控件，保留 Status 与 Variant。", DatePickerPreview),
-            Incompatible("data-entry", "RangePicker", "RangePicker", "WPF 日期范围选择暂未迁移；Avalonia 目前没有同名控件。"),
+            Incompatible("data-entry", "RangePicker", "RangePicker", "WPF 日期范围选择暂未迁移；Avalonia 目前没有同名控件，暂用两个 Antd DatePicker 展示（不提供范围联动校验）。"),
             Compatible("data-entry", "Switch", "Switch", "Avalonia 同名控件，保留 Size。", SwitchPreview),
             Compatible("data-entry", "InputNumber", "InputNumber", "Avalonia 同名控件，保留 Minimum、Maximum、Step、Precision。", InputNumberPreview),
             Compatible("data-entry", "Slider", "Slider", "Avalonia 同名控件。", SliderPreview),
@@ -204,7 +207,7 @@ public static class CatalogControlCatalog
             name,
             wpfMapping,
             CatalogSupportStatus.NativeAdaptation,
-            $"{notes} 已先使用 Avalonia 原生控件或原生组合进行展示适配。",
+            $"{notes} 已先使用 Vktun.Antd 控件或 Avalonia 原生控件组合进行展示适配。",
             () => CreateNativeAdaptationPreview(name));
     }
 
@@ -480,17 +483,17 @@ public static class CatalogControlCatalog
             "Submenu" => NativeMenuPreview(),
             "Step" => NativeInlineText("1. Start", "2. Review", "3. Ship"),
             "CheckboxGroup" => NativeInline(
-                new global::Avalonia.Controls.CheckBox { Content = "A", IsChecked = true },
-                new global::Avalonia.Controls.CheckBox { Content = "B" },
-                new global::Avalonia.Controls.CheckBox { Content = "C" }),
+                new AntdCheckbox { Content = "A", IsChecked = true },
+                new AntdCheckbox { Content = "B" },
+                new AntdCheckbox { Content = "C" }),
             "FormItem" => NativeFormItemPreview(),
             "RadioGroup" => NativeInline(
-                new global::Avalonia.Controls.RadioButton { Content = "Daily", GroupName = "native-radio", IsChecked = true },
-                new global::Avalonia.Controls.RadioButton { Content = "Weekly", GroupName = "native-radio" }),
+                new AntdRadio { Content = "Daily", GroupName = "native-radio", IsChecked = true },
+                new AntdRadio { Content = "Weekly", GroupName = "native-radio" }),
             "RangePicker" => NativeInline(
-                new global::Avalonia.Controls.DatePicker { SelectedDate = DateTimeOffset.Now.Date },
+                new AntdDatePicker { SelectedDate = DateTimeOffset.Now.Date },
                 new TextBlock { Text = "to", VerticalAlignment = VerticalAlignment.Center, Foreground = SecondaryTextBrush() },
-                new global::Avalonia.Controls.DatePicker { SelectedDate = DateTimeOffset.Now.Date.AddDays(7) }),
+                new AntdDatePicker { SelectedDate = DateTimeOffset.Now.Date.AddDays(7) }),
             "DescriptionItem" => NativeDescriptionItemPreview(),
             "ListItem" => new global::Avalonia.Controls.ListBox
             {
