@@ -24,6 +24,8 @@ Desktop integration preview. No NuGet.org publication has been performed.
 
 - Solid Button foregrounds are derived from the actual semantic background instead of forcing white; the original brand colors and BrushWhite resource remain unchanged.
 
+- Avalonia Select releases closed option visuals and detached flyout resources, and WPF toast timers are cleared on owner close; filtering parses display paths once per query.
+
 ### Migration notes
 
 - Existing theme-mode API remains supported. Explicit density overrides legacy Compact mode.

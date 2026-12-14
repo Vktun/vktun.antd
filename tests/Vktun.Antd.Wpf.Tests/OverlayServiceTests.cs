@@ -265,4 +265,38 @@ public sealed class OverlayServiceTests
         });
     }
 
+    [TestMethod]
+    public void Toasts_ClosingOwnerBeforeFirstShowClearsLongRunningTimers()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var window = CreateWindow(new Grid());
+            var host = OverlayHost.Attach(window);
+            var items = new List<Border>();
+            for (int i = 0; i < 100; i++)
+                items.Add(host.ShowMessage(window, "Pending " + i, MessageKind.Info, TimeSpan.FromHours(1)));
+            host.ActiveToastCount.Should().Be(100);
+            window.Close();
+            WpfTestHost.Pump();
+            host.ActiveToastCount.Should().Be(0);
+            items.Should().OnlyContain(item => item.Parent == null);
+        });
+    }
+
+    [TestMethod]
+    public void Toasts_InvalidDurationDoesNotLeaveVisualOrTimer()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var window = CreateWindow(new Grid());
+            var host = OverlayHost.Attach(window);
+            Action show = () => host.ShowMessage(window, "Invalid", MessageKind.Info, TimeSpan.FromSeconds(-1));
+            show.Should().Throw<ArgumentOutOfRangeException>();
+            host.ActiveToastCount.Should().Be(0);
+            window.Close();
+        });
+    }
+
 }

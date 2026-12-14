@@ -20,6 +20,8 @@ internal sealed class OverlayHost
     private readonly Grid _floatButtonLayer;
     private readonly Grid _modalLayer;
     private readonly Dictionary<FloatButton, ContentControl> _floatButtonHosts = [];
+    private readonly Dictionary<Border, Action> _toastCleanup = [];
+    internal int ActiveToastCount => _toastCleanup.Count;
 
     private OverlayHost(
         StackPanel messagePanel,
@@ -102,6 +104,12 @@ internal sealed class OverlayHost
 
         var host = new OverlayHost(messagePanel, notificationRightPanel, notificationLeftPanel, floatButtonLayer, modalLayer);
         root.Tag = host;
+        owner.Closed += OnOwnerClosed;
+        void OnOwnerClosed(object? sender, EventArgs e)
+        {
+            owner.Closed -= OnOwnerClosed;
+            host.ClearToasts();
+        }
         return host;
     }
 
@@ -175,6 +183,7 @@ internal sealed class OverlayHost
 
     public Border ShowMessage(Window owner, string content, MessageKind kind, TimeSpan duration)
     {
+        if (duration < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(duration));
         var item = CreateToast(owner, content, kind, width: double.NaN, showTitle: false);
         _messagePanel.Children.Add(item);
         ScheduleRemoval(item, _messagePanel, duration);
@@ -183,6 +192,7 @@ internal sealed class OverlayHost
 
     public Border ShowNotification(Window owner, NotificationRequest request)
     {
+        if (request.Duration < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(request.Duration));
         var text = string.IsNullOrWhiteSpace(request.Description)
             ? request.Title
             : $"{request.Title}{Environment.NewLine}{request.Description}";
@@ -334,19 +344,29 @@ internal sealed class OverlayHost
         return owner.Content is Grid grid ? grid.Tag as OverlayHost : null;
     }
 
-    private static void ScheduleRemoval(Border item, Panel panel, TimeSpan duration)
+    private void ClearToasts()
+    {
+        foreach (var cleanup in _toastCleanup.Values.ToArray())
+            cleanup();
+    }
+
+    private void ScheduleRemoval(Border item, Panel panel, TimeSpan duration)
     {
         var timer = new DispatcherTimer { Interval = duration };
-        timer.Tick += (_, _) =>
+        void Cleanup()
         {
+            if (!_toastCleanup.Remove(item)) return;
             timer.Stop();
+            timer.Tick -= OnTick;
+            item.Unloaded -= OnUnloaded;
             panel.Children.Remove(item);
-        };
+        }
+        void OnTick(object? sender, EventArgs e) => Cleanup();
+        void OnUnloaded(object sender, RoutedEventArgs e) => Cleanup();
 
-        // Stop the timer when the toast leaves the tree so it cannot keep the
-        // visual subtree alive after the host window has closed.
-        item.Unloaded += (_, _) => timer.Stop();
-
+        _toastCleanup.Add(item, Cleanup);
+        timer.Tick += OnTick;
+        item.Unloaded += OnUnloaded;
         timer.Start();
     }
 

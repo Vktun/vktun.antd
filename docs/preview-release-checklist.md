@@ -36,6 +36,14 @@ Run [49234893986](https://github.com/Vktun/vktun.antd/actions/runs/49234893986) 
 
 Both Windows sample executables explicitly request PerMonitorV2 DPI awareness with older Windows fallback via their application manifests; the control libraries do not change host process DPI awareness. The render matrix captures four profiles at 96/120/144/192 DPI (100/125/150/200 percent) with a fixed 640x360 DIP canvas, 16 PNGs per renderer/OS. Tests check logical control bounds, output pixel dimensions and opaque corners. WPF also tests maximize/restore caption commands. These are offscreen raster-density and native window-state checks, not actual monitor transitions or proof of text/popup/accessibility correctness at all scales. Manually verify on a real multi-monitor Windows desktop before release.
 
+Commit `9060030301b6a553d4d3949b4cee984eb25841a6`, [run 49236923295](https://github.com/Vktun/vktun.antd/actions/runs/49236923295): Windows, Linux, DPI evidence and package/API jobs all passed. This remains an offscreen output-DPI matrix, not actual multi-monitor acceptance.
+
+## Performance and lifetime regression
+
+- Avalonia Select keeps filtered snapshots current while closed without retaining or rebuilding option visuals. Reopen reconstructs current options; detach releases the flyout, named handlers and content references. Row selection membership uses a hash set; Core filtering parses the property path once per query.
+- WPF toast lifetime is tracked explicitly; owner close (including before first Show), expiry and unload stop timers, remove callbacks and remove visuals. Invalid durations are rejected before adding visuals.
+- Added deterministic counts for closed/reopened Select with 10,000 options and 100 long-duration toasts on an unshown window. These checks cover resource lifetime and avoid a fragile wall-clock or GC threshold. Open Avalonia Select still realizes all matching rows; virtualization and measured long-running heap profiles remain future work.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.

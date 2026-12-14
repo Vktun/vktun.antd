@@ -184,4 +184,46 @@ public sealed class DesktopInteractionTests
         finally { window.Close(); }
     });
 
+    [TestMethod]
+    public Task Select_ClosedPopupReleasesRowsAndDefersVisualRebuild() => HeadlessTestHost.Run(() =>
+    {
+        var source = new System.Collections.ObjectModel.ObservableCollection<string>(
+            Enumerable.Range(0, 10000).Select(i => $"Device {i:D5}"));
+        var select = new Select { ItemsSource = source, SearchText = "09999", SelectedItem = source[0] };
+        var panel = new StackPanel { Children = { select } };
+        var window = CreateWindow(panel);
+        try
+        {
+            window.Show();
+            HeadlessTestHost.Flush(window);
+            select.RealizedOptionCount.Should().Be(0);
+            for (int cycle = 0; cycle < 10; cycle++)
+            {
+                select.Open();
+                HeadlessTestHost.Flush(window);
+                select.IsDropDownOpen.Should().BeTrue();
+                select.RealizedOptionCount.Should().Be(1);
+                select.Close();
+                HeadlessTestHost.Flush(window);
+                select.RealizedOptionCount.Should().Be(0);
+                select.SearchText = "";
+                select.VisibleItems.Should().HaveCount(10000);
+                select.RealizedOptionCount.Should().Be(0);
+                select.SearchText = "09999";
+            }
+            source.Add("Device 10000");
+            select.SearchText = "10000";
+            select.VisibleItems.Should().Equal("Device 10000");
+            select.RealizedOptionCount.Should().Be(0);
+            select.Open();
+            HeadlessTestHost.Flush(window);
+            panel.Children.Remove(select);
+            HeadlessTestHost.Flush(window);
+            select.IsDropDownOpen.Should().BeFalse();
+            select.RealizedOptionCount.Should().Be(0);
+            select.SelectedItem.Should().Be(source[0]);
+        }
+        finally { window.Close(); }
+    });
+
 }

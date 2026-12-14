@@ -11,7 +11,12 @@ public static class AntdSelectLogic
     public static object? ReadPath(object? item, string? path)
     {
         if (string.IsNullOrWhiteSpace(path)) return item;
-        foreach (var segment in path.Split('.'))
+        return ReadSegments(item, path.Split('.'));
+    }
+
+    private static object? ReadSegments(object? item, string[] segments)
+    {
+        foreach (var segment in segments)
         {
             if (item is null) return null;
             item = TypeDescriptor.GetProperties(item).Find(segment, false)?.GetValue(item);
@@ -31,9 +36,17 @@ public static class AntdSelectLogic
     public static IReadOnlyList<object> Filter(IEnumerable? source, string? query, bool filterLocally, string? displayPath)
     {
         var text = query?.Trim() ?? string.Empty;
-        return Array.AsReadOnly((source?.Cast<object?>().OfType<object>() ?? Enumerable.Empty<object>())
-            .Where(item => !filterLocally || text.Length == 0 ||
-                DisplayText(item, displayPath).Contains(text, StringComparison.CurrentCultureIgnoreCase)).ToArray());
+        var items = source?.Cast<object?>().OfType<object>() ?? Enumerable.Empty<object>();
+        if (!filterLocally || text.Length == 0)
+            return Array.AsReadOnly(items.ToArray());
+
+        // Parse the display path once per query, without caching item values or
+        // type descriptors (custom descriptors and mutable DTOs remain supported).
+        var segments = string.IsNullOrWhiteSpace(displayPath) ? null : displayPath.Split('.');
+        var culture = CultureInfo.CurrentCulture;
+        return Array.AsReadOnly(items.Where(item =>
+            (Convert.ToString(segments is null ? item : ReadSegments(item, segments), culture) ?? string.Empty)
+                .Contains(text, StringComparison.CurrentCultureIgnoreCase)).ToArray());
     }
 
     /// <summary>Creates an ordered, distinct selection snapshot, independent of the option source.</summary>

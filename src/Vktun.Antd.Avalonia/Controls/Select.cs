@@ -163,6 +163,8 @@ public class Select : TemplatedControl
     private Input? _search;
     private StackPanel? _rows;
     private ScrollViewer? _scroll;
+    internal int RealizedOptionCount => _rows?.Children.Count ?? 0;
+
     private bool _updatingSearch;
     private bool _updatingSelection;
     private IDisposable? _sourceSubscription;
@@ -254,6 +256,7 @@ public class Select : TemplatedControl
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         Close();
+        ReleaseFlyout();
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -395,6 +398,7 @@ public class Select : TemplatedControl
         if (!IsDropDownOpen)
         {
             if (_flyout?.IsOpen == true) _flyout.Hide();
+            _rows?.Children.Clear();
             return;
         }
         if (!IsEffectivelyEnabled)
@@ -420,11 +424,7 @@ public class Select : TemplatedControl
         if (_flyout is not null)
             return _flyout;
         _search = new Input { Watermark = "Search" };
-        _search.TextChanged += (_, _) =>
-        {
-            if (!_updatingSearch)
-                SetCurrentValue(SearchTextProperty, _search.Text ?? string.Empty);
-        };
+        _search.TextChanged += OnSearchChanged;
         _rows = new StackPanel { Spacing = 4 };
         _scroll = new ScrollViewer { Content = _rows };
         var content = new StackPanel
@@ -434,13 +434,43 @@ public class Select : TemplatedControl
         };
         _flyout = new Flyout { Content = content, Placement = PlacementMode.Bottom, ShowMode = FlyoutShowMode.Standard };
         _flyout.FlyoutPresenterClasses.Add("antd-dropdown");
-        _flyout.Closed += (_, _) => SetCurrentValue(IsDropDownOpenProperty, false);
+        _flyout.Closed += OnFlyoutClosed;
         return _flyout;
+    }
+
+    private void OnSearchChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (!_updatingSearch && _search is not null)
+            SetCurrentValue(SearchTextProperty, _search.Text ?? string.Empty);
+    }
+
+    private void OnFlyoutClosed(object? sender, EventArgs e)
+    {
+        _rows?.Children.Clear();
+        SetCurrentValue(IsDropDownOpenProperty, false);
+    }
+
+    private void ReleaseFlyout()
+    {
+        if (_flyout is not null)
+        {
+            _flyout.Closed -= OnFlyoutClosed;
+            _flyout.Hide();
+            _flyout.Content = null;
+        }
+        if (_search is not null)
+            _search.TextChanged -= OnSearchChanged;
+        _rows?.Children.Clear();
+        _flyout = null;
+        _search = null;
+        _rows = null;
+        _scroll = null;
     }
 
     private void RefreshRows()
     {
-        if (_rows is null || _search is null || _scroll is null)
+        // The option snapshot stays current, but closed popups must not allocate visuals.
+        if (!IsDropDownOpen || _rows is null || _search is null || _scroll is null)
             return;
         _updatingSearch = true;
         try { _search.Text = SearchText ?? string.Empty; }
@@ -453,11 +483,13 @@ public class Select : TemplatedControl
             _rows.Children.Add(new TextBlock { Text = Loading ? "Loading…" : EmptyText, Margin = new Thickness(8) });
             return;
         }
+        var selected = CommittedItems.ToHashSet();
         foreach (var item in VisibleItems)
         {
+            bool isSelected = selected.Contains(item);
             var marker = new TextBlock
             {
-                Text = CommittedItems.Contains(item) ? "✓" : " ",
+                Text = isSelected ? "✓" : " ",
                 Width = 16, VerticalAlignment = VerticalAlignment.Center,
             };
             Control label = ItemTemplate is { } template
@@ -466,7 +498,7 @@ public class Select : TemplatedControl
             var row = new Button
             {
                 Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { marker, label } },
-                Type = CommittedItems.Contains(item) ? AntdButtonType.Primary : AntdButtonType.Text,
+                Type = isSelected ? AntdButtonType.Primary : AntdButtonType.Text,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 IsEnabled = !IsDisabled(item),
             };
@@ -474,7 +506,7 @@ public class Select : TemplatedControl
             {
                 CommitItem(item);
                 if (IsMultiple && ShowSearch)
-                    _search.Focus();
+                    _search?.Focus();
             };
             _rows.Children.Add(row);
         }
