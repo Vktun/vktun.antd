@@ -83,6 +83,20 @@ The managed heap plateaus after initial warm-up; working set increases by approx
 
 The next revision fixes the shared import and enables extended mode only for pull requests whose head is `integration/desktop-v2-preview`: 100 windows, 500 theme applications, 1,000 modal completions and 1,000 filters per test platform. Other branches retain the 20-window default. Schema version 2 additionally reports process private bytes, thread count, Windows handle count (null on Linux), and PR head SHA. These metrics are diagnostic, not fixed pass/fail thresholds. Compare the same runner/runtime and observe steady-state trends; prolonged native desktop acceptance remains open.
 
+### Extended soak evidence and WPF retention isolation
+
+Run [49240381476](https://github.com/Vktun/vktun.antd/actions/runs/49240381476) completed the Windows and Linux test jobs, including all three 100-window soak cases. Each case completed 500 theme applications, 1,000 modal cycles and 1,000 filters. All 21 sampling points per case reported zero surviving window weak references. [Linux JSON](https://github.com/Vktun/vktun.antd/actions/runs/49240381476/artifacts/16728228552), [Windows JSONs](https://github.com/Vktun/vktun.antd/actions/runs/49240381476/artifacts/16728169212).
+
+| Platform | GC-after bytes at 0 | GC-after bytes at 100 | Private bytes at 0 / 100 | Threads at 0 / 100 | Handles at 0 / 100 |
+| --- | ---: | ---: | --- | --- | --- |
+| Avalonia Linux | 2691872 | 2889560 | 308768768 / 320118784 | 18 / 18 | n/a |
+| Avalonia Windows | 2905008 | 3099576 | 52084736 / 48197632 | 18 / 19 | 339 / 344 |
+| WPF Windows | 9125456 | 21424400 | 62316544 / 79138816 | 28 / 29 | 557 / 578 |
+
+Avalonia shows a small post-warmup managed-memory change. WPF shows sustained growth of 12,298,944 bytes in the mixed workload, including approximately 12 KiB per modal cycle if attributed entirely to modals (attribution is **not established**). Zero surviving window references does not rule out retained child controls, tasks or framework caches. Do not certify WPF memory acceptance yet.
+
+A new RetentionIsolation test splits window-only, Select filtering, theme switching, modal and toast workloads into independent sequential batches (25 windows per workload on the integration PR, 10 otherwise). It tracks weak references to windows, roots, option controls, old token dictionaries, modal editors/tasks, hosts and toasts. The JSON artifact is uploaded with the Windows soak report. Compare each workload's post-warmup slope and per-kind survivors before changing production code. The shared process and caches make absolute cross-workload comparisons inappropriate. Actual root attribution requires follow-up and, if needed, heap snapshots on a native Windows host.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.
