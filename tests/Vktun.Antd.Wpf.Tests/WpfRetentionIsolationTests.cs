@@ -23,13 +23,27 @@ public sealed class WpfRetentionIsolationTests
         {
             InitializeThemeResources();
             var options = Enumerable.Range(0, 10000).Select(i => $"Device {i:D5}").ToArray();
+            var scenarios = new[] { "window-only", "select-filter", "theme-switch", "modal", "toast" };
+            var selectedScenario = Environment.GetEnvironmentVariable("ANTD_RETENTION_SCENARIO");
+            if (!string.IsNullOrWhiteSpace(selectedScenario))
+            {
+                if (!scenarios.Contains(selectedScenario, StringComparer.Ordinal))
+                    throw new ArgumentException($"Unknown retention scenario: {selectedScenario}");
+                scenarios = [selectedScenario];
+            }
             var cycles = Environment.GetEnvironmentVariable("ANTD_SOAK_EXTENDED") == "1" ? 25 : 10;
+            var cycleOverride = Environment.GetEnvironmentVariable("ANTD_RETENTION_CYCLES");
+            if (!string.IsNullOrWhiteSpace(cycleOverride))
+            {
+                if (!int.TryParse(cycleOverride, out cycles) || cycles < 5 || cycles > 500 || cycles % 5 != 0)
+                    throw new ArgumentException("ANTD_RETENTION_CYCLES must be a multiple of 5 between 5 and 500.");
+            }
             var samples = new List<object>();
             var watch = Stopwatch.StartNew();
             bool completed = false;
             try
             {
-                foreach (var scenario in new[] { "window-only", "select-filter", "theme-switch", "modal", "toast" })
+                foreach (var scenario in scenarios)
                 {
                     var references = new List<(string Kind, WeakReference Reference)>();
                     Capture(samples, scenario, 0, references, watch);
@@ -47,7 +61,12 @@ public sealed class WpfRetentionIsolationTests
             {
                 var report = JsonSerializer.Serialize(new
                 {
-                    schemaVersion = 1,
+                    schemaVersion = 2,
+                    scenarios,
+                    processId = Environment.ProcessId,
+                    runtime = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
+                    os = System.Runtime.InteropServices.RuntimeInformation.OSDescription,
+                    architecture = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString(),
                     sourceCommit = Environment.GetEnvironmentVariable("GITHUB_SHA"),
                     pullRequestHead = Environment.GetEnvironmentVariable("ANTD_PR_HEAD"),
                     completed,
@@ -59,7 +78,10 @@ public sealed class WpfRetentionIsolationTests
                 if (!string.IsNullOrWhiteSpace(directory))
                 {
                     Directory.CreateDirectory(directory);
-                    File.WriteAllText(Path.Combine(directory, "wpf-retention-isolation.json"), report);
+                    var name = string.IsNullOrWhiteSpace(selectedScenario)
+                        ? "wpf-retention-isolation.json"
+                        : $"wpf-retention-{selectedScenario}.json";
+                    File.WriteAllText(Path.Combine(directory, name), report);
                 }
                 Console.WriteLine(report);
             }
@@ -160,6 +182,11 @@ public sealed class WpfRetentionIsolationTests
             elapsedMs = watch.ElapsedMilliseconds,
             managedBytesAfterForcedGc = GC.GetTotalMemory(false),
             heapSizeBytes = GC.GetGCMemoryInfo().HeapSizeBytes,
+            fragmentedBytes = GC.GetGCMemoryInfo().FragmentedBytes,
+            allocatedBytes = GC.GetTotalAllocatedBytes(precise: false),
+            gen0 = GC.CollectionCount(0),
+            gen1 = GC.CollectionCount(1),
+            gen2 = GC.CollectionCount(2),
             privateBytes = process.PrivateMemorySize64,
             workingSetBytes = process.WorkingSet64,
             handleCount = process.HandleCount,

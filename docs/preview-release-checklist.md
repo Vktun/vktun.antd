@@ -97,6 +97,10 @@ Avalonia shows a small post-warmup managed-memory change. WPF shows sustained gr
 
 A new RetentionIsolation test splits window-only, Select filtering, theme switching, modal and toast workloads into independent sequential batches (25 windows per workload on the integration PR, 10 otherwise). It tracks weak references to windows, roots, option controls, old token dictionaries, modal editors/tasks, hosts and toasts. The JSON artifact is uploaded with the Windows soak report. Compare each workload's post-warmup slope and per-kind survivors before changing production code. The shared process and caches make absolute cross-workload comparisons inappropriate. Actual root attribution requires follow-up and, if needed, heap snapshots on a native Windows host.
 
+### Independent retention diagnosis
+
+The sequential isolation test still shares its process and WPF dispatcher across the five scenarios. To remove cross-scenario cache effects, run `./scripts/run-wpf-retention-isolation.ps1 -Cycles 100` on Windows. Each scenario starts a fresh dotnet testhost, writes its own JSON, and validates the scenario, completion status and expected sample count. The script builds Release once and runs only RetentionIsolation tests; normal CI remains unchanged. Schema 2 adds runtime, process ID, architecture, allocation, fragmentation and generation counts. The optional single-scenario environment variable supports focused heap profiling. All reported bytes and weak-reference survivors remain diagnostic; an actual retained-object root needs heap inspection. The first sequential Windows isolation run was still in progress when this entry was prepared, so no production-code root-cause fix is claimed.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.
