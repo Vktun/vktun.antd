@@ -125,4 +125,25 @@
     <Setter Property="Background" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
     <Setter Property="CornerRadius" Value="0" />
   </Style>
+  <!-- Rich popover uses the same elevated card tokens as dropdown menus. -->
+  <Style Selector="Border.antd-popover-surface">
+    <Setter Property="Padding" Value="12" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgElevated}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Md}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource Antd.Shadow.Popup}" />
+  </Style>
+  <Style Selector="ContentControl.antd-popover-heading">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+  </Style>
+  <Style Selector="antd|Popover">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                          ContentTemplate="{TemplateBinding ContentTemplate}" />
+      </ControlTemplate>
+    </Setter>
+  </Style>
 </Styles>

@@ -164,7 +164,7 @@ public static class CatalogControlCatalog
             Compatible("data-display", "List", "List", "Avalonia 同名 ItemsControl，保留 Layout。", ListPreview),
             Incompatible("data-display", "ListItem", "ListItem", "WPF 列表项暂未拆分；Avalonia 当前通过 List.ItemsSource 显示。"),
             Compatible("data-display", "Tooltip", "Tooltip", "Avalonia 同名控件，保留 Text 与 Content。", TooltipPreview),
-            Incompatible("data-display", "Popover", "Popover", "WPF Popover 暂未迁移；Avalonia 当前只有 Tooltip 和 Popconfirm。"),
+            Compatible("data-display", "Popover", "Popover", "支持 Click / Hover / Focus、自定义内容和浮层定位。", PopoverPreview),
             Compatible("data-display", "Table", "Table", "Avalonia 同名 ItemsControl，保留 Size。", TablePreview),
             Compatible("data-display", "Tag", "Tag", "Avalonia 同名控件，保留 Color、Checkable、Closable。", TagPreview),
             Compatible("data-display", "Timeline", "Timeline", "Avalonia 同名 ItemsControl，保留 Mode。", TimelinePreview),
@@ -488,7 +488,6 @@ public static class CatalogControlCatalog
                     new global::Avalonia.Controls.ListBoxItem { Content = "Native list item B" },
                 },
             },
-            "Popover" => NativePopoverPreview(),
             "TimelineItem" => NativeTimelineItemPreview(),
             "Message" => NativeNoticePreview("Message", "Saved successfully"),
             "Modal" => NativeModalPreview(),
@@ -622,25 +621,35 @@ public static class CatalogControlCatalog
         return grid;
     }
 
-    private static Control NativePopoverPreview()
+    private static Control PopoverPreview()
     {
-        return new Border
+        var click = new Popover
         {
-            Padding = new Thickness(12),
-            CornerRadius = new CornerRadius(8),
-            Background = SurfaceBrush(),
-            BorderBrush = BorderBrush(),
-            BorderThickness = new Thickness(1),
-            Child = new StackPanel
-            {
-                Spacing = 6,
-                Children =
-                {
-                    new TextBlock { Text = "Native popover", FontWeight = FontWeight.SemiBold, Foreground = TextBrush() },
-                    new TextBlock { Text = "Composed with Border + StackPanel.", Foreground = SecondaryTextBrush() },
-                },
-            },
+            Title = "Deployment details",
+            Trigger = AntdPopoverTrigger.Click,
+            Placement = PlacementMode.Bottom,
+            Content = new AntdButton { Content = "Click" },
         };
+        var close = new AntdButton { Content = "Close", Type = AntdButtonType.Primary };
+        close.Click += (_, _) => click.Close();
+        click.PopoverContent = new StackPanel
+        {
+            Spacing = 8,
+            Children = { new TextBlock { Text = "Version 1.0 · Ready" }, close },
+        };
+        return Inline(click,
+            new Popover
+            {
+                Title = "Hover preview", PopoverContent = "Move the pointer into this card.",
+                Content = new AntdButton { Content = "Hover" },
+                Trigger = AntdPopoverTrigger.Hover,
+            },
+            new Popover
+            {
+                Title = "Field guidance", PopoverContent = "Enter your application name.",
+                Content = new Input { Watermark = "Focus here", Width = 160 },
+                Trigger = AntdPopoverTrigger.Focus,
+            });
     }
 
     private static Control NativeTimelineItemPreview()

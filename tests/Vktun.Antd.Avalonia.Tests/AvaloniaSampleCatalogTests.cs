@@ -109,7 +109,6 @@ public sealed class AvaloniaSampleCatalogTests
             "DropdownButton",
             "DescriptionItem",
             "ListItem",
-            "Popover",
             "Message",
             "Modal",
             "Notification",
@@ -176,6 +175,14 @@ public sealed class AvaloniaSampleCatalogTests
         var entry = CatalogControlCatalog.Items.Single(item => item.Name == "RangePicker");
         entry.Status.Should().Be(CatalogSupportStatus.Compatible);
         entry.PreviewFactory!.Invoke().Should().BeOfType<RangePicker>();
+    }
+
+    [TestMethod]
+    public void Catalog_PopoverUsesActualAntdControlForAllTriggers()
+    {
+        var entry = CatalogControlCatalog.Items.Single(item => item.Name == "Popover");
+        entry.Status.Should().Be(CatalogSupportStatus.Compatible);
+        FindControlDescendants<Popover>(entry.PreviewFactory!.Invoke()).Should().HaveCount(3);
     }
 
     private static IEnumerable<T> FindControlDescendants<T>(Control root)
