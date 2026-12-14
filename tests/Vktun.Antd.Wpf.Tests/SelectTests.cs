@@ -101,4 +101,46 @@ public sealed class SelectTests
 
     public sealed record Option(string Name, bool Disabled = false);
     public sealed class Model { public IList Values { get; set; } = new ArrayList(); }
+    [TestMethod]
+    public void Select_DefaultTemplateReusesViewsWithoutMutatingOldSnapshots()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var source = new ObservableCollection<string>(Enumerable.Range(0, 10000)
+                .Select(i => $"Device {i:D5}"));
+            var select = new Select { ItemsSource = source, SelectedItem = source[0] };
+            var window = CreateWindow(select);
+            try
+            {
+                window.Show();
+                select.ApplyTemplate();
+                WpfTestHost.Pump();
+                var list = (ListBox)select.Template.FindName("PART_List", select);
+                var selection = (ItemsControl)select.Template.FindName("SelectionItems", select);
+                var optionView = list.ItemsSource;
+                var selectionView = selection.ItemsSource;
+                optionView.Should().BeSameAs(select.VisibleItemsView);
+                selectionView.Should().BeSameAs(select.CommittedItemsView);
+                var initialSnapshot = select.VisibleItems;
+                var initialSelection = select.CommittedItems;
+                for (int i = 0; i < 20; i++)
+                {
+                    select.SearchText = (9999 - i).ToString("D5");
+                    list.ItemsSource.Should().BeSameAs(optionView);
+                    list.Items.Cast<object>().Should().Equal(source[9999 - i]);
+                }
+                initialSnapshot.Cast<object>().Should().HaveCount(10000);
+                select.CommitItem(source[9999]);
+                selection.ItemsSource.Should().BeSameAs(selectionView);
+                selection.Items.Cast<object>().Should().Equal(source[9999]);
+                initialSelection.Should().Equal(source[0]);
+                select.SearchText = "10000";
+                source.Add("Device 10000");
+                list.Items.Cast<object>().Should().Equal("Device 10000");
+                select.SelectedItem.Should().Be(source[9999]);
+            }
+            finally { window.Close(); }
+        });
+    }
 }

@@ -101,6 +101,20 @@ A new RetentionIsolation test splits window-only, Select filtering, theme switch
 
 The sequential isolation test still shares its process and WPF dispatcher across the five scenarios. To remove cross-scenario cache effects, run `./scripts/run-wpf-retention-isolation.ps1 -Cycles 100` on Windows. Each scenario starts a fresh dotnet testhost, writes its own JSON, and validates the scenario, completion status and expected sample count. The script builds Release once and runs only RetentionIsolation tests; normal CI remains unchanged. Schema 2 adds runtime, process ID, architecture, allocation, fragmentation and generation counts. The optional single-scenario environment variable supports focused heap profiling. All reported bytes and weak-reference survivors remain diagnostic; an actual retained-object root needs heap inspection. The first sequential Windows isolation run was still in progress when this entry was prepared, so no production-code root-cause fix is claimed.
 
+### WPF retention hotspot: Select filtering
+
+Run [49241218318](https://github.com/Vktun/vktun.antd/actions/runs/49241218318) completed both platform test jobs and the five-scenario WPF isolation report. [Windows diagnostic archive](https://github.com/Vktun/vktun.antd/actions/runs/49241218318/artifacts/16729891013).
+
+| Workload | GC-after bytes, 0 | GC-after bytes, 25 | Delta bytes |
+| --- | ---: | ---: | ---: |
+| Window only | 26,281,472 | 26,201,160 | -80,312 |
+| Select filtering | 26,207,488 | 29,283,112 | +3,075,624 |
+| Theme switching | 29,138,432 | 29,156,912 | +18,480 |
+| Modal | 29,140,744 | 29,224,768 | +84,024 |
+| Toast | 29,208,688 | 29,198,968 | -9,720 |
+
+All tracked weak references were collected, including 125 previous token dictionaries, 250 completed modal tasks and 25 Select instances. Growth is concentrated in Select filtering (approximately 120 KiB per window after warmup), not the other scenarios. This identifies a workload, not a GC root. The WPF default template previously bound a different enumerable snapshot on every filter/selection update, potentially creating new WPF collection views. The new default template binds two stable per-control ListCollectionViews backed by resettable observable lists. Existing VisibleItems and CommittedItems snapshots and their dependency properties are preserved. New additive view properties are intended for templates. Regression tests check view identity, actual item updates, historical snapshot independence and selection preservation. Rerun the same soak and independent scenario measurements before concluding the retained memory is fixed.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.

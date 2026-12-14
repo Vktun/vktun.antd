@@ -1,5 +1,8 @@
 using System.Collections;
 using System.Collections.Specialized;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Data;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -26,6 +29,8 @@ public class Select : Control
     private UIElement? _popupRoot;
     private INotifyCollectionChanged? _sourceChanges;
     private INotifyCollectionChanged? _selectionChanges;
+    private SnapshotView? _visibleView;
+    private SnapshotView? _committedView;
 
     static Select() => DefaultStyleKeyProperty.OverrideMetadata(typeof(Select),
         new FrameworkPropertyMetadata(typeof(Select)));
@@ -252,6 +257,42 @@ public class Select : Control
     /// <summary>Gets committed selections independent of filtered options.</summary>
     public IReadOnlyList<object> CommittedItems => (IReadOnlyList<object>)GetValue(CommittedItemsProperty);
 
+    /// <summary>Stable collection view for option-list templates; the public VisibleItems snapshot remains independent.</summary>
+    public ICollectionView VisibleItemsView => (_visibleView ??= new SnapshotView(VisibleItems.Cast<object>())).View;
+
+    /// <summary>Stable collection view for selected-item templates; CommittedItems remains an independent snapshot.</summary>
+    public ICollectionView CommittedItemsView => (_committedView ??= new SnapshotView(CommittedItems)).View;
+
+    // A fresh enumerable per query would make the ItemsControl acquire another
+    // default CollectionView. Keep one view per template source, reset only its
+    // items, and preserve the existing snapshot dependency-property contract.
+    private sealed class SnapshotView
+    {
+        private readonly ResettableItems _items = new();
+        public ListCollectionView View { get; }
+
+        public SnapshotView(IEnumerable<object> initial)
+        {
+            _items.Replace(initial);
+            View = new ListCollectionView(_items);
+        }
+
+        public void Replace(IEnumerable<object> values) => _items.Replace(values);
+    }
+
+    private sealed class ResettableItems : ObservableCollection<object>
+    {
+        public void Replace(IEnumerable<object> values)
+        {
+            CheckReentrancy();
+            Items.Clear();
+            foreach (var value in values) Items.Add(value);
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+            OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
+            OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        }
+    }
+
     private static void OnFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var select = (Select)d;
@@ -283,11 +324,19 @@ public class Select : Control
     private void OnSourceChanged(object? sender, NotifyCollectionChangedEventArgs e) => RefreshOptions();
     private void OnCollectionSelectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => RefreshSelection();
 
-    private void RefreshOptions() =>
-        SetValue(VisibleItemsPropertyKey, AntdSelectLogic.Filter(ItemsSource, SearchText, FilterLocally, DisplayMemberPath));
+    private void RefreshOptions()
+    {
+        var snapshot = AntdSelectLogic.Filter(ItemsSource, SearchText, FilterLocally, DisplayMemberPath);
+        SetValue(VisibleItemsPropertyKey, snapshot);
+        _visibleView?.Replace(snapshot);
+    }
 
-    private void RefreshSelection() =>
-        SetValue(CommittedItemsPropertyKey, AntdSelectLogic.Snapshot(IsMultiple, SelectedItem, SelectedItems));
+    private void RefreshSelection()
+    {
+        var snapshot = AntdSelectLogic.Snapshot(IsMultiple, SelectedItem, SelectedItems);
+        SetValue(CommittedItemsPropertyKey, snapshot);
+        _committedView?.Replace(snapshot);
+    }
 
     internal static string GetDisplayText(object item, string? path) =>
         AntdSelectLogic.DisplayText(item, path);
