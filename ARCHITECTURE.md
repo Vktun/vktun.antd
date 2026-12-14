@@ -40,6 +40,7 @@ vktun.antd/
 - AntdColor: RGB color with parsing utilities
 - AntdColorMath: Color blending, opacity operations
 - AntdValidation: Shared synchronous required/length/pattern validation
+- AntdSelectLogic: Shared display member paths, local filtering, option validation and selection snapshots
 - AntdGridLayout: Shared breakpoint resolution, line partitioning and horizontal track geometry (Legacy / Responsive)
 - AntdResourceKeys: String constants for resource lookup
 - AntdEnums: Shared enumerations (ButtonType, Status, ControlSize, etc.)

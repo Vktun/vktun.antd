@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Specialized;
-using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -172,9 +171,10 @@ public class Select : TemplatedControl
     /// <summary>Commits an available enabled item; toggles it in multiple mode.</summary>
     public void CommitItem(object? item)
     {
-        if (item is null || Loading || !IsEffectivelyEnabled ||
-            IsDisabled(item) || !(ItemsSource?.Cast<object?>().Contains(item) ?? false))
+        if (Loading || !IsEffectivelyEnabled ||
+            !AntdSelectLogic.TryResolveOption(ItemsSource, item, DisabledMemberPath, out var resolved))
             return;
+        item = resolved!;
 
         if (!IsMultiple)
         {
@@ -184,10 +184,7 @@ public class Select : TemplatedControl
             return;
         }
 
-        if (CommittedItems.Contains(item))
-            RemoveItem(item);
-        else
-            ChangeMultiple(values => values.Add(item));
+        ChangeMultiple(values => AntdSelectLogic.Toggle(values, item));
     }
 
     /// <summary>Removes a committed item, even if it is absent from filtered options.</summary>
@@ -203,11 +200,7 @@ public class Select : TemplatedControl
         }
 
         if (CommittedItems.Contains(item))
-            ChangeMultiple(values =>
-            {
-                while (values.Contains(item))
-                    values.Remove(item);
-            });
+            ChangeMultiple(values => AntdSelectLogic.Remove(values, item));
     }
 
     /// <summary>Clears the active selection while preserving mutable bound collections.</summary>
@@ -344,11 +337,9 @@ public class Select : TemplatedControl
     {
         if (_updatingSelection)
             return;
-        var next = IsMultiple
-            ? SelectedItems?.Cast<object?>().OfType<object>().Distinct().ToArray() ?? Array.Empty<object>()
-            : SelectedItem is { } item ? new[] { item } : Array.Empty<object>();
+        var next = AntdSelectLogic.Snapshot(IsMultiple, SelectedItem, SelectedItems);
         bool changed = !CommittedItems.SequenceEqual(next);
-        CommittedItems = Array.AsReadOnly(next);
+        CommittedItems = next;
         RefreshPresentation();
         RefreshRows();
         if (changed)
@@ -357,30 +348,13 @@ public class Select : TemplatedControl
 
     private void RefreshOptions()
     {
-        var query = SearchText?.Trim() ?? string.Empty;
-        VisibleItems = Array.AsReadOnly((ItemsSource?.Cast<object?>().OfType<object>() ?? Enumerable.Empty<object>())
-            .Where(item => !FilterLocally || query.Length == 0 ||
-                DisplayText(item).Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToArray());
+        VisibleItems = AntdSelectLogic.Filter(ItemsSource, SearchText, FilterLocally, DisplayMemberPath);
         RefreshRows();
     }
 
-    private string DisplayText(object item) =>
-        Convert.ToString(ReadPath(item, DisplayMemberPath), System.Globalization.CultureInfo.CurrentCulture) ?? string.Empty;
+    private string DisplayText(object item) => AntdSelectLogic.DisplayText(item, DisplayMemberPath);
 
-    private bool IsDisabled(object item) =>
-        !string.IsNullOrWhiteSpace(DisabledMemberPath) && ReadPath(item, DisabledMemberPath) is true;
-
-    private static object? ReadPath(object? item, string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path))
-            return item;
-        foreach (var segment in path.Split('.'))
-        {
-            if (item is null) return null;
-            item = TypeDescriptor.GetProperties(item).Find(segment, false)?.GetValue(item);
-        }
-        return item;
-    }
+    private bool IsDisabled(object item) => AntdSelectLogic.IsDisabled(item, DisabledMemberPath);
 
     private void RefreshPresentation()
     {
