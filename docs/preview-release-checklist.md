@@ -16,6 +16,11 @@ Target: 2.0.0-preview.1 (unreleased). Integration PR #14.
 
 Commit `52605843f68fdd21e55f33f3c4eafbd5b9cb41ba`, [run 49223750042](https://github.com/Vktun/vktun.antd/actions/runs/49223750042): Windows 273/273, Linux 188/188; three packages and symbols verified, two isolated C# consumers compiled. [Preview artifact](https://github.com/Vktun/vktun.antd/actions/runs/49223750042/artifacts/16722486538) expires 2026-12-28. Five test-only build warnings were identified; the next commit addresses those warnings and strengthens the package gates. The new markup, hash and API-baseline checks require their own successful run.
 
+## Additional regression gates
+
+- [ ] Reuse the same modal editor through 25 open/close cycles on both frameworks; verify parent release, preserved editor state and completed tasks.
+- [ ] Avalonia Select: repeated filtering of 10,000 options, preserving the bound typed collection and committed selection. Timing is diagnostic, not a latency guarantee. This is not an Avalonia visual virtualization test.
+
 ## Manual acceptance (not yet completed)
 
 - [ ] Launch WPF and Avalonia samples; inspect actual rendering for all four formal profiles.

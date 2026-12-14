@@ -84,4 +84,29 @@ public sealed class SelectTests
         select.ClearSelection();
         form.Validate().Should().BeFalse();
     }
+    [TestMethod]
+    public void Select_TenThousandOptionsRetainsSelectionAcrossRepeatedFiltering()
+    {
+        var source = new ObservableCollection<string>(Enumerable.Range(0, 10000)
+            .Select(i => $"Device {i:D5}"));
+        var values = new ObservableCollection<string>();
+        var select = new Select { ItemsSource = source, IsMultiple = true, SelectedItems = values };
+        select.CommitItem(source[0]);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 9990; i < 10000; i++)
+        {
+            select.SearchText = i.ToString("D5");
+            select.VisibleItems.Should().Equal(source[i]);
+            select.CommitItem(source[i]);
+        }
+        select.SearchText = "missing";
+        select.VisibleItems.Should().BeEmpty();
+        select.CommittedItems.Should().HaveCount(11);
+        select.SelectedItems.Should().BeSameAs(values);
+        source.Add("missing device");
+        select.VisibleItems.Should().Equal("missing device");
+        select.CommittedItems.Should().HaveCount(11);
+        System.Diagnostics.Trace.WriteLine($"Avalonia Select repeated 10k filtering: {watch.ElapsedMilliseconds} ms");
+    }
+
 }

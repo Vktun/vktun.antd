@@ -237,4 +237,32 @@ public sealed class OverlayServiceTests
             window.Close();
         });
     }
+    [TestMethod]
+    public void Modal_ReusesEditorAcrossRepeatedCancellation()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var window = CreateWindow(new Grid());
+            var editor = new Input { Text = "Preserved" };
+            try
+            {
+                window.Show();
+                for (int cycle = 0; cycle < 25; cycle++)
+                {
+                    using var source = new System.Threading.CancellationTokenSource();
+                    var task = new ModalService().ShowAsync(window,
+                        new ModalRequest { Title = "Edit", Content = editor }, source.Token);
+                    source.Cancel();
+                    WpfTestHost.Pump();
+                    task.IsCompletedSuccessfully.Should().BeTrue();
+                    task.Result.Should().BeNull();
+                    editor.Parent.Should().BeNull();
+                }
+                editor.Text.Should().Be("Preserved");
+            }
+            finally { window.Close(); }
+        });
+    }
+
 }

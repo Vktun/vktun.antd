@@ -20,6 +20,8 @@ Desktop integration preview. No NuGet.org publication has been performed.
 - Avalonia overlay host lifetime follows its root panel; transient state is cleaned on detach.
 - CI covers stacked pull requests and builds/verifies preview packages after tests; independent C# and markup consumers, package hashes and baseline API comparison are release gates.
 
+- WPF and Avalonia overlay modals release the caller-owned content on completion, allowing an editor instance to be reused. Added repeated-modal and 10,000-option Avalonia regression coverage.
+
 ### Migration notes
 
 - Existing theme-mode API remains supported. Explicit density overrides legacy Compact mode.

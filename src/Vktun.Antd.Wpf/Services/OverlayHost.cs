@@ -229,6 +229,7 @@ internal sealed class OverlayHost
             Gap = 8d,
         };
 
+        StackPanel? contentHost = null;
         void Close(bool? result)
         {
             if (completionSource.Task.IsCompleted)
@@ -246,6 +247,8 @@ internal sealed class OverlayHost
             }
 
             _modalLayer.Children.Remove(layer);
+            contentHost?.Children.Remove(content);
+            contentHost = null;
             _modalLayer.Visibility = _modalLayer.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             _modalLayer.IsHitTestVisible = _modalLayer.Children.Count > 0;
             completionSource.TrySetResult(result);
@@ -274,6 +277,7 @@ internal sealed class OverlayHost
         footer.Children.Add(okButton);
 
         var stack = new StackPanel();
+        contentHost = stack;
         stack.Children.Add(titleText);
         stack.Children.Add(content);
         stack.Children.Add(new Border { Height = 20d, Background = Brushes.Transparent });

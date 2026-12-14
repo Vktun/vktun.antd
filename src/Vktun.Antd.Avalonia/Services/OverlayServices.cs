@@ -241,11 +241,7 @@ public sealed class OverlayHost : Decorator
         _timers.Clear();
 
         foreach (var modal in _modals.ToArray())
-        {
-            modal.Completion.TrySetResult(false);
-        }
-
-        _modals.Clear();
+            CloseModal(modal, false);
         _modalLayer.Children.Clear();
         _modalLayer.IsVisible = false;
         _messagePanel.Children.Clear();
@@ -266,6 +262,7 @@ public sealed class OverlayHost : Decorator
             _modalLayer.Children.Remove(layer);
         }
 
+        entry.ReleaseContent();
         _modalLayer.IsVisible = _modals.Count > 0;
         Items.Remove(entry.Request);
         entry.Completion.TrySetResult(result);
@@ -364,6 +361,8 @@ public sealed class OverlayHost : Decorator
         }
 
         entry.Layer = layer;
+        entry.ContentHost = stack;
+        entry.Content = content;
         return layer;
     }
 
@@ -460,6 +459,19 @@ internal sealed class ModalEntry(ModalRequest request, TaskCompletionSource<bool
     public TaskCompletionSource<bool> Completion { get; } = completion;
 
     public Grid? Layer { get; set; }
+
+    public StackPanel? ContentHost { get; set; }
+
+    public Control? Content { get; set; }
+
+    public void ReleaseContent()
+    {
+        if (ContentHost is { } host && Content is { } content)
+            host.Children.Remove(content);
+        ContentHost = null;
+        Content = null;
+        Layer = null;
+    }
 }
 
 /// <summary>

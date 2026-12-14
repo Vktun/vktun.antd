@@ -144,4 +144,44 @@ public sealed class DesktopInteractionTests
         }
         finally { window.Close(); }
     });
+    [TestMethod]
+    public Task Modal_ReusesEditorAcrossRepeatedCloseAndHostDetach() => HeadlessTestHost.Run(() =>
+    {
+        var root = new global::Avalonia.Controls.Grid();
+        var window = CreateWindow(root);
+        var editor = new Input { Text = "Preserved" };
+        try
+        {
+            window.Show();
+            HeadlessTestHost.Flush(window);
+            var host = OverlayHost.Attach(root);
+            for (int cycle = 0; cycle < 25; cycle++)
+            {
+                var task = host.ShowModalAsync(new ModalRequest { Title = "Edit", Content = editor });
+                HeadlessTestHost.Flush(window);
+                host.Items.Should().HaveCount(1);
+                host.CloseLatestModal(true);
+                task.IsCompletedSuccessfully.Should().BeTrue();
+                task.Result.Should().BeTrue();
+                editor.Parent.Should().BeNull();
+                host.Items.Should().BeEmpty();
+            }
+
+            var pending = host.ShowModalAsync(new ModalRequest { Title = "Edit", Content = editor });
+            host.ClearTransient();
+            pending.Result.Should().BeFalse();
+            editor.Parent.Should().BeNull();
+
+            var detached = host.ShowModalAsync(new ModalRequest { Title = "Edit", Content = editor });
+            window.Content = new StackPanel();
+            HeadlessTestHost.Flush(window);
+            detached.IsCompletedSuccessfully.Should().BeTrue();
+            detached.Result.Should().BeFalse();
+            host.Items.Should().BeEmpty();
+            editor.Parent.Should().BeNull();
+            editor.Text.Should().Be("Preserved");
+        }
+        finally { window.Close(); }
+    });
+
 }
