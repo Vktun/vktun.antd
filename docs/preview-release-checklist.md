@@ -193,6 +193,10 @@ Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes
 
 A separate post-API-verification CI step prepares a local-only pilot handoff using the reviewed checkout SHA and version. The script verifies all six package files before and after copying, rejects existing destinations, writes a portable local feed configuration and includes the verification script and [pilot runbook](preview-pilot-runbook.md). No downstream project, user-level NuGet configuration, ordinary cache or production source is mutated. The synthetic pilot is already automated; the real application acceptance table and rollback rehearsal must be completed by the downstream owner. The new handoff step requires fresh CI evidence.
 
+### Handoff portability gate
+
+Run [49271497120](https://github.com/Vktun/vktun.antd/actions/runs/49271497120) passed all jobs after the Node.js 24 build-action upgrades. The first handoff run [49272153085](https://github.com/Vktun/vktun.antd/actions/runs/49272153085) passed both platform jobs; its package job was still running when this follow-up was prepared. Before uploading the handoff, the new test script checks exact directory contents and metadata, rejects mismatched SHA, tampered package and existing destination without touching the original, relocates the feed to a path containing spaces, and restores/builds an external Core consumer using a fresh isolated cache. It compares the restored nupkg hash to the distributed file. The existing independent WPF/Avalonia runtime pilots still cover packaged UI. New gate execution is pending; actual downstream application and native desktop acceptance remain open.
+
 ## Publish (requires separate approval)
 
 Review and merge integration PR #14 after gates; retire overlapping PRs only after confirming they are included. Inspect artifact contents, select version/tag, create GitHub release, then publish Core before platform packages to NuGet.org. Do not configure automatic push or commit credentials. Verify package availability and downstream restore after publication.

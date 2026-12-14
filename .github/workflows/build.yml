@@ -156,6 +156,12 @@ jobs:
           [xml]$props = Get-Content Directory.Build.props -Raw
           $version = [string]$props.Project.PropertyGroup.Version
           ./scripts/prepare-preview-pilot.ps1 -PackageDirectory artifacts/preview-packages -Version $version -SourceCommit $env:GITHUB_SHA -OutputDirectory artifacts/preview-pilot-handoff
+      - name: Verify portable handoff and rejection paths
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content Directory.Build.props -Raw
+          $version = [string]$props.Project.PropertyGroup.Version
+          ./scripts/test-preview-pilot.ps1 -HandoffDirectory artifacts/preview-pilot-handoff -Version $version -SourceCommit $env:GITHUB_SHA
       - name: Upload local preview pilot handoff
         uses: actions/upload-artifact@v6
         with:
