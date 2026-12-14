@@ -537,8 +537,8 @@ public class Select : TemplatedControl
             _presentedPath = DisplayMemberPath;
             // Only containers in the viewport get a visual. Non-recycling
             // row content prevents a recycled container retaining stale item data.
-            _rows.ItemTemplate = new FuncDataTemplate<OptionEntry>((entry, _) =>
-                new OptionRow(entry.Value, DisplayText(entry.Value), ItemTemplate,
+            _rows.ItemTemplate = new FuncDataTemplate<OptionEntry?>((entry, _) =>
+                entry is null ? null : new OptionRow(entry.Value, DisplayText(entry.Value), ItemTemplate,
                     _committedLookup.Contains(entry.Value)), supportsRecycling: false);
         }
         if (!ReferenceEquals(_presentedItems, VisibleItems))
@@ -557,7 +557,8 @@ public class Select : TemplatedControl
 
     private void OnContainerPrepared(object? sender, ContainerPreparedEventArgs e)
     {
-        if (_rows?.ItemsView[e.Index] is OptionEntry entry)
+        if (_rows is { } list && e.Index >= 0 && e.Index < list.ItemCount &&
+            list.ItemsView[e.Index] is OptionEntry entry)
             e.Container.IsEnabled = !IsDisabled(entry.Value);
     }
 

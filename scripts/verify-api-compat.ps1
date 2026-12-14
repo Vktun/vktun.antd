@@ -45,8 +45,27 @@ try {
     if ($failed.Count -gt 0) { throw "API compatibility review required: $($failed -join ', ')" }
     Write-Host 'API compatibility checks passed for all three packages.'
 } finally {
-    & dotnet build-server shutdown | Out-Host
-    if (Test-Path $baseline) { & git -C $root worktree remove --force $baseline | Out-Host }
-    try { Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction Stop }
-    catch { Write-Warning "Temporary API directory retained: $temp" }
+    # Cleanup must not overwrite a successful comparison or mask its original error.
+    # Windows build services can retain files briefly after shutdown.
+    $previousNativePreference = $PSNativeCommandUseErrorActionPreference
+    $PSNativeCommandUseErrorActionPreference = $false
+    try {
+        & dotnet build-server shutdown | Out-Host
+        if (Test-Path -LiteralPath $baseline) {
+            $removed = $false
+            for ($attempt = 1; $attempt -le 3; $attempt++) {
+                & git -C $root worktree remove --force $baseline 2>&1 | Out-Host
+                if ($LASTEXITCODE -eq 0) { $removed = $true; break }
+                Start-Sleep -Milliseconds (250 * $attempt)
+            }
+            if (!$removed) { Write-Warning "Baseline worktree cleanup incomplete: $baseline" }
+        }
+        try { Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction Stop }
+        catch { Write-Warning "Temporary API directory retained: $temp ($($_.Exception.Message))" }
+    } catch { Write-Warning "API cleanup failed: $($_.Exception.Message)" }
+    finally {
+        $PSNativeCommandUseErrorActionPreference = $previousNativePreference
+        # A native cleanup exit code must not become the script's result.
+        $global:LASTEXITCODE = 0
+    }
 }

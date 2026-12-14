@@ -109,4 +109,34 @@ public sealed class SelectTests
         System.Diagnostics.Trace.WriteLine($"Avalonia Select repeated 10k filtering: {watch.ElapsedMilliseconds} ms");
     }
 
+    [TestMethod]
+    public void Select_ExternalCollectionsDoNotRootDiscardedControls()
+    {
+        var source = new ObservableCollection<string> { "A", "B" };
+        var values = new ObservableCollection<string> { "A" };
+        var references = Enumerable.Range(0, 25)
+            .Select(_ => CreateDiscardedSelect(source, values)).ToArray();
+
+        for (int cycle = 0; cycle < 3; cycle++)
+        {
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
+            GC.WaitForPendingFinalizers();
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
+        }
+        references.Count(reference => reference.IsAlive).Should().Be(0,
+            "long-lived bound collections must not hold discarded controls");
+        // Exercise dead weak listeners, then keep both collections alive until after collection.
+        source.Add("C");
+        values.Add("B");
+        GC.KeepAlive(source);
+        GC.KeepAlive(values);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference CreateDiscardedSelect(ObservableCollection<string> source, ObservableCollection<string> values)
+    {
+        var select = new Select { ItemsSource = source, IsMultiple = true, SelectedItems = values };
+        select.SearchText = "A";
+        return new WeakReference(select);
+    }
 }
