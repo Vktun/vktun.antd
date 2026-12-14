@@ -585,7 +585,7 @@ public sealed class AvaloniaControlsTests
 
         var lightBlue = light[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)]
             .Should().BeAssignableTo<ISolidColorBrush>().Subject;
-        var darkBlue = dark[AntdTagPresets.ForegroundKey(AntdTagColor.Blue)]
+        var darkBlue = dark[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)]
             .Should().BeAssignableTo<ISolidColorBrush>().Subject;
         (lightBlue.Color.R + lightBlue.Color.G + lightBlue.Color.B)
             .Should()
