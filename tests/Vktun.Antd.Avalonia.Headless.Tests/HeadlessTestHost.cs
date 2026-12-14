@@ -23,13 +23,29 @@ public sealed class TestApplication : Application
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = true });
 }
 
+/// <summary>Skia-backed offscreen rendering for visual evidence, separate from fast input tests.</summary>
+public sealed class RenderTestApplication : Application
+{
+    public override void Initialize()
+    {
+        Styles.Add(new FluentTheme());
+        Styles.Add(new AntdTheme());
+        Resources.MergedDictionaries.Add(new AntdThemeResources());
+    }
+
+    public static AppBuilder BuildAvaloniaApp() =>
+        AppBuilder.Configure<RenderTestApplication>()
+            .UseSkia()
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+}
+
 internal static class HeadlessTestHost
 {
-    public static Task Run(Action action) => Task.Run(() =>
+    public static Task Run(Action action, Type? applicationType = null) => Task.Run(() =>
     {
         // Dispose on the caller worker, not on the headless dispatcher that
         // completes Dispatch. Dispose joins the dispatcher task.
-        using var session = HeadlessUnitTestSession.StartNew(typeof(TestApplication));
+        using var session = HeadlessUnitTestSession.StartNew(applicationType ?? typeof(TestApplication));
         session.Dispatch(action, CancellationToken.None).GetAwaiter().GetResult();
     });
 

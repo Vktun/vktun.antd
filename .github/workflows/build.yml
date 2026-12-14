@@ -25,7 +25,17 @@ jobs:
         run: dotnet build Vktun.Antd.slnx --no-restore
 
       - name: Test
+        env:
+          ANTD_VISUAL_ARTIFACTS: ${{ github.workspace }}/artifacts/visual-evidence
         run: dotnet test Vktun.Antd.slnx --no-build
+      - name: Upload Windows theme renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vktun-antd-visual-windows
+          path: artifacts/visual-evidence/**/*.png
+          if-no-files-found: warn
+          retention-days: 14
 
   linux:
     name: test (linux, core + avalonia)
@@ -46,7 +56,17 @@ jobs:
         run: dotnet test tests/Vktun.Antd.Avalonia.Tests/Vktun.Antd.Avalonia.Tests.csproj
 
       - name: Test Avalonia Headless UI
+        env:
+          ANTD_VISUAL_ARTIFACTS: ${{ github.workspace }}/artifacts/visual-evidence
         run: dotnet test tests/Vktun.Antd.Avalonia.Headless.Tests/Vktun.Antd.Avalonia.Headless.Tests.csproj
+      - name: Upload Linux theme renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vktun-antd-visual-linux
+          path: artifacts/visual-evidence/**/*.png
+          if-no-files-found: warn
+          retention-days: 14
 
   package:
     name: pack & verify preview packages

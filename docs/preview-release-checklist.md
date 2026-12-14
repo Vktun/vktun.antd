@@ -20,6 +20,12 @@ Commit `9b960bf867f23e70540d61341d6a2ff59401d325`, [run 49225006263](https://git
 
 Commit `90d9ba230d4e03dcdb4efddab9b1119ff6ae8a03`, [run 49225452160](https://github.com/Vktun/vktun.antd/actions/runs/49225452160): Windows 276/276 with zero build warnings/errors; Linux 190/190. All three package framework/dependency checks and both isolated C#/markup consumers passed. The final manifest generation failed because a previously XML-constrained PowerShell variable was reused for the JSON ordered dictionary. The next commit separates these variables, rejects stale manifests and verifies the persisted manifest against the six expected package files and checkout SHA before API comparison. API validation was skipped and remains pending.
 
+Commit `d2f86b6f229c352a993aa7b78be79780184673ca`, [run 49230377975](https://github.com/Vktun/vktun.antd/actions/runs/49230377975): all automated gates passed (Windows 276/276, Linux 190/190, zero Windows warnings/errors, both independent markup consumers, six SHA-256 checks, three ApiCompat checks without breaking changes). PR checkout merge SHA recorded by the manifest: `3ac0582f33c1326758c60d4aa9531be0c83eb5bc`. [Packages](https://github.com/Vktun/vktun.antd/actions/runs/49230377975/artifacts/16723754989) and [API reports](https://github.com/Vktun/vktun.antd/actions/runs/49230377975/artifacts/16724188199) expire 2026-12-28. New commits still require final-commit CI.
+
+## Visual evidence
+
+The new theme render tests use actual WPF RenderTargetBitmap and Avalonia Skia RenderTargetBitmap to generate a 640x360 PNG per formal profile. CI uploads Windows and Linux visual artifacts. Tests assert nonempty output, distinct profile image hashes and basic template/layout availability. This is visual evidence collection, not a pixel-diff baseline or complete visual acceptance. Review the files manually before release; native DPI/multi-monitor and accessibility tests remain outstanding.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.

@@ -1,0 +1,82 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using FluentAssertions;
+using static Vktun.Antd.Wpf.Tests.WpfTestHelpers;
+
+namespace Vktun.Antd.Wpf.Tests;
+
+[TestClass]
+public sealed class ThemeVisualEvidenceTests
+{
+    [TestMethod]
+    public void FourProfiles_RenderActualControlsToPng()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var directory = Environment.GetEnvironmentVariable("ANTD_VISUAL_ARTIFACTS");
+            var temporary = string.IsNullOrWhiteSpace(directory);
+            directory = temporary ? System.IO.Path.Combine(System.IO.Path.GetTempPath(), "antd-visual-" + Guid.NewGuid().ToString("N"))
+                : System.IO.Path.Combine(directory!, "wpf");
+            System.IO.Directory.CreateDirectory(directory);
+            var hashes = new HashSet<string>();
+            try
+            {
+                foreach (var (name, profile) in new[]
+                {
+                    ("Enterprise", AntdDesktopThemes.Enterprise),
+                    ("IndustrialDark", AntdDesktopThemes.IndustrialDark),
+                    ("ModernFluent", AntdDesktopThemes.ModernFluent),
+                    ("Minimal", AntdDesktopThemes.Minimal),
+                })
+                {
+                    AntdThemeManager.Current.Apply(Application.Current!, profile);
+                    var button = new Button { Content = "Save configuration", Type = AntdButtonType.Primary };
+                    var input = new Input { Text = "Circulation pump" };
+                    var select = new Select { ItemsSource = new[] { "Online", "Offline" }, SelectedItem = "Online" };
+                    var form = new Form { Layout = AntdFormLayout.Vertical, Items =
+                    {
+                        new FormItem { Label = "Device name", Content = input, Required = true },
+                        new FormItem { Label = "Status", Content = select },
+                    } };
+                    var stack = new StackPanel { Children =
+                    {
+                        new TypographyTitle { Text = "Device configuration", Level = 2, Margin = new Thickness(0,0,0,12) },
+                        form, button,
+                    } };
+                    var root = new Border
+                    {
+                        Width = 640, Height = 360, Padding = new Thickness(24),
+                        Background = (Brush)Application.Current!.Resources[AntdResourceKeys.BrushBgLayout],
+                        Child = stack,
+                    };
+                    var window = CreateWindow(root, width: 680, height: 420);
+                    try
+                    {
+                        window.Show();
+                        root.UpdateLayout();
+                        WpfTestHost.Pump();
+                        button.Template.Should().NotBeNull();
+                        input.Template.Should().NotBeNull();
+                        select.Template.Should().NotBeNull();
+                        button.ActualWidth.Should().BeGreaterThan(0);
+                        input.ActualHeight.Should().BeGreaterThan(0);
+                        var bitmap = new RenderTargetBitmap(640, 360, 96, 96, PixelFormats.Pbgra32);
+                        bitmap.Render(root);
+                        var encoder = new PngBitmapEncoder();
+                        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                        var path = System.IO.Path.Combine(directory, name + ".png");
+                        using (var stream = System.IO.File.Create(path)) encoder.Save(stream);
+                        new System.IO.FileInfo(path).Length.Should().BeGreaterThan(1000);
+                        hashes.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.IO.File.ReadAllBytes(path))));
+                    }
+                    finally { window.Close(); }
+                }
+                hashes.Should().HaveCount(4);
+            }
+            finally { if (temporary) System.IO.Directory.Delete(directory, recursive: true); }
+        });
+    }
+}
