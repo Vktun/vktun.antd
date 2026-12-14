@@ -174,7 +174,7 @@ Popover 支持 Click / Hover / Focus、自定义标题与内容、Placement、�
 </antd:Popover>
 ```
 
-Row / Col 提供 24 列容器级响应式布局。Gutter 是水平间距，RowGutter 是换行间距，Wrap 默认开启。响应式断点按 Row 实际可用宽度计算（Xs=0、Sm=576、Md=768、Lg=992、Xl=1200、Xxl=1600，单位 DIP），从较小断点向较大断点继承。Span 为 1–24，响应式 Span=0 表示继承；响应式 Offset=-1 表示继承，0 表示明确取消偏移。与现有 WPF 实现的断点回退规则不同，本次未改动 WPF 行为。Wrap=false 允许超出 24 列预算而溢出；使用有限宽度容器获得响应式效果。
+Row / Col 提供 24 列容器级响应式布局。Gutter 是水平间距，RowGutter 是换行间距，Wrap 默认开启。响应式断点按 Row 实际可用宽度计算（Xs=0、Sm=576、Md=768、Lg=992、Xl=1200、Xxl=1600，单位 DIP），从较小断点向较大断点继承。Span 为 1–24，响应式 Span=0 表示继承；响应式 Offset=-1 表示继承，0 表示明确取消偏移。WPF 与 Avalonia 共用 Core 的栅格计算。Avalonia 默认 LayoutMode=Responsive，WPF 默认 LayoutMode=Legacy（保留原断点和每行间距规则）；WPF 新页面可设置 LayoutMode=Responsive，获得跨行一致轨道与移动优先继承。WPF 响应式 Offset 的显式 0 重置偏移，未设置则继承；Avalonia 使用 -1 表示继承。Wrap=false 允许超出 24 列预算而溢出；使用有限宽度容器获得响应式效果。
 
 ```xml
 <antd:Row Gutter="16" RowGutter="12" Align="Stretch">

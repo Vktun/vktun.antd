@@ -105,44 +105,7 @@ public class Col : ContentControl
     public int XxlOffset { get => GetValue(XxlOffsetProperty); set => SetValue(XxlOffsetProperty, value); }
 
 
-    // Resolve mobile-first: a specified smaller breakpoint is inherited until overridden.
-    internal (int Span, int Offset) Resolve(double width)
-    {
-        int span = Span, offset = Offset;
-        if (double.IsFinite(width))
-        {
-            if (width >= 0)
-            {
-                if (XsSpan > 0) span = XsSpan;
-                if (XsOffset >= 0) offset = XsOffset;
-            }
-            if (width >= 576)
-            {
-                if (SmSpan > 0) span = SmSpan;
-                if (SmOffset >= 0) offset = SmOffset;
-            }
-            if (width >= 768)
-            {
-                if (MdSpan > 0) span = MdSpan;
-                if (MdOffset >= 0) offset = MdOffset;
-            }
-            if (width >= 992)
-            {
-                if (LgSpan > 0) span = LgSpan;
-                if (LgOffset >= 0) offset = LgOffset;
-            }
-            if (width >= 1200)
-            {
-                if (XlSpan > 0) span = XlSpan;
-                if (XlOffset >= 0) offset = XlOffset;
-            }
-            if (width >= 1600)
-            {
-                if (XxlSpan > 0) span = XxlSpan;
-                if (XxlOffset >= 0) offset = XxlOffset;
-            }
-        }
-
-        return (span, Math.Min(offset, 24 - span));
-    }
+    internal AntdGridColumn Resolve(double width, AntdGridLayoutMode mode) =>
+        AntdGridLayout.Resolve(width, new(Span, Offset),
+            [new(XsSpan, XsOffset), new(SmSpan, SmOffset), new(MdSpan, MdOffset), new(LgSpan, LgOffset), new(XlSpan, XlOffset), new(XxlSpan, XxlOffset)], mode);
 }

@@ -17,6 +17,21 @@ public sealed class GridLayoutTests
     private static Col Column(int span, double height = 20) => new() { Span = span, Height = height };
 
     [TestMethod]
+    public void Row_LegacyModePreservesPerLineTrackWidths()
+    {
+        var a = Column(12);
+        var b = Column(12);
+        var c = Column(12);
+        var row = new Row { LayoutMode = AntdGridLayoutMode.Legacy, Gutter = 12, Children = { a, b, c } };
+        Layout(row, 252);
+        a.Bounds.Width.Should().Be(120);
+        c.Bounds.Width.Should().Be(126);
+        row.LayoutMode = AntdGridLayoutMode.Responsive;
+        Layout(row, 252);
+        c.Bounds.Width.Should().Be(120);
+    }
+
+    [TestMethod]
     public void Row_ThreeEqualColumnsFitWithGutter()
     {
         var a = Column(8);

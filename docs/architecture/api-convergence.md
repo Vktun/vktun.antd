@@ -6,7 +6,7 @@ Scope: PR #15 branch at 6f4977f (Typography feature), compared with WPF on that 
 
 | Family | Current difference | Priority / decision |
 | --- | --- | --- |
-| Row / Col | Both expose spans and offsets; WPF uses different breakpoint fallback, offset sentinel and per-line gap calculation. Avalonia supports RowGutter and inherited mobile-first overrides. | P0: agree on shared numeric layout policy; keep legacy behavior or provide opt-in mode before changing existing WPF layouts. |
+| Row / Col | Both expose spans and offsets; WPF uses different breakpoint fallback, offset sentinel and per-line gap calculation. Avalonia supports RowGutter and inherited mobile-first overrides. | Implemented shared AntdGridLayout in Core. WPF defaults to Legacy; opt in to Responsive. Avalonia defaults to Responsive. Offset defaults and UI adapters remain platform-specific. |
 | Form / FormItem | WPF ItemsControl, Name-based dictionary lookup, routed submit; Avalonia StackPanel, FieldName, explicit Value/editor fallback and failure event. WPF Rules default metadata shares a mutable list. | P0: fix per-instance rule collection and required behavior with tests; keep platform container bases and Name semantics. |
 | FormRule | Required and length semantics duplicated; WPF pattern exceptions differ from Avalonia. | P0: shared AntdValidation in Core. Regex errors/timeouts now fail validation instead of propagating from WPF. |
 | Checkbox / CheckboxGroup | WPF exposes Indeterminate and CheckboxOption; Avalonia uses Status and native three-state, plus collection notifications and generated containers. | P1: align behavior and aliases; test generated containers and disabled items. |
@@ -29,3 +29,7 @@ Scope: PR #15 branch at 6f4977f (Typography feature), compared with WPF on that 
 ## First change
 
 AntdValidation centralizes Required, Length and Pattern without moving or deleting platform-specific FormRule classes. The WPF PatternRule now treats malformed patterns and regex timeout as failed validation. Required continues to accept false and zero; length/pattern are optional rules, not implicit required checks. Existing platform-specific property validation and FormItem layout behavior remain unchanged.
+
+## Grid convergence
+
+The shared engine resolves breakpoints and plans wrap, widths, offsets and horizontal gutters. Legacy preserves WPF exact-band fallback (including XXL-to-XL) and per-line tracks. Responsive uses inherited breakpoints and common tracks. Both expose LayoutMode and RowGutter; WPF retains its existing offset defaults and distinguishes unset from explicitly assigned zero in Responsive mode. Layout measure/arrange, vertical alignment and native visibility behavior stay in each platform adapter. Existing WPF layouts are not automatically migrated.

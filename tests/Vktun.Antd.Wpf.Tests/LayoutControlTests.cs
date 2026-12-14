@@ -182,4 +182,25 @@ public sealed class LayoutControlTests
             }
         });
     }
+    [TestMethod]
+    public void Row_ResponsiveModeIsOptInAndSharesTracks()
+    {
+        WpfTestHost.Run(() =>
+        {
+            var a = new Col { Span = 12, Height = 20 };
+            var b = new Col { Span = 12, Height = 20 };
+            var c = new Col { Span = 12, Height = 20 };
+            var row = new Row { Gutter = 12, Children = { a, b, c } };
+            row.LayoutMode.Should().Be(AntdGridLayoutMode.Legacy);
+            row.Measure(new Size(252, double.PositiveInfinity));
+            row.Arrange(new Rect(0, 0, 252, row.DesiredSize.Height));
+            c.ActualWidth.Should().Be(126);
+            row.LayoutMode = AntdGridLayoutMode.Responsive;
+            row.RowGutter = 8;
+            row.Measure(new Size(252, double.PositiveInfinity));
+            row.Arrange(new Rect(0, 0, 252, row.DesiredSize.Height));
+            c.ActualWidth.Should().Be(120);
+            row.DesiredSize.Height.Should().Be(48);
+        });
+    }
 }

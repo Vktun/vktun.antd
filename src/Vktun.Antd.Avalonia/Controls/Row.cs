@@ -43,9 +43,16 @@ public class Row : Panel
     public VerticalAlignment Align { get => GetValue(AlignProperty); set => SetValue(AlignProperty, value); }
 
 
+    /// <summary>Identifies the grid compatibility mode.</summary>
+    public static readonly StyledProperty<AntdGridLayoutMode> LayoutModeProperty =
+        AvaloniaProperty.Register<Row, AntdGridLayoutMode>(nameof(LayoutMode), AntdGridLayoutMode.Responsive);
+
+    /// <summary>Gets or sets the grid compatibility mode.</summary>
+    public AntdGridLayoutMode LayoutMode { get => GetValue(LayoutModeProperty); set => SetValue(LayoutModeProperty, value); }
+
     static Row()
     {
-        AffectsMeasure<Row>(GutterProperty, RowGutterProperty, WrapProperty);
+        AffectsMeasure<Row>(GutterProperty, RowGutterProperty, WrapProperty, LayoutModeProperty);
         AffectsArrange<Row>(JustifyProperty, AlignProperty);
         AffectsParentMeasure<Row>(Col.SpanProperty, Col.OffsetProperty,
             Col.XsSpanProperty, Col.XsOffsetProperty,
@@ -56,113 +63,76 @@ public class Row : Panel
             Col.XxlSpanProperty, Col.XxlOffsetProperty);
     }
 
-    private sealed record Entry(Control Child, int Span, int Offset);
-    private sealed class Line
-    {
-        public List<Entry> Entries { get; } = new();
-        public int Units { get; set; }
-        public double Height { get; set; }
-    }
+    private sealed record Entry(Control Child, AntdGridColumn Column);
+    private sealed record MeasuredLine(AntdGridLine Plan, double Height);
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var width = availableSize.Width;
-        var lines = Partition(width);
-        if (lines.Count == 0) return new Size(0, 0);
+        double width = availableSize.Width;
+        var entries = Entries(width);
+        if (entries.Count == 0) return new Size(0, 0);
 
         if (!double.IsFinite(width))
         {
-            // Under an unconstrained parent, derive a finite width from the largest
-            // intrinsic width per span. Use base spans until a finite width exists.
-            double track = Gutter;
-            foreach (var line in lines)
-                foreach (var entry in line.Entries)
-                {
-                    entry.Child.Measure(new Size(double.PositiveInfinity, availableSize.Height));
-                    track = Math.Max(track, (entry.Child.DesiredSize.Width + Gutter) / entry.Span);
-                }
-            width = Math.Max(0, 24 * track - Gutter);
+            width = 0;
+            foreach (var entry in entries)
+            {
+                entry.Child.Measure(new Size(double.PositiveInfinity, availableSize.Height));
+                width = Math.Max(width, AntdGridLayout.IntrinsicWidth(entry.Child.DesiredSize.Width, entry.Column.Span, Gutter));
+            }
         }
 
-        var gap = EffectiveGutter(width, lines);
-        var unit = (width + gap) / 24d;
-        MeasureLines(lines, unit, gap, availableSize.Height);
+        var lines = MeasureLines(entries, width, availableSize.Height);
         return new Size(width, lines.Sum(line => line.Height) + RowGutter * Math.Max(0, lines.Count - 1));
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        var width = Math.Max(0, finalSize.Width);
-        var lines = Partition(width);
-        var gap = EffectiveGutter(width, lines);
-        var unit = (width + gap) / 24d;
-        // Arrange may receive a different width than Measure (e.g. split-pane resize).
-        // Re-measure only when the constraint changes; Avalonia caches equal measures.
-        MeasureLines(lines, unit, gap, double.PositiveInfinity);
+        double width = Math.Max(0, finalSize.Width);
+        var entries = Entries(width);
+        var lines = MeasureLines(entries, width, double.PositiveInfinity);
         double y = 0;
         foreach (var line in lines)
         {
-            double occupied = Math.Max(0, unit * line.Units - gap);
-            double extra = Math.Max(0, width - occupied);
+            double extra = Math.Max(0, width - line.Plan.Width);
             double x = Justify == HorizontalAlignment.Center ? extra / 2
                 : Justify == HorizontalAlignment.Right ? extra : 0;
-            double spacing = gap;
-            if (Justify == HorizontalAlignment.Stretch && line.Entries.Count > 1)
-                spacing += extra / (line.Entries.Count - 1);
-
-            foreach (var entry in line.Entries)
+            double gap = line.Plan.Gutter;
+            if (Justify == HorizontalAlignment.Stretch && line.Plan.Cells.Count > 1)
+                gap += extra / (line.Plan.Cells.Count - 1);
+            foreach (var cell in line.Plan.Cells)
             {
-                x += entry.Offset * unit;
-                double itemWidth = Math.Max(0, entry.Span * unit - gap);
-                double itemHeight = Align == VerticalAlignment.Stretch ? line.Height : entry.Child.DesiredSize.Height;
-                double top = Align == VerticalAlignment.Center ? (line.Height - itemHeight) / 2
-                    : Align == VerticalAlignment.Bottom ? line.Height - itemHeight : 0;
-                entry.Child.Arrange(new Rect(x, y + Math.Max(0, top), itemWidth, itemHeight));
-                x += itemWidth + spacing;
+                var child = entries[cell.Index].Child;
+                x += cell.OffsetWidth;
+                double height = Align == VerticalAlignment.Stretch ? line.Height : child.DesiredSize.Height;
+                double top = Align == VerticalAlignment.Center ? (line.Height - height) / 2
+                    : Align == VerticalAlignment.Bottom ? line.Height - height : 0;
+                child.Arrange(new Rect(x, y + Math.Max(0, top), cell.Width, height));
+                x += cell.Width + gap;
             }
             y += line.Height + RowGutter;
         }
         return finalSize;
     }
 
-    private double EffectiveGutter(double width, List<Line> lines)
-    {
-        int minSpan = lines.SelectMany(line => line.Entries).Select(entry => entry.Span).DefaultIfEmpty(24).Min();
-        // Require span * (width + gap) / 24 - gap >= 0 for every column.
-        return minSpan == 24 ? Gutter : Math.Min(Gutter, width * minSpan / (24d - minSpan));
-    }
+    private List<Entry> Entries(double width) => Children.Where(child => child.IsVisible)
+        .Select(child => new Entry(child, child is Col col ? col.Resolve(width, LayoutMode) : new(24))).ToList();
 
-    private List<Line> Partition(double width)
+    private List<MeasuredLine> MeasureLines(List<Entry> entries, double width, double height)
     {
-        var lines = new List<Line>();
-        var line = new Line();
-        foreach (var child in Children)
-        {
-            if (!child.IsVisible) continue;
-            // Non-Col direct children occupy a full line rather than disappearing.
-            var (span, offset) = child is Col col ? col.Resolve(width) : (24, 0);
-            if (Wrap && line.Entries.Count > 0 && line.Units + span + offset > 24)
-            {
-                lines.Add(line);
-                line = new Line();
-            }
-            line.Entries.Add(new Entry(child, span, offset));
-            line.Units += span + offset;
-        }
-        if (line.Entries.Count > 0) lines.Add(line);
-        return lines;
-    }
-
-    private static void MeasureLines(IEnumerable<Line> lines, double unit, double gap, double height)
-    {
+        var lines = AntdGridLayout.Plan(width, Gutter, Wrap, entries.Select(e => e.Column).ToArray(), LayoutMode);
+        var measured = new List<MeasuredLine>(lines.Count);
         foreach (var line in lines)
         {
-            line.Height = 0;
-            foreach (var entry in line.Entries)
+            double lineHeight = 0;
+            foreach (var cell in line.Cells)
             {
-                entry.Child.Measure(new Size(Math.Max(0, entry.Span * unit - gap), height));
-                line.Height = Math.Max(line.Height, entry.Child.DesiredSize.Height);
+                var child = entries[cell.Index].Child;
+                child.Measure(new Size(cell.Width, height));
+                lineHeight = Math.Max(lineHeight, child.DesiredSize.Height);
             }
+            measured.Add(new(line, lineHeight));
         }
+        return measured;
     }
 }
