@@ -71,6 +71,9 @@ public sealed class AvaloniaControlsTests
             typeof(Timeline),
             typeof(Tooltip),
             typeof(Typography),
+            typeof(TypographyTitle),
+            typeof(TypographyText),
+            typeof(TypographyParagraph),
             typeof(Watermark),
         };
 

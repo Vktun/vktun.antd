@@ -107,9 +107,9 @@ public static class CatalogControlCatalog
         [
             Compatible("general", "Button", "Button", "Avalonia 同名控件，保留 Type、Size、Status、Icon 语义。", ButtonPreview),
             Compatible("general", "FloatButton", "FloatButton", "Avalonia 同名控件，保留 Shape、Placement 语义。", FloatButtonPreview),
-            Incompatible("general", "TypographyTitle", "Typography.Title", "WPF 的 Title 分级控件尚未拆分；Avalonia 目前仅提供 Typography 文本基类。"),
-            Incompatible("general", "TypographyText", "Typography.Text", "WPF 的 Text 专用控件尚未拆分；Avalonia 目前仅提供 Typography 文本基类。"),
-            Incompatible("general", "TypographyParagraph", "Typography.Paragraph", "WPF 的 Paragraph 专用控件尚未拆分；Avalonia 目前仅提供 Typography 文本基类。"),
+            Compatible("general", "TypographyTitle", "Typography.Title", "五级标题、语义颜色与复制。", TypographyTitlePreview),
+            Compatible("general", "TypographyText", "Typography.Text", "语义颜色、加粗、高亮、代码、删除线与复制。", TypographyTextPreview),
+            Compatible("general", "TypographyParagraph", "Typography.Paragraph", "自动换行、多行省略与复制。", TypographyParagraphPreview),
 
             Compatible("layout", "Divider", "Divider", "Avalonia 同名控件，支持水平/垂直和文本位置。", DividerPreview),
             Compatible("layout", "Row", "Row", "24 列响应式栅格，支持 Gutter、RowGutter、Wrap、Justify、Align。", RowPreview),
@@ -448,24 +448,6 @@ public static class CatalogControlCatalog
     {
         return name switch
         {
-            "TypographyTitle" => new TextBlock
-            {
-                Text = "Native TextBlock Title",
-                FontSize = 24,
-                FontWeight = FontWeight.SemiBold,
-                Foreground = TextBrush(),
-            },
-            "TypographyText" => new TextBlock
-            {
-                Text = "Native TextBlock text",
-                Foreground = TextBrush(),
-            },
-            "TypographyParagraph" => new TextBlock
-            {
-                Text = "Native TextBlock paragraph wraps across multiple lines to match paragraph usage.",
-                TextWrapping = TextWrapping.Wrap,
-                Foreground = SecondaryTextBrush(),
-            },
             "LayoutHeader" => NativeLayoutRegionPreview("Header", "#1677FF"),
             "LayoutSider" => NativeLayoutRegionPreview("Sider", "#0958D9"),
             "LayoutContent" => NativeLayoutRegionPreview("Content", "#4096FF"),
@@ -493,6 +475,48 @@ public static class CatalogControlCatalog
             _ => NativeNoticePreview(name, "Native Avalonia preview"),
         };
     }
+
+    private static Control TypographyTitlePreview()
+    {
+        var panel = new StackPanel { Spacing = 6 };
+        for (var level = 1; level <= 5; level++)
+            panel.Children.Add(new TypographyTitle { Text = $"Heading level {level}", Level = level });
+        return panel;
+    }
+
+    private static Control TypographyTextPreview() => new StackPanel
+    {
+        Spacing = 8,
+        Children =
+        {
+            new TypographyText { Text = "Default text" },
+            new TypographyText { Text = "Secondary text", Type = AntdTypographyType.Secondary },
+            new TypographyText { Text = "Operation succeeded", Type = AntdTypographyType.Success, Strong = true },
+            new TypographyText { Text = "Warning message", Type = AntdTypographyType.Warning },
+            new TypographyText { Text = "Error message", Type = AntdTypographyType.Error },
+            new TypographyText { Text = "Highlighted text", Mark = true },
+            new TypographyText { Text = "AntdThemeManager.Current.Apply(...)", Code = true, IsCopyable = true },
+            new TypographyText { Text = "Underline and strikethrough", Underline = true, Delete = true },
+        },
+    };
+
+    private static Control TypographyParagraphPreview() => new StackPanel
+    {
+        Spacing = 8,
+        Children =
+        {
+            new TypographyParagraph
+            {
+                Text = "Paragraph content wraps naturally within the available width. It follows the active theme and can be copied in full.",
+                IsCopyable = true,
+            },
+            new TypographyParagraph
+            {
+                Text = "Long paragraph content demonstrates multi-line ellipsis. The displayed text may be shortened, but the copy action retains all of the original text.",
+                Width = 220, Ellipsis = true, EllipsisRows = 2, IsCopyable = true,
+            },
+        },
+    };
 
     private static Control RowPreview() => new Row
     {

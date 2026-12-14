@@ -190,6 +190,16 @@ Row / Col 提供 24 列容器级响应式布局。Gutter 是水平间距，RowGu
 </antd:Row>
 ```
 
+Typography 保留现有轻量 TextBlock 派生控件，同时新增与 WPF 命名一致的 TypographyTitle、TypographyText、TypographyParagraph。标题五级字号采用 WPF 的 38/30/24/20/16 DIP，正文使用主题字体资源。支持 Type、Mark、Strong、Code、Underline、Delete、Ellipsis、EllipsisRows 与 IsCopyable；复制始终使用完整 Text。省略依赖有限布局宽度，Clipboard 需要已附加到桌面 TopLevel；未提供内联富文本编辑或展开/收起。
+
+```xml
+<antd:TypographyTitle Level="2" Text="应用配置" />
+<antd:TypographyText Type="Success" Strong="True" Text="部署成功" />
+<antd:TypographyText Code="True" IsCopyable="True" Text="dotnet build" />
+<antd:TypographyParagraph Ellipsis="True" EllipsisRows="2"
+                          IsCopyable="True" Text="{Binding Description}" />
+```
+
 ### 4. 运行时切换主题
 
 使用 `AntdThemeManager` 切换 Light/Dark 或自定义 seed token。`Apply` 会同时把 `Application.RequestedThemeVariant` 同步为对应的明暗，让 FluentTheme 样式的原生控件（滚动条、下拉弹层、文本光标等）跟随同一套明暗切换（Compact 按浅色映射）：
@@ -308,7 +318,7 @@ AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new Ant
 
 Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空间为准）：
 
-- 通用：`Button`、`IconButton`（已废弃）、`Typography`、`FloatButton`、`Tag`（13 个预设色走 Core token）。
+- 通用：`Button`、`IconButton`（已废弃）、`Typography` / `TypographyTitle` / `TypographyText` / `TypographyParagraph`、`FloatButton`、`Tag`（13 个预设色走 Core token）。
 - 布局：`Divider`、`Grid`、`Row` / `Col`、`Space`、`Flex`、`Layout`、`Splitter`。
 - 导航：`Breadcrumb`、`Dropdown`（Flyout 弹出）+ `DropdownMenu`/`DropdownItem`、`Menu`（内联手风琴）+ `MenuItem`/`Submenu`、`Pagination`、`Steps` + `Step`、`Tabs` + `TabPane`。
 - 数据录入：`Checkbox` / `CheckboxGroup`、`Input`、`PasswordInput`、`InputNumber`、`ComboBox`、`Select`、`DatePicker`、`RangePicker`、`Form` / `FormItem`、`Radio` / `RadioGroup`、`Slider`。
@@ -318,7 +328,7 @@ Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空
 Avalonia 版的行为说明：`Dropdown`/`Popconfirm` 基于 Avalonia `Flyout`（自动获得定位与点击外部关闭）；
 `Menu` 为内联手风琴模式（WPF 版的弹出式子菜单未移植）；`FloatButton` 通过 `OverlayHost` 浮动层钉边；
 主题切换会同步 `Application.RequestedThemeVariant`，让 FluentTheme 原生控件跟随明暗。
-尚未移植的 WPF 项：`TypographyTitle/Text/Paragraph` 等。
+仍有部分 WPF 独立子组件及交互尚未移植，以 Catalog 的实际兼容性标记为准。
 另外 Avalonia `Menu` 的配色属性为 `MenuTheme`（避免与 `TemplatedControl.Theme` 冲突）。
 
 ## 构建和测试

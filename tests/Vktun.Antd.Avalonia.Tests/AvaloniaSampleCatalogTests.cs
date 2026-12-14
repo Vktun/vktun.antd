@@ -96,9 +96,6 @@ public sealed class AvaloniaSampleCatalogTests
     {
         var adaptedNames = new[]
         {
-            "TypographyTitle",
-            "TypographyText",
-            "TypographyParagraph",
             "LayoutHeader",
             "LayoutSider",
             "LayoutContent",
@@ -193,6 +190,18 @@ public sealed class AvaloniaSampleCatalogTests
             var row = (Row)entry.PreviewFactory!.Invoke();
             row.Children.OfType<Col>().Should().HaveCount(3);
         }
+    }
+
+    [TestMethod]
+    public void Catalog_TypographyUsesActualAntdControls()
+    {
+        var title = CatalogControlCatalog.Items.Single(item => item.Name == "TypographyTitle");
+        var text = CatalogControlCatalog.Items.Single(item => item.Name == "TypographyText");
+        var paragraph = CatalogControlCatalog.Items.Single(item => item.Name == "TypographyParagraph");
+        new[] { title, text, paragraph }.Should().OnlyContain(item => item.Status == CatalogSupportStatus.Compatible);
+        FindControlDescendants<TypographyTitle>(title.PreviewFactory!.Invoke()).Should().HaveCount(5);
+        FindControlDescendants<TypographyText>(text.PreviewFactory!.Invoke()).Should().NotBeEmpty();
+        FindControlDescendants<TypographyParagraph>(paragraph.PreviewFactory!.Invoke()).Should().HaveCount(2);
     }
 
     private static IEnumerable<T> FindControlDescendants<T>(Control root)

@@ -1,0 +1,108 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:antd="using:Vktun.Antd.Avalonia">
+
+  <!-- Existing lightweight Typography remains a native TextBlock. -->
+  <Style Selector="antd|Typography">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+    <Setter Property="FontSize" Value="{DynamicResource Antd.FontSize.Base}" />
+  </Style>
+
+  <!-- Shared lookless surface; semantic styles apply to all three derived controls. -->
+  <Style Selector=":is(antd|TypographyBase)">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+    <Setter Property="FontSize" Value="{DynamicResource Antd.FontSize.Base}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid ColumnDefinitions="*,Auto">
+          <Border Name="PART_Surface" VerticalAlignment="Center" HorizontalAlignment="Stretch">
+            <TextBlock Name="PART_Text" Text="{TemplateBinding Text}"
+                       Foreground="{TemplateBinding Foreground}"
+                       FontFamily="{TemplateBinding FontFamily}"
+                       FontSize="{TemplateBinding FontSize}"
+                       FontWeight="{TemplateBinding FontWeight}"
+                       FontStyle="{TemplateBinding FontStyle}" />
+          </Border>
+          <antd:Button Name="PART_Copy" Grid.Column="1" Type="Text" Size="Small"
+                       VerticalAlignment="Top" Margin="4,0,0,0" Content="Copy"
+                       IsVisible="{TemplateBinding IsCopyable}"
+                       ToolTip.Tip="Copy full text" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="antd|Typography[Type=Primary], :is(antd|TypographyBase)[Type=Primary]">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Primary}" />
+  </Style>
+  <Style Selector="antd|Typography[Type=Secondary], :is(antd|TypographyBase)[Type=Secondary]">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.TextSecondary}" />
+  </Style>
+  <Style Selector="antd|Typography[Type=Success], :is(antd|TypographyBase)[Type=Success]">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Success}" />
+  </Style>
+  <Style Selector="antd|Typography[Type=Warning], :is(antd|TypographyBase)[Type=Warning]">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Warning}" />
+  </Style>
+  <Style Selector="antd|Typography[Type=Error], :is(antd|TypographyBase)[Type=Error]">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+  <Style Selector="antd|Typography:disabled, :is(antd|TypographyBase):disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.TextTertiary}" />
+    <Setter Property="Opacity" Value="0.65" />
+  </Style>
+  <Style Selector="antd|TypographyTitle">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="38" />
+  </Style>
+  <Style Selector="antd|TypographyTitle[Level=1]">
+    <Setter Property="FontSize" Value="38" />
+  </Style>
+  <Style Selector="antd|TypographyTitle[Level=2]">
+    <Setter Property="FontSize" Value="30" />
+  </Style>
+  <Style Selector="antd|TypographyTitle[Level=3]">
+    <Setter Property="FontSize" Value="24" />
+  </Style>
+  <Style Selector="antd|TypographyTitle[Level=4]">
+    <Setter Property="FontSize" Value="20" />
+  </Style>
+  <Style Selector="antd|TypographyTitle[Level=5]">
+    <Setter Property="FontSize" Value="16" />
+  </Style>
+  <Style Selector="antd|TypographyTitle /template/ TextBlock#PART_Text, antd|TypographyParagraph /template/ TextBlock#PART_Text">
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector=":is(antd|TypographyBase)[Strong=True]">
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector=":is(antd|TypographyBase)[Ellipsis=True] /template/ TextBlock#PART_Text">
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="MaxLines" Value="{Binding EllipsisRows, RelativeSource={RelativeSource TemplatedParent}}" />
+    <Setter Property="ToolTip.Tip" Value="{Binding Text, RelativeSource={RelativeSource TemplatedParent}}" />
+  </Style>
+  <Style Selector=":is(antd|TypographyBase)[Mark=True] /template/ Border#PART_Surface">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.MarkBg}" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Padding" Value="3,0" />
+  </Style>
+  <Style Selector=":is(antd|TypographyBase)[Code=True] /template/ Border#PART_Surface">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.FillQuaternary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.BorderSecondary}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="6,2" />
+  </Style>
+  <Style Selector=":is(antd|TypographyBase)[Code=True] /template/ TextBlock#PART_Text">
+    <Setter Property="FontFamily" Value="Cascadia Code, Consolas, DejaVu Sans Mono, monospace" />
+  </Style>
+  <Style Selector=":is(antd|TypographyBase)[Underline=True] /template/ TextBlock#PART_Text">
+    <Setter Property="TextDecorations" Value="Underline" />
+  </Style>
+  <Style Selector=":is(antd|TypographyBase)[Delete=True] /template/ TextBlock#PART_Text">
+    <Setter Property="TextDecorations" Value="Strikethrough" />
+  </Style>
+  <Style Selector=":is(antd|TypographyBase)[Underline=True][Delete=True] /template/ TextBlock#PART_Text">
+    <Setter Property="TextDecorations" Value="Underline, Strikethrough" />
+  </Style>
+</Styles>
