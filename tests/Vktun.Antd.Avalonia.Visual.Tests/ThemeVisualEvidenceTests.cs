@@ -4,7 +4,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using FluentAssertions;
 
-namespace Vktun.Antd.Avalonia.Headless.Tests;
+namespace Vktun.Antd.Avalonia.Visual.Tests;
 
 [TestClass]
 public sealed class ThemeVisualEvidenceTests
@@ -38,6 +38,8 @@ public sealed class ThemeVisualEvidenceTests
                 var root = new Border
                 {
                     Width = 640, Height = 360, Padding = new Thickness(24),
+                    HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Left,
+                    VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top,
                     Background = (IBrush)resources[AntdResourceKeys.BrushBgLayout]!,
                     Child = new StackPanel { Spacing = 12, Children =
                     {
@@ -59,6 +61,12 @@ public sealed class ThemeVisualEvidenceTests
                     bitmap.Render(root);
                     var path = Path.Combine(directory, name + ".png");
                     bitmap.Save(path);
+                    using var decoded = SkiaSharp.SKBitmap.Decode(path);
+                    decoded.Should().NotBeNull();
+                    decoded.Width.Should().Be(640);
+                    decoded.Height.Should().Be(360);
+                    foreach (var (x, y) in new[] { (0, 0), (639, 0), (0, 359), (639, 359) })
+                        decoded.GetPixel(x, y).Alpha.Should().Be(255, "the canvas must be opaque at every corner");
                     new FileInfo(path).Length.Should().BeGreaterThan(1000);
                     hashes.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path))));
                 }
@@ -67,5 +75,5 @@ public sealed class ThemeVisualEvidenceTests
             hashes.Should().HaveCount(4, "each distinct theme should produce distinct rendered output");
         }
         finally { if (temporary) Directory.Delete(directory, recursive: true); }
-    }, typeof(RenderTestApplication));
+    });
 }

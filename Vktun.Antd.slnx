@@ -11,6 +11,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Vktun.Antd.Avalonia.Tests/Vktun.Antd.Avalonia.Tests.csproj" />
     <Project Path="tests/Vktun.Antd.Avalonia.Headless.Tests/Vktun.Antd.Avalonia.Headless.Tests.csproj" />
+    <Project Path="tests/Vktun.Antd.Avalonia.Visual.Tests/Vktun.Antd.Avalonia.Visual.Tests.csproj" />
     <Project Path="tests/Vktun.Antd.Core.Tests/Vktun.Antd.Core.Tests.csproj" />
     <Project Path="tests/Vktun.Antd.Wpf.Tests/Vktun.Antd.Wpf.Tests.csproj" />
   </Folder>

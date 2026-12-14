@@ -56,9 +56,11 @@ jobs:
         run: dotnet test tests/Vktun.Antd.Avalonia.Tests/Vktun.Antd.Avalonia.Tests.csproj
 
       - name: Test Avalonia Headless UI
+        run: dotnet test tests/Vktun.Antd.Avalonia.Headless.Tests/Vktun.Antd.Avalonia.Headless.Tests.csproj
+      - name: Test Avalonia Skia visual evidence (isolated process)
         env:
           ANTD_VISUAL_ARTIFACTS: ${{ github.workspace }}/artifacts/visual-evidence
-        run: dotnet test tests/Vktun.Antd.Avalonia.Headless.Tests/Vktun.Antd.Avalonia.Headless.Tests.csproj
+        run: dotnet test tests/Vktun.Antd.Avalonia.Visual.Tests/Vktun.Antd.Avalonia.Visual.Tests.csproj
       - name: Upload Linux theme renders
         if: always()
         uses: actions/upload-artifact@v4

@@ -49,6 +49,8 @@ public sealed class ThemeVisualEvidenceTests
                     var root = new Border
                     {
                         Width = 640, Height = 360, Padding = new Thickness(24),
+                        HorizontalAlignment = HorizontalAlignment.Left,
+                        VerticalAlignment = VerticalAlignment.Top,
                         Background = (Brush)Application.Current!.Resources[AntdResourceKeys.BrushBgLayout],
                         Child = stack,
                     };
@@ -64,7 +66,25 @@ public sealed class ThemeVisualEvidenceTests
                         button.ActualWidth.Should().BeGreaterThan(0);
                         input.ActualHeight.Should().BeGreaterThan(0);
                         var bitmap = new RenderTargetBitmap(640, 360, 96, 96, PixelFormats.Pbgra32);
-                        bitmap.Render(root);
+                        // Capture local coordinates rather than the element's window offset.
+                        var drawing = new DrawingVisual();
+                        using (var dc = drawing.RenderOpen())
+                        {
+                            var brush = new VisualBrush(root)
+                            {
+                                ViewboxUnits = BrushMappingMode.Absolute,
+                                Viewbox = new Rect(0, 0, 640, 360),
+                                Stretch = Stretch.Fill,
+                            };
+                            dc.DrawRectangle(brush, null, new Rect(0, 0, 640, 360));
+                        }
+                        bitmap.Render(drawing);
+                        foreach (var (x, y) in new[] { (0, 0), (639, 0), (0, 359), (639, 359) })
+                        {
+                            var pixel = new byte[4];
+                            bitmap.CopyPixels(new Int32Rect(x, y, 1, 1), pixel, 4, 0);
+                            pixel[3].Should().Be(255, "the canvas must be opaque at every corner");
+                        }
                         var encoder = new PngBitmapEncoder();
                         encoder.Frames.Add(BitmapFrame.Create(bitmap));
                         var path = System.IO.Path.Combine(directory, name + ".png");

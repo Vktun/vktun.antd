@@ -26,6 +26,8 @@ Commit `d2f86b6f229c352a993aa7b78be79780184673ca`, [run 49230377975](https://git
 
 The new theme render tests use actual WPF RenderTargetBitmap and Avalonia Skia RenderTargetBitmap to generate a 640x360 PNG per formal profile. CI uploads Windows and Linux visual artifacts. Tests assert nonempty output, distinct profile image hashes and basic template/layout availability. This is visual evidence collection, not a pixel-diff baseline or complete visual acceptance. Review the files manually before release; native DPI/multi-monitor and accessibility tests remain outstanding.
 
+Run 49231534989 generated four WPF PNGs and passed all 87 WPF tests. The Avalonia visual case failed in both OS jobs because the process reused HeadlessGlyphRunStub with Skia. The visual test now lives in an independent Skia-only test project; the fast input project no longer references Skia. Both frameworks also verify opaque canvas corners and use local capture coordinates. The new captures require a successful run and human review.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.
