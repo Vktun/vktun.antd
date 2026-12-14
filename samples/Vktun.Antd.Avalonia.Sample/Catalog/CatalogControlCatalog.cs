@@ -7,7 +7,6 @@ using AntdAlert = Vktun.Antd.Avalonia.Alert;
 using AntdButton = Vktun.Antd.Avalonia.Button;
 using AntdCalendar = Vktun.Antd.Avalonia.Calendar;
 using AntdComboBox = Vktun.Antd.Avalonia.ComboBox;
-using AntdDatePicker = Vktun.Antd.Avalonia.DatePicker;
 using AntdGrid = Vktun.Antd.Avalonia.Grid;
 using AntdLayout = Vktun.Antd.Avalonia.Layout;
 using AntdList = Vktun.Antd.Avalonia.List;
@@ -149,7 +148,7 @@ public static class CatalogControlCatalog
             Compatible("data-entry", "Radio", "Radio", "Avalonia 同名控件，保留 Status。", RadioPreview),
             Compatible("data-entry", "RadioGroup", "RadioGroup", "支持 Value、Options、IsDisabled 和按钮样式。", RadioGroupPreview),
             Compatible("data-entry", "DatePicker", "DatePicker", "Avalonia 同名控件，保留 Status 与 Variant。", DatePickerPreview),
-            Incompatible("data-entry", "RangePicker", "RangePicker", "WPF 日期范围选择暂未迁移；Avalonia 目前没有同名控件，暂用两个 Antd DatePicker 展示（不提供范围联动校验）。"),
+            Compatible("data-entry", "RangePicker", "RangePicker", "支持起止日期、范围约束、快捷选择、清除与表单验证。", RangePickerPreview),
             Compatible("data-entry", "Switch", "Switch", "Avalonia 同名控件，保留 Size。", SwitchPreview),
             Compatible("data-entry", "InputNumber", "InputNumber", "Avalonia 同名控件，保留 Minimum、Maximum、Step、Precision。", InputNumberPreview),
             Compatible("data-entry", "Slider", "Slider", "Avalonia 同名控件。", SliderPreview),
@@ -480,10 +479,6 @@ public static class CatalogControlCatalog
             "MenuItem" => NativeMenuPreview(),
             "Submenu" => NativeMenuPreview(),
             "Step" => NativeInlineText("1. Start", "2. Review", "3. Ship"),
-            "RangePicker" => NativeInline(
-                new AntdDatePicker { SelectedDate = DateTimeOffset.Now.Date },
-                new TextBlock { Text = "to", VerticalAlignment = VerticalAlignment.Center, Foreground = SecondaryTextBrush() },
-                new AntdDatePicker { SelectedDate = DateTimeOffset.Now.Date.AddDays(7) }),
             "DescriptionItem" => NativeDescriptionItemPreview(),
             "ListItem" => new global::Avalonia.Controls.ListBox
             {
@@ -1046,6 +1041,15 @@ public static class CatalogControlCatalog
         Options = new[] { "Daily", "Weekly", "Monthly" },
         Value = "Weekly",
         IsButtonStyle = true,
+    };
+
+    private static Control RangePickerPreview() => new RangePicker
+    {
+        Width = 330,
+        StartValue = DateTime.Today.AddDays(-6),
+        EndValue = DateTime.Today,
+        MinDate = DateTime.Today.AddYears(-1),
+        MaxDate = DateTime.Today,
     };
 
     private static Control DatePickerPreview()

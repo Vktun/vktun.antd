@@ -107,7 +107,6 @@ public sealed class AvaloniaSampleCatalogTests
             "LayoutFooter",
             "BreadcrumbItem",
             "DropdownButton",
-            "RangePicker",
             "DescriptionItem",
             "ListItem",
             "Popover",
@@ -169,6 +168,14 @@ public sealed class AvaloniaSampleCatalogTests
         var entry = CatalogControlCatalog.Items.Single(item => item.Name == "Select");
         entry.Status.Should().Be(CatalogSupportStatus.Compatible);
         FindControlDescendants<Select>(entry.PreviewFactory!.Invoke()).Should().HaveCount(2);
+    }
+
+    [TestMethod]
+    public void Catalog_RangePickerUsesActualAntdControl()
+    {
+        var entry = CatalogControlCatalog.Items.Single(item => item.Name == "RangePicker");
+        entry.Status.Should().Be(CatalogSupportStatus.Compatible);
+        entry.PreviewFactory!.Invoke().Should().BeOfType<RangePicker>();
     }
 
     private static IEnumerable<T> FindControlDescendants<T>(Control root)

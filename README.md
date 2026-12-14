@@ -152,6 +152,16 @@ Select 提供独立的单选/多选、搜索、清除和禁用选项。用 `Disp
              AllowClear="True" />
 ```
 
+RangePicker 使用与 WPF 对齐的 `DateTime?` 类型 StartValue / EndValue（按日期比较），支持 MinDate / MaxDate、Format、快捷范围及清除。用户提交完整范围时拒绝逆序和越界值；外部绑定传入的无效或不完整区间保留原值并标记 IsRangeValid=false。FormItem 会拒绝不完整或无效区间；必填项同时拒绝空区间。当前采用两个日期端点入口和原生 Calendar 弹层，不提供时分秒或双月联动视图。
+
+```xml
+<antd:RangePicker StartValue="{Binding StartDate}"
+                  EndValue="{Binding EndDate}"
+                  MinDate="{Binding EarliestDate}"
+                  MaxDate="{Binding LatestDate}"
+                  Format="yyyy-MM-dd" ShowPresets="True" />
+```
+
 ### 4. 运行时切换主题
 
 使用 `AntdThemeManager` 切换 Light/Dark 或自定义 seed token。`Apply` 会同时把 `Application.RequestedThemeVariant` 同步为对应的明暗，让 FluentTheme 样式的原生控件（滚动条、下拉弹层、文本光标等）跟随同一套明暗切换（Compact 按浅色映射）：
@@ -273,14 +283,14 @@ Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空
 - 通用：`Button`、`IconButton`（已废弃）、`Typography`、`FloatButton`、`Tag`（13 个预设色走 Core token）。
 - 布局：`Divider`、`Grid`、`Space`、`Flex`、`Layout`、`Splitter`。
 - 导航：`Breadcrumb`、`Dropdown`（Flyout 弹出）+ `DropdownMenu`/`DropdownItem`、`Menu`（内联手风琴）+ `MenuItem`/`Submenu`、`Pagination`、`Steps` + `Step`、`Tabs` + `TabPane`。
-- 数据录入：`Checkbox` / `CheckboxGroup`、`Input`、`PasswordInput`、`InputNumber`、`ComboBox`、`Select`、`DatePicker`、`Form` / `FormItem`、`Radio` / `RadioGroup`、`Slider`。
+- 数据录入：`Checkbox` / `CheckboxGroup`、`Input`、`PasswordInput`、`InputNumber`、`ComboBox`、`Select`、`DatePicker`、`RangePicker`、`Form` / `FormItem`、`Radio` / `RadioGroup`、`Slider`。
 - 数据展示：`Avatar`、`Badge`、`Card`、`Collapse` + `CollapsePanel`（手风琴）、`Descriptions`、`Empty`、`List`、`Tooltip`、`Table`、`Timeline` + `TimelineItem`、`Calendar`、`Segmented`、`Statistic`。
 - 反馈：`Alert`、`Drawer`（开合 + 四向放置）、`Message`、`Modal`、`Notification`、`Popconfirm`（确认气泡）、`Progress`、`Result`、`Skeleton`、`Spin`、`Watermark`（平铺水印）。
 
 Avalonia 版的行为说明：`Dropdown`/`Popconfirm` 基于 Avalonia `Flyout`（自动获得定位与点击外部关闭）；
 `Menu` 为内联手风琴模式（WPF 版的弹出式子菜单未移植）；`FloatButton` 通过 `OverlayHost` 浮动层钉边；
 主题切换会同步 `Application.RequestedThemeVariant`，让 FluentTheme 原生控件跟随明暗。
-尚未移植的 WPF 项：`Row`/`Col`、`RangePicker`、`Popover`、`TypographyTitle/Text/Paragraph` 等。
+尚未移植的 WPF 项：`Row`/`Col`、`Popover`、`TypographyTitle/Text/Paragraph` 等。
 另外 Avalonia `Menu` 的配色属性为 `MenuTheme`（避免与 `TemplatedControl.Theme` 冲突）。
 
 ## 构建和测试

@@ -277,4 +277,43 @@
   <Style Selector="antd|Select:disabled">
     <Setter Property="Opacity" Value="0.55" />
   </Style>
+  <!-- RangePicker uses native calendar popups and token-driven range surface. -->
+  <Style Selector="antd|RangePicker">
+    <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Md}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="4">
+          <Grid ColumnDefinitions="*,Auto,*,Auto">
+            <antd:Button Name="PART_Start" Type="Text" Size="{TemplateBinding Size}" />
+            <TextBlock Grid.Column="1" Text="→" VerticalAlignment="Center"
+                       Foreground="{DynamicResource Antd.Brush.TextSecondary}" />
+            <antd:Button Name="PART_End" Grid.Column="2" Type="Text" Size="{TemplateBinding Size}" />
+            <antd:Button Name="PART_Clear" Grid.Column="3" Type="Text" Size="Small" Content="×"
+                         ToolTip.Tip="Clear date range" IsVisible="False" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="antd|RangePicker:focus-within">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
+  </Style>
+  <Style Selector="antd|RangePicker[Status=Warning]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Warning}" />
+  </Style>
+  <Style Selector="antd|RangePicker[Status=Success]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Success}" />
+  </Style>
+  <Style Selector="antd|RangePicker[Status=Error], antd|RangePicker[IsRangeValid=False]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+  <Style Selector="antd|RangePicker:disabled">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
 </Styles>

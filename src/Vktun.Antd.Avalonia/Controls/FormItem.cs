@@ -147,6 +147,8 @@ public class FormItem : ContentControl
     /// <summary>Validates an explicit value and updates the feedback properties.</summary>
     public bool Validate(object? value)
     {
+        if (Content is RangePicker range && !range.IsRangeValid)
+            return Fail("Select a complete, ordered date range within the permitted dates.");
         if (Required && !new RequiredRule().Validate(value))
             return Fail("This field is required.");
 
@@ -185,6 +187,8 @@ public class FormItem : ContentControl
             CheckboxGroup group => group.Value,
             RadioGroup group => group.Value,
             Select select => select.IsMultiple ? select.SelectedItems : select.SelectedItem,
+            RangePicker range => range.HasCompleteRange && range.IsRangeValid
+                ? new[] { range.StartValue!.Value.Date, range.EndValue!.Value.Date } : null,
             TextBox textBox => textBox.Text,
             InputNumber number => number.Value,
             global::Avalonia.Controls.DatePicker date => date.SelectedDate,
