@@ -161,9 +161,14 @@ public class Select : TemplatedControl
     private WrapPanel? _tags;
     private Flyout? _flyout;
     private Input? _search;
-    private StackPanel? _rows;
-    private ScrollViewer? _scroll;
-    internal int RealizedOptionCount => _rows?.Children.Count ?? 0;
+    private ListBox? _rows;
+    private TextBlock? _empty;
+    private IReadOnlyList<object>? _presentedItems;
+    private IDataTemplate? _presentedTemplate;
+    private string? _presentedPath;
+    private HashSet<object> _committedLookup = [];
+    internal int RealizedOptionCount => IsDropDownOpen ? _rows?.GetRealizedContainers().Count() ?? 0 : 0;
+    internal ListBox? OptionList => _rows;
 
     private bool _updatingSearch;
     private bool _updatingSelection;
@@ -398,7 +403,7 @@ public class Select : TemplatedControl
         if (!IsDropDownOpen)
         {
             if (_flyout?.IsOpen == true) _flyout.Hide();
-            _rows?.Children.Clear();
+            ClearRows();
             return;
         }
         if (!IsEffectivelyEnabled)
@@ -414,6 +419,7 @@ public class Select : TemplatedControl
         {
             RefreshRows();
             popup.ShowAt(this);
+            if (!popup.IsOpen) { Close(); return; }
             if (ShowSearch)
                 Dispatcher.UIThread.Post(() => { if (IsDropDownOpen) _search?.Focus(); });
         }
@@ -425,12 +431,24 @@ public class Select : TemplatedControl
             return _flyout;
         _search = new Input { Watermark = "Search" };
         _search.TextChanged += OnSearchChanged;
-        _rows = new StackPanel { Spacing = 4 };
-        _scroll = new ScrollViewer { Content = _rows };
+        _search.AddHandler(KeyDownEvent, OnPopupKeyDown, RoutingStrategies.Tunnel);
+        _rows = new ListBox
+        {
+            Background = global::Avalonia.Media.Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            MaxHeight = MaxDropDownHeight,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemsPanel = new FuncTemplate<Panel?>(() => new VirtualizingStackPanel()),
+        };
+        _rows.ContainerPrepared += OnContainerPrepared;
+        _rows.ContainerClearing += OnContainerClearing;
+        _rows.AddHandler(PointerReleasedEvent, OnOptionReleased, RoutingStrategies.Bubble, true);
+        _rows.AddHandler(KeyDownEvent, OnPopupKeyDown, RoutingStrategies.Tunnel);
+        _empty = new TextBlock { Margin = new Thickness(8), IsVisible = false };
         var content = new StackPanel
         {
             Spacing = 8, MinWidth = 200,
-            Children = { _search, _scroll },
+            Children = { _search, _rows, _empty },
         };
         _flyout = new Flyout { Content = content, Placement = PlacementMode.Bottom, ShowMode = FlyoutShowMode.Standard };
         _flyout.FlyoutPresenterClasses.Add("antd-dropdown");
@@ -446,7 +464,7 @@ public class Select : TemplatedControl
 
     private void OnFlyoutClosed(object? sender, EventArgs e)
     {
-        _rows?.Children.Clear();
+        ClearRows();
         SetCurrentValue(IsDropDownOpenProperty, false);
     }
 
@@ -459,57 +477,162 @@ public class Select : TemplatedControl
             _flyout.Content = null;
         }
         if (_search is not null)
+        {
             _search.TextChanged -= OnSearchChanged;
-        _rows?.Children.Clear();
+            _search.RemoveHandler(KeyDownEvent, OnPopupKeyDown);
+        }
+        ClearRows();
+        if (_rows is not null)
+        {
+            _rows.ContainerPrepared -= OnContainerPrepared;
+            _rows.ContainerClearing -= OnContainerClearing;
+            _rows.RemoveHandler(PointerReleasedEvent, OnOptionReleased);
+            _rows.RemoveHandler(KeyDownEvent, OnPopupKeyDown);
+            _rows.ItemTemplate = null;
+        }
         _flyout = null;
         _search = null;
         _rows = null;
-        _scroll = null;
+        _empty = null;
+        _presentedTemplate = null;
+        _presentedPath = null;
     }
 
+    private void ClearRows()
+    {
+        _presentedItems = null;
+        if (_rows is not null)
+        {
+            _rows.SelectedIndex = -1;
+            _rows.ItemsSource = null;
+        }
+    }
+
+    // The native list owns scrolling and navigation; its transient selection
+    // is a highlight only. CommittedItems remains independent of that highlight.
     private void RefreshRows()
     {
-        // The option snapshot stays current, but closed popups must not allocate visuals.
-        if (!IsDropDownOpen || _rows is null || _search is null || _scroll is null)
+        if (!IsDropDownOpen || _rows is null || _search is null || _empty is null)
             return;
         _updatingSearch = true;
         try { _search.Text = SearchText ?? string.Empty; }
         finally { _updatingSearch = false; }
         _search.IsVisible = ShowSearch;
-        _scroll.MaxHeight = MaxDropDownHeight;
-        _rows.Children.Clear();
-        if (Loading || VisibleItems.Count == 0)
+        _rows.MaxHeight = MaxDropDownHeight;
+        _committedLookup = CommittedItems.ToHashSet();
+        bool hasOptions = !Loading && VisibleItems.Count > 0;
+        _rows.IsVisible = hasOptions;
+        _empty.IsVisible = !hasOptions;
+        _empty.Text = Loading ? "Loading…" : EmptyText;
+        if (!hasOptions)
         {
-            _rows.Children.Add(new TextBlock { Text = Loading ? "Loading…" : EmptyText, Margin = new Thickness(8) });
+            ClearRows();
             return;
         }
-        var selected = CommittedItems.ToHashSet();
-        foreach (var item in VisibleItems)
+
+        if (_rows.ItemTemplate is null || !ReferenceEquals(_presentedTemplate, ItemTemplate) ||
+            _presentedPath != DisplayMemberPath)
         {
-            bool isSelected = selected.Contains(item);
-            var marker = new TextBlock
-            {
-                Text = isSelected ? "✓" : " ",
-                Width = 16, VerticalAlignment = VerticalAlignment.Center,
-            };
-            Control label = ItemTemplate is { } template
-                ? new ContentControl { Content = item, ContentTemplate = template }
-                : new TextBlock { Text = DisplayText(item), VerticalAlignment = VerticalAlignment.Center };
-            var row = new Button
-            {
-                Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { marker, label } },
-                Type = isSelected ? AntdButtonType.Primary : AntdButtonType.Text,
-                HorizontalContentAlignment = HorizontalAlignment.Left,
-                IsEnabled = !IsDisabled(item),
-            };
-            row.Click += (_, _) =>
-            {
-                CommitItem(item);
-                if (IsMultiple && ShowSearch)
-                    _search?.Focus();
-            };
-            _rows.Children.Add(row);
+            _presentedTemplate = ItemTemplate;
+            _presentedPath = DisplayMemberPath;
+            // Only containers in the viewport get a visual. Non-recycling
+            // row content prevents a recycled container retaining stale item data.
+            _rows.ItemTemplate = new FuncDataTemplate<OptionEntry>((entry, _) =>
+                new OptionRow(entry.Value, DisplayText(entry.Value), ItemTemplate,
+                    _committedLookup.Contains(entry.Value)), supportsRecycling: false);
         }
+        if (!ReferenceEquals(_presentedItems, VisibleItems))
+        {
+            _presentedItems = VisibleItems;
+            _rows.ItemsSource = VisibleItems.Select(item => new OptionEntry(item)).ToArray();
+        }
+        foreach (var container in _rows.GetRealizedContainers())
+        {
+            if (_rows.ItemFromContainer(container) is not OptionEntry entry) continue;
+            container.IsEnabled = !IsDisabled(entry.Value);
+            foreach (var row in container.GetVisualDescendants().OfType<OptionRow>())
+                row.SetCommitted(_committedLookup.Contains(entry.Value));
+        }
+    }
+
+    private void OnContainerPrepared(object? sender, ContainerPreparedEventArgs e)
+    {
+        if (_rows?.ItemsView[e.Index] is OptionEntry entry)
+            e.Container.IsEnabled = !IsDisabled(entry.Value);
+    }
+
+    private void OnContainerClearing(object? sender, ContainerClearingEventArgs e)
+    {
+        e.Container.ClearValue(IsEnabledProperty);
+    }
+
+    private OptionEntry? EntryFromSource(object? source)
+    {
+        if (_rows is null) return null;
+        for (var node = source as Visual; node is not null && !ReferenceEquals(node, _rows); node = node.GetVisualParent())
+            if (node is ListBoxItem container && _rows.ItemFromContainer(container) is OptionEntry entry)
+                return entry;
+        return null;
+    }
+
+    private void OnOptionReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (e.InitialPressMouseButton != MouseButton.Left || EntryFromSource(e.Source) is not { } entry ||
+            IsDisabled(entry.Value) || Loading)
+            return;
+        e.Handled = true;
+        CommitItem(entry.Value);
+    }
+
+    private void OnPopupKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            Close();
+            _toggle?.Focus();
+            return;
+        }
+        if (_rows is null || Loading || !_rows.IsVisible) return;
+        if (ReferenceEquals(sender, _search) && e.Key == Key.Down)
+        {
+            var index = -1;
+            for (int i = 0; i < VisibleItems.Count; i++)
+                if (!IsDisabled(VisibleItems[i])) { index = i; break; }
+            if (index < 0) return;
+            e.Handled = true;
+            _rows.SelectedIndex = index;
+            _rows.ScrollIntoView(index);
+            if (_rows.ContainerFromIndex(index) is { } container) container.Focus();
+            else _rows.Focus();
+        }
+        else if (e.Key == Key.Enter || (e.Key == Key.Space && ReferenceEquals(sender, _rows)))
+        {
+            var entry = EntryFromSource(e.Source) ?? _rows.SelectedItem as OptionEntry;
+            if (entry is null || IsDisabled(entry.Value)) return;
+            e.Handled = true;
+            CommitItem(entry.Value);
+        }
+    }
+
+    private sealed record OptionEntry(object Value);
+
+    private sealed class OptionRow : StackPanel
+    {
+        private readonly TextBlock _marker;
+        public OptionRow(object item, string text, IDataTemplate? template, bool committed)
+        {
+            Orientation = Orientation.Horizontal;
+            Spacing = 6;
+            _marker = new TextBlock { Width = 16, VerticalAlignment = VerticalAlignment.Center };
+            Children.Add(_marker);
+            Children.Add(template is not null
+                ? new ContentControl { Content = item, ContentTemplate = template }
+                : new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center });
+            SetCommitted(committed);
+        }
+
+        public void SetCommitted(bool committed) => _marker.Text = committed ? "✓" : " ";
     }
 
     // External observable collections may outlive the picker. Use a weak listener

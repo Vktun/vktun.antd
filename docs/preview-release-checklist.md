@@ -44,6 +44,10 @@ Commit `9060030301b6a553d4d3949b4cee984eb25841a6`, [run 49236923295](https://git
 - WPF toast lifetime is tracked explicitly; owner close (including before first Show), expiry and unload stop timers, remove callbacks and remove visuals. Invalid durations are rejected before adding visuals.
 - Added deterministic counts for closed/reopened Select with 10,000 options and 100 long-duration toasts on an unshown window. These checks cover resource lifetime and avoid a fragile wall-clock or GC threshold. Open Avalonia Select still realizes all matching rows; virtualization and measured long-running heap profiles remain future work.
 
+## Select viewport virtualization
+
+Avalonia Select now uses a native ListBox with an explicit VirtualizingStackPanel and bounded internal scroll viewport. The option source contains lightweight entries rather than controls; native containers are recycled and item content is rebuilt when the item changes. A highlighted list item is not a committed choice: pointer release or Enter/Space commits, and Escape closes. Search Down moves into the list. Disabled options are rejected by both the list containers and the existing commit validation. Committed selection and mutable IList binding behavior are preserved. Added a 10,000-open-option regression checking the first and last realized viewport, fewer than 500 realized containers, navigation without commitment, Enter commitment and retained selection after filtering. This is a container-count gate, not an allocation/latency SLA; custom templates and full accessibility require separate review.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.

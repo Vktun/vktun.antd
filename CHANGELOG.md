@@ -26,6 +26,8 @@ Desktop integration preview. No NuGet.org publication has been performed.
 
 - Avalonia Select releases closed option visuals and detached flyout resources, and WPF toast timers are cleared on owner close; filtering parses display paths once per query.
 
+- Avalonia Select uses a virtualizing ListBox for open options, with independent keyboard highlight and committed selection.
+
 ### Migration notes
 
 - Existing theme-mode API remains supported. Explicit density overrides legacy Compact mode.

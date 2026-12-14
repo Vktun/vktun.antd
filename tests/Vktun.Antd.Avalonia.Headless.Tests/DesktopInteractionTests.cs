@@ -226,4 +226,42 @@ public sealed class DesktopInteractionTests
         finally { window.Close(); }
     });
 
+    [TestMethod]
+    public Task Select_TenThousandOpenOptionsRealizeOnlyViewportAndPreserveSelection() => HeadlessTestHost.Run(() =>
+    {
+        var values = new System.Collections.ObjectModel.ObservableCollection<string> { "Device 00000" };
+        var select = new Select
+        {
+            ItemsSource = Enumerable.Range(0, 10000).Select(i => $"Device {i:D5}").ToArray(),
+            IsMultiple = true, SelectedItems = values, MaxDropDownHeight = 240,
+        };
+        var window = CreateWindow(new StackPanel { Children = { select } });
+        try
+        {
+            window.Show();
+            HeadlessTestHost.Flush(window);
+            select.Open();
+            HeadlessTestHost.Flush(window);
+            var list = select.OptionList!;
+            list.ItemsPanelRoot.Should().BeOfType<VirtualizingStackPanel>();
+            select.VisibleItems.Should().HaveCount(10000);
+            select.RealizedOptionCount.Should().BeGreaterThan(0).And.BeLessThan(500);
+            list.ScrollIntoView(9999);
+            HeadlessTestHost.Flush(window);
+            select.RealizedOptionCount.Should().BeGreaterThan(0).And.BeLessThan(500);
+            list.ContainerFromIndex(9999).Should().NotBeNull();
+            list.SelectedIndex = 9999;
+            values.Should().Equal("Device 00000"); // navigating isn't a commit
+            list.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+            values.Should().Equal("Device 00000", "Device 09999");
+            select.SelectedItems.Should().BeSameAs(values);
+            select.SearchText = "00001";
+            HeadlessTestHost.Flush(window);
+            select.VisibleItems.Should().Equal("Device 00001");
+            values.Should().HaveCount(2);
+            select.Close();
+            select.RealizedOptionCount.Should().Be(0);
+        }
+        finally { window.Close(); }
+    });
 }

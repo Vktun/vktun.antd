@@ -140,7 +140,7 @@ xmlns:antd="clr-namespace:Vktun.Antd.Avalonia;assembly=Vktun.Antd.Avalonia"
 
 调用 `Validate()` 校验所有字段，`SubmitForm()` 根据结果触发 `FormSubmit` 或 `FormSubmitFailed`；`ResetValidation()` 仅重置反馈，不清空或还原业务数据。异步规则和数据快照恢复暂未提供。
 
-Select 提供独立的单选/多选、搜索、清除和禁用选项。用 `DisplayMemberPath` 指定显示属性，`DisabledMemberPath` 指定布尔禁用属性；关闭 `FilterLocally` 后由 ViewModel 根据 `SearchText` 更新 ItemsSource，已提交的选择不会被搜索结果替换。多选建议使用可写的 `ObservableCollection<T>` 或 `IList`；不可写集合会替换为新的 IList。当前选项使用对象相等性匹配，暂不提供 SelectedValuePath 或大数据虚拟化。
+Select 提供独立的单选/多选、搜索、清除和禁用选项。用 `DisplayMemberPath` 指定显示属性，`DisabledMemberPath` 指定布尔禁用属性；关闭 `FilterLocally` 后由 ViewModel 根据 `SearchText` 更新 ItemsSource，已提交的选择不会被搜索结果替换。多选建议使用可写的 `ObservableCollection<T>` 或 `IList`；不可写集合会替换为新的 IList。当前选项使用对象相等性匹配，暂不提供 SelectedValuePath；选项弹层使用原生虚拟化列表，过滤仍枚举本地数据。
 
 ```xml
 <antd:Select ItemsSource="{Binding Regions}"
@@ -473,7 +473,7 @@ public int Port { get; set; } = 502;
              ShowSearch="True" Placeholder="选择设备" />
 ```
 
-单选绑定 SelectedItem，多选绑定 SelectedItems（IList；用户提交时发布 object[] 快照）。选择独立于当前搜索结果，依赖对象 Equals 判断同一值；远程查询返回的 DTO 建议使用稳定的值相等语义。默认本地过滤 DisplayMemberPath（支持点分隔路径）或 ToString；匹配为当前文化不区分大小写的包含搜索。搜索会枚举本地数据，超大或远程数据建议关闭 FilterLocally 并绑定 SearchText、ItemsSource、Loading，由 ViewModel 处理防抖、取消、异常和过期响应。有限高度的虚拟化选项列表保留原生 ListBox 导航；鼠标点击或 Enter 提交，Esc 关闭，F4 切换。ItemTemplate 自定义选项显示。未实现可创建标签、自定义选中值模板、逐标签关闭。Avalonia 已提供独立 Select，但仍不具备 WPF 选项列表虚拟化和完整键盘交互。
+单选绑定 SelectedItem，多选绑定 SelectedItems（IList；用户提交时发布 object[] 快照）。选择独立于当前搜索结果，依赖对象 Equals 判断同一值；远程查询返回的 DTO 建议使用稳定的值相等语义。默认本地过滤 DisplayMemberPath（支持点分隔路径）或 ToString；匹配为当前文化不区分大小写的包含搜索。搜索会枚举本地数据，超大或远程数据建议关闭 FilterLocally 并绑定 SearchText、ItemsSource、Loading，由 ViewModel 处理防抖、取消、异常和过期响应。有限高度的虚拟化选项列表保留原生 ListBox 导航；鼠标点击或 Enter 提交，Esc 关闭，F4 切换。ItemTemplate 自定义选项显示。未实现可创建标签、自定义选中值模板、逐标签关闭。Avalonia 已提供独立 Select，并接入虚拟化选项列表；完整键盘与辅助技术体验仍需验收。
 
 ### 2.0 Preview 集成与本地打包
 
