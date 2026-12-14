@@ -174,6 +174,22 @@ Popover 支持 Click / Hover / Focus、自定义标题与内容、Placement、�
 </antd:Popover>
 ```
 
+Row / Col 提供 24 列容器级响应式布局。Gutter 是水平间距，RowGutter 是换行间距，Wrap 默认开启。响应式断点按 Row 实际可用宽度计算（Xs=0、Sm=576、Md=768、Lg=992、Xl=1200、Xxl=1600，单位 DIP），从较小断点向较大断点继承。Span 为 1–24，响应式 Span=0 表示继承；响应式 Offset=-1 表示继承，0 表示明确取消偏移。与现有 WPF 实现的断点回退规则不同，本次未改动 WPF 行为。Wrap=false 允许超出 24 列预算而溢出；使用有限宽度容器获得响应式效果。
+
+```xml
+<antd:Row Gutter="16" RowGutter="12" Align="Stretch">
+  <antd:Col Span="8" XsSpan="24" SmSpan="12" MdSpan="8">
+    <antd:Card Title="Overview" />
+  </antd:Col>
+  <antd:Col Span="8" XsSpan="24" SmSpan="12" MdSpan="8">
+    <antd:Card Title="Metrics" />
+  </antd:Col>
+  <antd:Col Span="8" XsSpan="24" SmSpan="12" MdSpan="8">
+    <antd:Card Title="Events" />
+  </antd:Col>
+</antd:Row>
+```
+
 ### 4. 运行时切换主题
 
 使用 `AntdThemeManager` 切换 Light/Dark 或自定义 seed token。`Apply` 会同时把 `Application.RequestedThemeVariant` 同步为对应的明暗，让 FluentTheme 样式的原生控件（滚动条、下拉弹层、文本光标等）跟随同一套明暗切换（Compact 按浅色映射）：
@@ -293,7 +309,7 @@ AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new Ant
 Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空间为准）：
 
 - 通用：`Button`、`IconButton`（已废弃）、`Typography`、`FloatButton`、`Tag`（13 个预设色走 Core token）。
-- 布局：`Divider`、`Grid`、`Space`、`Flex`、`Layout`、`Splitter`。
+- 布局：`Divider`、`Grid`、`Row` / `Col`、`Space`、`Flex`、`Layout`、`Splitter`。
 - 导航：`Breadcrumb`、`Dropdown`（Flyout 弹出）+ `DropdownMenu`/`DropdownItem`、`Menu`（内联手风琴）+ `MenuItem`/`Submenu`、`Pagination`、`Steps` + `Step`、`Tabs` + `TabPane`。
 - 数据录入：`Checkbox` / `CheckboxGroup`、`Input`、`PasswordInput`、`InputNumber`、`ComboBox`、`Select`、`DatePicker`、`RangePicker`、`Form` / `FormItem`、`Radio` / `RadioGroup`、`Slider`。
 - 数据展示：`Avatar`、`Badge`、`Card`、`Collapse` + `CollapsePanel`（手风琴）、`Descriptions`、`Empty`、`List`、`Tooltip`、`Popover`、`Table`、`Timeline` + `TimelineItem`、`Calendar`、`Segmented`、`Statistic`。
@@ -302,7 +318,7 @@ Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空
 Avalonia 版的行为说明：`Dropdown`/`Popconfirm` 基于 Avalonia `Flyout`（自动获得定位与点击外部关闭）；
 `Menu` 为内联手风琴模式（WPF 版的弹出式子菜单未移植）；`FloatButton` 通过 `OverlayHost` 浮动层钉边；
 主题切换会同步 `Application.RequestedThemeVariant`，让 FluentTheme 原生控件跟随明暗。
-尚未移植的 WPF 项：`Row`/`Col`、`TypographyTitle/Text/Paragraph` 等。
+尚未移植的 WPF 项：`TypographyTitle/Text/Paragraph` 等。
 另外 Avalonia `Menu` 的配色属性为 `MenuTheme`（避免与 `TemplatedControl.Theme` 冲突）。
 
 ## 构建和测试

@@ -112,8 +112,8 @@ public static class CatalogControlCatalog
             Incompatible("general", "TypographyParagraph", "Typography.Paragraph", "WPF 的 Paragraph 专用控件尚未拆分；Avalonia 目前仅提供 Typography 文本基类。"),
 
             Compatible("layout", "Divider", "Divider", "Avalonia 同名控件，支持水平/垂直和文本位置。", DividerPreview),
-            Incompatible("layout", "Row", "Row", "WPF 栅格行组件依赖 WPF 布局实现；Avalonia 侧暂以原生 Grid/Flex 组合替代。"),
-            Incompatible("layout", "Col", "Col", "WPF 栅格列组件依赖 WPF 布局实现；Avalonia 侧暂以原生 Grid/Flex 组合替代。"),
+            Compatible("layout", "Row", "Row", "24 列响应式栅格，支持 Gutter、RowGutter、Wrap、Justify、Align。", RowPreview),
+            Compatible("layout", "Col", "Col", "支持 Span、Offset、Xs/Sm/Md/Lg/Xl/Xxl 响应式覆盖。", ColPreview),
             Compatible("layout", "Space", "Space", "Avalonia 同名控件，使用 StackPanel 能力承载间距布局。", SpacePreview),
             Compatible("layout", "Flex", "Flex", "Avalonia 同名控件，使用 StackPanel/Flex 语义展示子项。", FlexPreview),
             Compatible("layout", "Layout", "Layout", "Avalonia 同名容器可承载布局内容。", LayoutPreview),
@@ -466,8 +466,6 @@ public static class CatalogControlCatalog
                 TextWrapping = TextWrapping.Wrap,
                 Foreground = SecondaryTextBrush(),
             },
-            "Row" => NativeGridPreview(),
-            "Col" => NativeGridPreview(),
             "LayoutHeader" => NativeLayoutRegionPreview("Header", "#1677FF"),
             "LayoutSider" => NativeLayoutRegionPreview("Sider", "#0958D9"),
             "LayoutContent" => NativeLayoutRegionPreview("Content", "#4096FF"),
@@ -496,30 +494,27 @@ public static class CatalogControlCatalog
         };
     }
 
-    private static Control NativeGridPreview()
+    private static Control RowPreview() => new Row
     {
-        var grid = new global::Avalonia.Controls.Grid
+        Gutter = 12, RowGutter = 12, Align = VerticalAlignment.Stretch,
+        Children =
         {
-            ColumnDefinitions = new ColumnDefinitions("*,*"),
-            RowDefinitions = new RowDefinitions("Auto,Auto"),
-        };
+            new Col { Span = 8, XsSpan = 24, SmSpan = 12, MdSpan = 8, Content = NativeBlock("Responsive A") },
+            new Col { Span = 8, XsSpan = 24, SmSpan = 12, MdSpan = 8, Content = NativeBlock("Responsive B") },
+            new Col { Span = 8, XsSpan = 24, SmSpan = 12, MdSpan = 8, Content = NativeBlock("Responsive C") },
+        },
+    };
 
-        AddGridCell(grid, "col-12", 0, 0);
-        AddGridCell(grid, "col-12", 1, 0);
-        AddGridCell(grid, "row", 0, 1);
-        global::Avalonia.Controls.Grid.SetColumnSpan(grid.Children[^1], 2);
-
-        return grid;
-    }
-
-    private static void AddGridCell(global::Avalonia.Controls.Grid grid, string text, int column, int row)
+    private static Control ColPreview() => new Row
     {
-        var border = NativeBlock(text);
-        border.Margin = new Thickness(0, 0, 8, 8);
-        global::Avalonia.Controls.Grid.SetColumn(border, column);
-        global::Avalonia.Controls.Grid.SetRow(border, row);
-        grid.Children.Add(border);
-    }
+        Gutter = 8, RowGutter = 8,
+        Children =
+        {
+            new Col { Span = 8, Offset = 4, Content = NativeBlock("Span 8 / Offset 4") },
+            new Col { Span = 12, Content = NativeBlock("Span 12") },
+            new Col { Span = 24, Content = NativeBlock("Span 24") },
+        },
+    };
 
     private static Control NativeLayoutRegionPreview(string text, string color)
     {

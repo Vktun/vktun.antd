@@ -40,6 +40,8 @@ public sealed class AvaloniaControlsTests
             typeof(FloatButton),
             typeof(Form),
             typeof(Grid),
+            typeof(Row),
+            typeof(Col),
 #pragma warning disable CS0618
             typeof(IconButton),
 #pragma warning restore CS0618

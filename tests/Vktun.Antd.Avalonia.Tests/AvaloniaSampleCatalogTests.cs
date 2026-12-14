@@ -99,8 +99,6 @@ public sealed class AvaloniaSampleCatalogTests
             "TypographyTitle",
             "TypographyText",
             "TypographyParagraph",
-            "Row",
-            "Col",
             "LayoutHeader",
             "LayoutSider",
             "LayoutContent",
@@ -183,6 +181,18 @@ public sealed class AvaloniaSampleCatalogTests
         var entry = CatalogControlCatalog.Items.Single(item => item.Name == "Popover");
         entry.Status.Should().Be(CatalogSupportStatus.Compatible);
         FindControlDescendants<Popover>(entry.PreviewFactory!.Invoke()).Should().HaveCount(3);
+    }
+
+    [TestMethod]
+    public void Catalog_ResponsiveGridUsesActualRowAndCol()
+    {
+        foreach (var name in new[] { "Row", "Col" })
+        {
+            var entry = CatalogControlCatalog.Items.Single(item => item.Name == name);
+            entry.Status.Should().Be(CatalogSupportStatus.Compatible);
+            var row = (Row)entry.PreviewFactory!.Invoke();
+            row.Children.OfType<Col>().Should().HaveCount(3);
+        }
     }
 
     private static IEnumerable<T> FindControlDescendants<T>(Control root)
