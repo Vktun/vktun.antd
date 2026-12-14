@@ -35,6 +35,9 @@ public sealed class IndustrialEditorTests
                 editor.TryCommit().Should().BeTrue();
                 model.Decimal.Should().Be(expected);
                 editor.Value.Should().Be(expected);
+                text.Text = "0.12345678901234567890123456789";
+                editor.TryCommit().Should().BeFalse();
+                model.Decimal.Should().Be(expected);
                 editor.Minimum = 0m;
                 text.Text = "-1";
                 editor.HasInputError.Should().BeTrue();

@@ -10,7 +10,7 @@ These additions are WPF-only. Existing InputNumber (double?) and date-only DateP
                    Precision="2" Placeholder="留空不检测"/>
 ```
 
-Value, bounds and step are decimal (Value is nullable). No binary floating-point conversion. Precision=-1 accepts the precision of decimal; 0–28 restricts accepted fractional digits. Invalid or out-of-range text retains the last committed value, exposes HasInputError and highlights the field. Empty text commits null. Commit on Enter or focus loss, or explicitly call TryCommit before a form save. Bind save eligibility to HasInputError (and required-value rules where appropriate). The bounds are validated rather than silently rewriting externally supplied values. Stepping is decimal arithmetic with saturation at the configured bounds.
+Value, bounds and step are decimal (Value is nullable). No binary floating-point conversion. Precision=-1 accepts the precision of decimal; 0–28 restricts accepted fractional digits. Fixed-point input is accepted in current or invariant culture; scientific notation and unrepresentable extra digits are rejected. Invalid or out-of-range text retains the last committed value, exposes HasInputError and highlights the field. Empty text commits null. Commit on Enter or focus loss, or explicitly call TryCommit before a form save. Bind save eligibility to HasInputError (and required-value rules where appropriate). The bounds are validated rather than silently rewriting externally supplied values. Stepping is decimal arithmetic with saturation at the configured bounds.
 
 ## DateTimePicker
 

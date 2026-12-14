@@ -361,6 +361,11 @@ public class Drawer : ContentControl
         remove => RemoveHandler(DrawerClosedEvent, value);
     }
 
+    public Drawer()
+    {
+        Loaded += (_, _) => { if (IsOpen) FocusPanel(); };
+    }
+
     public override void OnApplyTemplate()
     {
         if (_closeButton is not null) _closeButton.Click -= OnCloseClick;

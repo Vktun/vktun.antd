@@ -316,21 +316,48 @@ public class DecimalInput : Control
     }
 
     private void OnTextChanged(object sender, TextChangedEventArgs e) => ValidateText();
-    private void ValidateText() => SetInputError(_textBox is not null && !TryParse(out _));
+    private void ValidateText() => SetInputError(Minimum > Maximum ||
+        (_textBox is not null && !TryParse(out _)) ||
+        (_textBox is null && Value is { } value && (value < Minimum || value > Maximum)));
 
     private bool TryParse(out decimal? value)
     {
         value = null;
         var text = _textBox?.Text?.Trim();
+        if (Minimum > Maximum) return false;
         if (string.IsNullOrEmpty(text)) return true;
-        if (!decimal.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var parsed) &&
-            !decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed))
+        if (!TryParseExact(text, CultureInfo.CurrentCulture, out var parsed) &&
+            !TryParseExact(text, CultureInfo.InvariantCulture, out parsed))
             return false;
         if (Minimum > Maximum || parsed < Minimum || parsed > Maximum) return false;
         // Reject rather than silently rounding a user's entered industrial value.
         if (Precision >= 0 && decimal.Round(parsed, Precision, MidpointRounding.AwayFromZero) != parsed) return false;
         value = parsed;
         return true;
+    }
+
+    // Decimal.TryParse can round excess significant digits. Compare canonical
+    // fixed-point strings so a value that cannot be represented exactly is rejected.
+    private static bool TryParseExact(string text, CultureInfo culture, out decimal value)
+    {
+        const NumberStyles styles = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
+        if (!decimal.TryParse(text, styles, culture, out value)) return false;
+        var nfi = culture.NumberFormat;
+        return Canonical(text, nfi) == Canonical(value.ToString("0.############################", culture), nfi);
+    }
+
+    private static string Canonical(string text, NumberFormatInfo nfi)
+    {
+        bool negative = text.StartsWith(nfi.NegativeSign, StringComparison.Ordinal);
+        if (negative) text = text[nfi.NegativeSign.Length..];
+        else if (text.StartsWith(nfi.PositiveSign, StringComparison.Ordinal))
+            text = text[nfi.PositiveSign.Length..];
+        int split = text.IndexOf(nfi.NumberDecimalSeparator, StringComparison.Ordinal);
+        string integer = (split < 0 ? text : text[..split]).TrimStart('0');
+        string fraction = split < 0 ? "" : text[(split + nfi.NumberDecimalSeparator.Length)..].TrimEnd('0');
+        if (integer.Length == 0) integer = "0";
+        return (negative && (integer != "0" || fraction.Length > 0) ? "-" : "") + integer +
+            (fraction.Length == 0 ? "" : "." + fraction);
     }
 
     private void StepBy(decimal delta)
@@ -350,6 +377,7 @@ public class DecimalInput : Control
     {
         if (_textBox is null)
         {
+            ValidateText();
             return;
         }
 
@@ -357,5 +385,5 @@ public class DecimalInput : Control
         ValidateText();
     }
 
-    private string FormatValue(decimal value) => value.ToString("G29", CultureInfo.CurrentCulture);
+    private string FormatValue(decimal value) => value.ToString("0.############################", CultureInfo.CurrentCulture);
 }
