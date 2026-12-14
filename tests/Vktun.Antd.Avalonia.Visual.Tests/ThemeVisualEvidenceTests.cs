@@ -30,7 +30,8 @@ public sealed class ThemeVisualEvidenceTests
             {
                 AntdThemeManager.Current.Apply(Application.Current!, profile);
                 var resources = Application.Current!.Resources.MergedDictionaries.OfType<AntdThemeResources>().Single();
-                var button = new Button { Content = "Save configuration", Type = AntdButtonType.Primary };
+                var button = new Button { Content = "Save configuration", Type = AntdButtonType.Primary,
+                    HorizontalAlignment = global::Avalonia.Layout.HorizontalAlignment.Stretch };
                 var input = new Input { Text = "Circulation pump", Watermark = "Device" };
                 var select = new Select { ItemsSource = new[] { "Online", "Offline" }, SelectedItem = "Online" };
                 var field = new FormItem { Label = "Device name", Content = input, Required = true };

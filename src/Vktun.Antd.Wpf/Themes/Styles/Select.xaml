@@ -50,11 +50,14 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:Select}">
+                    <Border x:Name="SelectionSurface" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}">
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <ToggleButton x:Name="PART_Toggle" Background="{TemplateBinding Background}"
-                                      Foreground="{TemplateBinding Foreground}" BorderBrush="{TemplateBinding BorderBrush}"
-                                      BorderThickness="{TemplateBinding BorderThickness}"
+                        <ToggleButton x:Name="PART_Toggle" Background="Transparent"
+                                      Foreground="{TemplateBinding Foreground}" BorderBrush="Transparent"
+                                      BorderThickness="0"
                                       IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                                       AutomationProperties.Name="打开选项" FocusVisualStyle="{DynamicResource Antd.FocusVisualStyle}">
                             <ToggleButton.Template>
@@ -101,8 +104,8 @@
                             </Grid>
                         </ToggleButton>
                         <local:Button x:Name="PART_Clear" Grid.Column="1" Content="×" Type="Text" Size="Small"
-                                      Margin="4,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="清除选择" />
-                        <Popup x:Name="PART_Popup" Placement="Bottom" PlacementTarget="{Binding ElementName=PART_Toggle}"
+                                      Margin="0,0,2,0" VerticalAlignment="Center" AutomationProperties.Name="清除选择" />
+                        <Popup x:Name="PART_Popup" Placement="Bottom" PlacementTarget="{Binding ElementName=SelectionSurface}"
                                StaysOpen="False" AllowsTransparency="True"
                                IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                             <Border Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgElevated}}"
@@ -171,7 +174,17 @@
                             </Border>
                         </Popup>
                     </Grid>
+                    </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="SelectionSurface" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="SelectionSurface" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFocusOutline}}" />
+                        </Trigger>
+                        <Trigger Property="IsDropDownOpen" Value="True">
+                            <Setter TargetName="SelectionSurface" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
+                        </Trigger>
                         <DataTrigger Binding="{Binding CommittedItems.Count, RelativeSource={RelativeSource TemplatedParent}}" Value="0">
                             <Setter TargetName="PlaceholderLabel" Property="Visibility" Value="Visible" />
                             <Setter TargetName="PART_Clear" Property="Visibility" Value="Collapsed" />

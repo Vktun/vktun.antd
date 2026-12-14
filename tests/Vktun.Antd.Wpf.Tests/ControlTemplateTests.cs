@@ -432,9 +432,9 @@ public sealed class ControlTemplateTests
 
                 var dangerRoot = dangerPrimary.Template.FindName("RootBorder", dangerPrimary).Should().BeOfType<Border>().Subject;
                 var expectedError = ((SolidColorBrush)Application.Current!.Resources[AntdResourceKeys.BrushError]).Color;
-                var expectedWhite = ((SolidColorBrush)Application.Current.Resources[AntdResourceKeys.BrushWhite]).Color;
+                var expectedForeground = ((SolidColorBrush)Application.Current.Resources[AntdResourceKeys.BrushOnError]).Color;
                 ((SolidColorBrush)dangerRoot.Background).Color.Should().Be(expectedError);
-                ((SolidColorBrush)dangerPrimary.Foreground).Color.Should().Be(expectedWhite);
+                ((SolidColorBrush)dangerPrimary.Foreground).Color.Should().Be(expectedForeground);
             }
             finally
             {
@@ -819,6 +819,32 @@ public sealed class ControlTemplateTests
             {
                 window.Close();
             }
+        });
+    }
+    [TestMethod]
+    public void SelectTemplate_ClearAndToggleShareOneBorder()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var select = new Select { ItemsSource = new[] { "A", "B" }, SelectedItem = "A", Width = 320 };
+            var window = CreateWindow(select);
+            try
+            {
+                window.Show();
+                select.ApplyTemplate();
+                WpfTestHost.Pump();
+                var surface = select.Template.FindName("SelectionSurface", select).Should().BeOfType<Border>().Subject;
+                var toggle = select.Template.FindName("PART_Toggle", select).Should().BeOfType<ToggleButton>().Subject;
+                var clear = select.Template.FindName("PART_Clear", select).Should().BeOfType<Button>().Subject;
+                var position = clear.TranslatePoint(new Point(0, 0), surface);
+                position.X.Should().BeGreaterThan(0);
+                (position.X + clear.ActualWidth).Should().BeLessThanOrEqualTo(surface.ActualWidth);
+                toggle.BorderThickness.Should().Be(new Thickness(0));
+                clear.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                select.SelectedItem.Should().BeNull();
+            }
+            finally { window.Close(); }
         });
     }
 }

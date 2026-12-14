@@ -171,6 +171,10 @@
     <Setter Property="Opacity" Value="0.55" />
   </Style>
   <!-- FormItem: retain the editor's own binding and show field feedback separately. -->
+  <Style Selector="antd|Form">
+    <Setter Property="Spacing" Value="{DynamicResource Antd.Padding.Lg}" />
+  </Style>
+
   <Style Selector="antd|FormItem">
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="Template">
@@ -246,11 +250,11 @@
       <ControlTemplate>
         <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
-                Padding="4">
+                Padding="0">
           <StackPanel Spacing="2">
             <Grid ColumnDefinitions="*,Auto">
               <antd:Button Name="PART_Toggle" Type="Text" Size="{TemplateBinding Size}"
-                           HorizontalContentAlignment="Left" />
+                           HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
               <antd:Button Name="PART_Clear" Grid.Column="1" Type="Text" Size="Small"
                            Content="×" ToolTip.Tip="Clear selection" IsVisible="False" />
             </Grid>

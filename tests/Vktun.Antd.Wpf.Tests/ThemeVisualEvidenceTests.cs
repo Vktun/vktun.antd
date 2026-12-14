@@ -33,7 +33,8 @@ public sealed class ThemeVisualEvidenceTests
                 })
                 {
                     AntdThemeManager.Current.Apply(Application.Current!, profile);
-                    var button = new Button { Content = "Save configuration", Type = AntdButtonType.Primary };
+                    var button = new Button { Content = "Save configuration", Type = AntdButtonType.Primary,
+                        HorizontalAlignment = HorizontalAlignment.Stretch };
                     var input = new Input { Text = "Circulation pump" };
                     var select = new Select { ItemsSource = new[] { "Online", "Offline" }, SelectedItem = "Online" };
                     var form = new Form { Layout = AntdFormLayout.Vertical, Items =
