@@ -113,6 +113,18 @@ xmlns:antd="clr-namespace:Vktun.Antd.Avalonia;assembly=Vktun.Antd.Avalonia"
 </StackPanel>
 ```
 
+分组控件支持直接子项和 `Options` 数据源，`Value` 默认双向绑定。多选建议绑定可写的 `ObservableCollection<T>`；单选以 `Tag ?? Content` 为键，组内使用唯一且非空的键，不跨组共享原生 `GroupName`。
+
+```xml
+<antd:CheckboxGroup Value="{Binding SelectedRegions}">
+  <antd:Checkbox Content="北京" Tag="beijing" />
+  <antd:Checkbox Content="上海" Tag="shanghai" />
+</antd:CheckboxGroup>
+<antd:RadioGroup Options="{Binding Periods}"
+                 Value="{Binding SelectedPeriod}"
+                 IsButtonStyle="True" ButtonStyle="Solid" />
+```
+
 ### 4. 运行时切换主题
 
 使用 `AntdThemeManager` 切换 Light/Dark 或自定义 seed token。`Apply` 会同时把 `Application.RequestedThemeVariant` 同步为对应的明暗，让 FluentTheme 样式的原生控件（滚动条、下拉弹层、文本光标等）跟随同一套明暗切换（Compact 按浅色映射）：
@@ -234,7 +246,7 @@ Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空
 - 通用：`Button`、`IconButton`（已废弃）、`Typography`、`FloatButton`、`Tag`（13 个预设色走 Core token）。
 - 布局：`Divider`、`Grid`、`Space`、`Flex`、`Layout`、`Splitter`。
 - 导航：`Breadcrumb`、`Dropdown`（Flyout 弹出）+ `DropdownMenu`/`DropdownItem`、`Menu`（内联手风琴）+ `MenuItem`/`Submenu`、`Pagination`、`Steps` + `Step`、`Tabs` + `TabPane`。
-- 数据录入：`Checkbox`、`Input`、`PasswordInput`、`InputNumber`、`ComboBox`、`DatePicker`、`Form`、`Radio`、`Slider`。
+- 数据录入：`Checkbox` / `CheckboxGroup`、`Input`、`PasswordInput`、`InputNumber`、`ComboBox`、`DatePicker`、`Form`、`Radio` / `RadioGroup`、`Slider`。
 - 数据展示：`Avatar`、`Badge`、`Card`、`Collapse` + `CollapsePanel`（手风琴）、`Descriptions`、`Empty`、`List`、`Tooltip`、`Table`、`Timeline` + `TimelineItem`、`Calendar`、`Segmented`、`Statistic`。
 - 反馈：`Alert`、`Drawer`（开合 + 四向放置）、`Message`、`Modal`、`Notification`、`Popconfirm`（确认气泡）、`Progress`、`Result`、`Skeleton`、`Spin`、`Watermark`（平铺水印）。
 

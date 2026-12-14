@@ -107,9 +107,7 @@ public sealed class AvaloniaSampleCatalogTests
             "LayoutFooter",
             "BreadcrumbItem",
             "DropdownButton",
-            "CheckboxGroup",
             "FormItem",
-            "RadioGroup",
             "RangePicker",
             "DescriptionItem",
             "ListItem",
@@ -145,6 +143,17 @@ public sealed class AvaloniaSampleCatalogTests
         page.Should().BeOfType<ScrollViewer>();
         wrapPanels.Should().NotBeEmpty();
         wrapPanels.Should().OnlyContain(static panel => double.IsNaN(panel.ItemHeight));
+    }
+
+    [TestMethod]
+    public void Catalog_SelectionGroupsShouldUseActualAntdControls()
+    {
+        var checkbox = CatalogControlCatalog.Items.Single(item => item.Name == "CheckboxGroup");
+        var radio = CatalogControlCatalog.Items.Single(item => item.Name == "RadioGroup");
+        checkbox.Status.Should().Be(CatalogSupportStatus.Compatible);
+        radio.Status.Should().Be(CatalogSupportStatus.Compatible);
+        checkbox.PreviewFactory!.Invoke().Should().BeOfType<CheckboxGroup>();
+        radio.PreviewFactory!.Invoke().Should().BeOfType<RadioGroup>();
     }
 
     private static IEnumerable<T> FindControlDescendants<T>(Control root)

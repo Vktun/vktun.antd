@@ -111,4 +111,59 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
   </Style>
+  <!-- Selection groups: actual Antd controls, with a wrapping layout. -->
+  <Style Selector="antd|CheckboxGroup, antd|RadioGroup">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ItemsPresenter Name="PART_ItemsPresenter" />
+      </ControlTemplate>
+    </Setter>
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <WrapPanel Orientation="Horizontal" />
+      </ItemsPanelTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="antd|CheckboxGroup antd|Checkbox, antd|RadioGroup antd|Radio">
+    <Setter Property="Margin" Value="0,0,8,4" />
+  </Style>
+  <Style Selector="antd|Radio[ButtonStyle=Solid], antd|Radio[ButtonStyle=Outline]">
+    <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
+    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Md}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="antd|Radio[ButtonStyle=Solid]:checked">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Primary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
+  </Style>
+  <Style Selector="antd|Radio[ButtonStyle=Outline]:checked">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.PrimaryBg}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Primary}" />
+  </Style>
+  <Style Selector="antd|Radio[ButtonStyle=Solid]:focus-visible, antd|Radio[ButtonStyle=Outline]:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.FocusOutline}" />
+  </Style>
+  <Style Selector="antd|Radio[ButtonStyle=Solid]:disabled, antd|Radio[ButtonStyle=Outline]:disabled">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
 </Styles>

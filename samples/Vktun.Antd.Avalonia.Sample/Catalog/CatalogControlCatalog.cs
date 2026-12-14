@@ -6,14 +6,12 @@ using Avalonia.Media;
 using AntdAlert = Vktun.Antd.Avalonia.Alert;
 using AntdButton = Vktun.Antd.Avalonia.Button;
 using AntdCalendar = Vktun.Antd.Avalonia.Calendar;
-using AntdCheckbox = Vktun.Antd.Avalonia.Checkbox;
 using AntdComboBox = Vktun.Antd.Avalonia.ComboBox;
 using AntdDatePicker = Vktun.Antd.Avalonia.DatePicker;
 using AntdGrid = Vktun.Antd.Avalonia.Grid;
 using AntdLayout = Vktun.Antd.Avalonia.Layout;
 using AntdList = Vktun.Antd.Avalonia.List;
 using AntdProgress = Vktun.Antd.Avalonia.Progress;
-using AntdRadio = Vktun.Antd.Avalonia.Radio;
 using AntdSlider = Vktun.Antd.Avalonia.Slider;
 using AntdSwitch = Vktun.Antd.Avalonia.Switch;
 
@@ -141,7 +139,7 @@ public static class CatalogControlCatalog
             Compatible("navigation", "Tabs", "Tabs", "Avalonia 同名控件，使用 TabPane 集合切换。", TabsPreview),
 
             Compatible("data-entry", "Checkbox", "Checkbox", "Avalonia 同名控件，保留 Status。", CheckboxPreview),
-            Incompatible("data-entry", "CheckboxGroup", "CheckboxGroup", "WPF 组合控件暂未迁移；Avalonia 可先用多个 Checkbox 组合。"),
+            Compatible("data-entry", "CheckboxGroup", "CheckboxGroup", "支持 Value 集合、Options 和 IsDisabled。", CheckboxGroupPreview),
             Compatible("data-entry", "Input", "Input", "Avalonia 同名控件，保留 Prefix、Suffix、Status、Size、Variant。", InputPreview),
             Compatible("data-entry", "PasswordInput", "PasswordInput", "Avalonia 同名控件，沿用 Input 语义。", PasswordInputPreview),
             Compatible("data-entry", "ComboBox", "ComboBox", "Avalonia 同名控件，保留 Variant、Status、Size。", ComboBoxPreview),
@@ -149,7 +147,7 @@ public static class CatalogControlCatalog
             Compatible("data-entry", "Form", "Form", "Avalonia 同名容器，保留 Layout。", FormPreview),
             Incompatible("data-entry", "FormItem", "FormItem", "WPF 表单项控件暂未迁移；Avalonia 当前用 Form + 文本/输入组合。"),
             Compatible("data-entry", "Radio", "Radio", "Avalonia 同名控件，保留 Status。", RadioPreview),
-            Incompatible("data-entry", "RadioGroup", "RadioGroup", "WPF 单选组暂未迁移；Avalonia 可先用多个 Radio 组合。"),
+            Compatible("data-entry", "RadioGroup", "RadioGroup", "支持 Value、Options、IsDisabled 和按钮样式。", RadioGroupPreview),
             Compatible("data-entry", "DatePicker", "DatePicker", "Avalonia 同名控件，保留 Status 与 Variant。", DatePickerPreview),
             Incompatible("data-entry", "RangePicker", "RangePicker", "WPF 日期范围选择暂未迁移；Avalonia 目前没有同名控件，暂用两个 Antd DatePicker 展示（不提供范围联动校验）。"),
             Compatible("data-entry", "Switch", "Switch", "Avalonia 同名控件，保留 Size。", SwitchPreview),
@@ -482,14 +480,7 @@ public static class CatalogControlCatalog
             "MenuItem" => NativeMenuPreview(),
             "Submenu" => NativeMenuPreview(),
             "Step" => NativeInlineText("1. Start", "2. Review", "3. Ship"),
-            "CheckboxGroup" => NativeInline(
-                new AntdCheckbox { Content = "A", IsChecked = true },
-                new AntdCheckbox { Content = "B" },
-                new AntdCheckbox { Content = "C" }),
             "FormItem" => NativeFormItemPreview(),
-            "RadioGroup" => NativeInline(
-                new AntdRadio { Content = "Daily", GroupName = "native-radio", IsChecked = true },
-                new AntdRadio { Content = "Weekly", GroupName = "native-radio" }),
             "RangePicker" => NativeInline(
                 new AntdDatePicker { SelectedDate = DateTimeOffset.Now.Date },
                 new TextBlock { Text = "to", VerticalAlignment = VerticalAlignment.Center, Foreground = SecondaryTextBrush() },
@@ -1028,6 +1019,19 @@ public static class CatalogControlCatalog
             SelectedIndex = 1,
         };
     }
+
+    private static Control CheckboxGroupPreview() => new CheckboxGroup
+    {
+        Options = new[] { "Beijing", "Shanghai", "Shenzhen" },
+        Value = new System.Collections.ObjectModel.ObservableCollection<string> { "Beijing" },
+    };
+
+    private static Control RadioGroupPreview() => new RadioGroup
+    {
+        Options = new[] { "Daily", "Weekly", "Monthly" },
+        Value = "Weekly",
+        IsButtonStyle = true,
+    };
 
     private static Control DatePickerPreview()
     {
