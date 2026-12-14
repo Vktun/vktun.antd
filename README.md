@@ -125,6 +125,21 @@ xmlns:antd="clr-namespace:Vktun.Antd.Avalonia;assembly=Vktun.Antd.Avalonia"
                  IsButtonStyle="True" ButtonStyle="Solid" />
 ```
 
+表单使用 `FormItem.FieldName` 指定模型字段（保留 Avalonia 自身的 Name 命名语义）。校验取值优先级为显式 `Value`、`Model` 中的命名字段、直接子编辑器的值；组件不会隐式写入模型，请使用 MVVM 绑定。支持 Required、LengthRule、PatternRule 和自定义同步 FormRule。
+
+```xml
+<antd:Form Layout="Vertical">
+  <antd:FormItem Label="应用名称" Required="True" Help="至少 3 个字符">
+    <antd:FormItem.Rules>
+      <antd:LengthRule Min="3" Message="名称至少 3 个字符" />
+    </antd:FormItem.Rules>
+    <antd:Input Text="{Binding AppName, Mode=TwoWay}" />
+  </antd:FormItem>
+</antd:Form>
+```
+
+调用 `Validate()` 校验所有字段，`SubmitForm()` 根据结果触发 `FormSubmit` 或 `FormSubmitFailed`；`ResetValidation()` 仅重置反馈，不清空或还原业务数据。异步规则和数据快照恢复暂未提供。
+
 ### 4. 运行时切换主题
 
 使用 `AntdThemeManager` 切换 Light/Dark 或自定义 seed token。`Apply` 会同时把 `Application.RequestedThemeVariant` 同步为对应的明暗，让 FluentTheme 样式的原生控件（滚动条、下拉弹层、文本光标等）跟随同一套明暗切换（Compact 按浅色映射）：
@@ -246,7 +261,7 @@ Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空
 - 通用：`Button`、`IconButton`（已废弃）、`Typography`、`FloatButton`、`Tag`（13 个预设色走 Core token）。
 - 布局：`Divider`、`Grid`、`Space`、`Flex`、`Layout`、`Splitter`。
 - 导航：`Breadcrumb`、`Dropdown`（Flyout 弹出）+ `DropdownMenu`/`DropdownItem`、`Menu`（内联手风琴）+ `MenuItem`/`Submenu`、`Pagination`、`Steps` + `Step`、`Tabs` + `TabPane`。
-- 数据录入：`Checkbox` / `CheckboxGroup`、`Input`、`PasswordInput`、`InputNumber`、`ComboBox`、`DatePicker`、`Form`、`Radio` / `RadioGroup`、`Slider`。
+- 数据录入：`Checkbox` / `CheckboxGroup`、`Input`、`PasswordInput`、`InputNumber`、`ComboBox`、`DatePicker`、`Form` / `FormItem`、`Radio` / `RadioGroup`、`Slider`。
 - 数据展示：`Avatar`、`Badge`、`Card`、`Collapse` + `CollapsePanel`（手风琴）、`Descriptions`、`Empty`、`List`、`Tooltip`、`Table`、`Timeline` + `TimelineItem`、`Calendar`、`Segmented`、`Statistic`。
 - 反馈：`Alert`、`Drawer`（开合 + 四向放置）、`Message`、`Modal`、`Notification`、`Popconfirm`（确认气泡）、`Progress`、`Result`、`Skeleton`、`Spin`、`Watermark`（平铺水印）。
 

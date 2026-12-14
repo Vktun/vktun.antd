@@ -144,8 +144,8 @@ public static class CatalogControlCatalog
             Compatible("data-entry", "PasswordInput", "PasswordInput", "Avalonia 同名控件，沿用 Input 语义。", PasswordInputPreview),
             Compatible("data-entry", "ComboBox", "ComboBox", "Avalonia 同名控件，保留 Variant、Status、Size。", ComboBoxPreview),
             Compatible("data-entry", "Select", "Select", "WPF Select 在 Avalonia 侧映射为 ComboBox。", SelectPreview),
-            Compatible("data-entry", "Form", "Form", "Avalonia 同名容器，保留 Layout。", FormPreview),
-            Incompatible("data-entry", "FormItem", "FormItem", "WPF 表单项控件暂未迁移；Avalonia 当前用 Form + 文本/输入组合。"),
+            Compatible("data-entry", "Form", "Form", "支持 Model、字段验证、提交与重置校验反馈。", FormPreview),
+            Compatible("data-entry", "FormItem", "FormItem", "支持 Label、FieldName、Required、Help、Rules 与 ValidateStatus。", FormItemPreview),
             Compatible("data-entry", "Radio", "Radio", "Avalonia 同名控件，保留 Status。", RadioPreview),
             Compatible("data-entry", "RadioGroup", "RadioGroup", "支持 Value、Options、IsDisabled 和按钮样式。", RadioGroupPreview),
             Compatible("data-entry", "DatePicker", "DatePicker", "Avalonia 同名控件，保留 Status 与 Variant。", DatePickerPreview),
@@ -480,7 +480,6 @@ public static class CatalogControlCatalog
             "MenuItem" => NativeMenuPreview(),
             "Submenu" => NativeMenuPreview(),
             "Step" => NativeInlineText("1. Start", "2. Review", "3. Ship"),
-            "FormItem" => NativeFormItemPreview(),
             "RangePicker" => NativeInline(
                 new AntdDatePicker { SelectedDate = DateTimeOffset.Now.Date },
                 new TextBlock { Text = "to", VerticalAlignment = VerticalAlignment.Center, Foreground = SecondaryTextBrush() },
@@ -1055,17 +1054,38 @@ public static class CatalogControlCatalog
         return new AntdSlider { Minimum = 0, Maximum = 100, Value = 64 };
     }
 
+    private static Control FormItemPreview() => new FormItem
+    {
+        Label = "Application name",
+        Required = true,
+        Help = "At least 3 characters.",
+        Rules = new System.Collections.ObjectModel.ObservableCollection<FormRule>
+        {
+            new LengthRule { Min = 3, Message = "Enter at least 3 characters." },
+        },
+        Content = new Input { Watermark = "Application name" },
+    };
+
     private static Control FormPreview()
     {
-        return new Form
+        var form = new Form { Spacing = 12 };
+        form.Children.Add(FormItemPreview());
+        form.Children.Add(new FormItem
         {
-            Spacing = 8,
-            Children =
-            {
-                new TextBlock { Text = "Name", Foreground = SecondaryTextBrush() },
-                new Input { Watermark = "Form input" },
-            },
-        };
+            Label = "Deployment",
+            Required = true,
+            Content = new RadioGroup { Options = new[] { "Production", "Staging" }, Value = "Staging" },
+        });
+        var result = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        var submit = new AntdButton { Content = "Submit", Type = AntdButtonType.Primary };
+        var reset = new AntdButton { Content = "Reset validation" };
+        submit.Click += (_, _) => form.SubmitForm();
+        reset.Click += (_, _) => { form.ResetValidation(); result.Text = string.Empty; };
+        form.FormSubmit += (_, _) => result.Text = "Validation passed.";
+        form.FormSubmitFailed += (_, _) => result.Text = "Check the highlighted fields.";
+        form.Children.Add(Inline(submit, reset));
+        form.Children.Add(result);
+        return form;
     }
 
     private static Control AvatarPreview()

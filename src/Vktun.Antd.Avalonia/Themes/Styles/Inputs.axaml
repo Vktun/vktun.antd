@@ -166,4 +166,69 @@
   <Style Selector="antd|Radio[ButtonStyle=Solid]:disabled, antd|Radio[ButtonStyle=Outline]:disabled">
     <Setter Property="Opacity" Value="0.55" />
   </Style>
+  <!-- FormItem: retain the editor's own binding and show field feedback separately. -->
+  <Style Selector="antd|FormItem">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+          <StackPanel Name="PART_Label" Orientation="Horizontal" Spacing="4" Grid.ColumnSpan="2">
+            <TextBlock Text="*" IsVisible="{TemplateBinding Required}"
+                       Foreground="{DynamicResource Antd.Brush.Error}" />
+            <TextBlock Text="{TemplateBinding Label}"
+                       Foreground="{DynamicResource Antd.Brush.Text}" />
+          </StackPanel>
+          <StackPanel Name="PART_Field" Grid.Row="1" Grid.ColumnSpan="2" Spacing="4">
+            <ContentPresenter Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+            <TextBlock Name="PART_Help" Text="{TemplateBinding DisplayHelp}"
+                       IsVisible="{TemplateBinding HasHelp}" TextWrapping="Wrap"
+                       FontSize="{DynamicResource Antd.FontSize.Small}"
+                       Foreground="{DynamicResource Antd.Brush.TextSecondary}" />
+            <TextBlock Name="PART_Feedback" IsVisible="False"
+                       FontSize="{DynamicResource Antd.FontSize.Small}" />
+          </StackPanel>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="antd|Form[Layout=Horizontal] > antd|FormItem">
+    <Setter Property="Layout" Value="Horizontal" />
+  </Style>
+  <Style Selector="antd|Form[Layout=Inline] > antd|FormItem">
+    <Setter Property="Layout" Value="Inline" />
+  </Style>
+  <Style Selector="antd|FormItem[Layout=Horizontal] /template/ StackPanel#PART_Label, antd|FormItem[Layout=Inline] /template/ StackPanel#PART_Label">
+    <Setter Property="Grid.ColumnSpan" Value="1" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Margin" Value="0,8,0,0" />
+  </Style>
+  <Style Selector="antd|FormItem[Layout=Horizontal] /template/ StackPanel#PART_Field, antd|FormItem[Layout=Inline] /template/ StackPanel#PART_Field">
+    <Setter Property="Grid.Row" Value="0" />
+    <Setter Property="Grid.Column" Value="1" />
+    <Setter Property="Grid.ColumnSpan" Value="1" />
+  </Style>
+  <Style Selector="antd|FormItem[ValidateStatus=Error] /template/ TextBlock#PART_Help">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+  <Style Selector="antd|FormItem[ValidateStatus=Warning] /template/ TextBlock#PART_Help">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Warning}" />
+  </Style>
+  <Style Selector="antd|FormItem[HasFeedback=True][ValidateStatus=Success] /template/ TextBlock#PART_Feedback">
+    <Setter Property="IsVisible" Value="True" />
+    <Setter Property="Text" Value="✓" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Success}" />
+  </Style>
+  <Style Selector="antd|FormItem[HasFeedback=True][ValidateStatus=Warning] /template/ TextBlock#PART_Feedback">
+    <Setter Property="IsVisible" Value="True" />
+    <Setter Property="Text" Value="!" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Warning}" />
+  </Style>
+  <Style Selector="antd|FormItem[HasFeedback=True][ValidateStatus=Error] /template/ TextBlock#PART_Feedback">
+    <Setter Property="IsVisible" Value="True" />
+    <Setter Property="Text" Value="×" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
 </Styles>
