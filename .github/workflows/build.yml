@@ -147,3 +147,19 @@ jobs:
           path: artifacts/api-compat/*
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Prepare verified local business pilot handoff
+        shell: pwsh
+        env:
+          ANTD_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          [xml]$props = Get-Content Directory.Build.props -Raw
+          $version = [string]$props.Project.PropertyGroup.Version
+          ./scripts/prepare-preview-pilot.ps1 -PackageDirectory artifacts/preview-packages -Version $version -SourceCommit $env:GITHUB_SHA -OutputDirectory artifacts/preview-pilot-handoff
+      - name: Upload local preview pilot handoff
+        uses: actions/upload-artifact@v6
+        with:
+          name: vktun-antd-preview-pilot-handoff
+          path: artifacts/preview-pilot-handoff/
+          if-no-files-found: error
+          retention-days: 14

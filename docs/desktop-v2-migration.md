@@ -27,6 +27,8 @@ Target: 2.0.0-preview.1. This is an unreleased integration preview. Binary/API v
 
 The package verification script also builds and runs a synthetic device-configuration pilot in two independent temporary test projects, exercising packaged markup, two-way binding, required fields, disabled options, themes and modal release. Review the TRX artifact from CI. This does not replace the five-step real downstream migration above.
 
+For an internal trial, use the CI artifact `vktun-antd-preview-pilot-handoff` or prepare a local verified directory with `scripts/prepare-preview-pilot.ps1`. Follow the [pilot runbook](preview-pilot-runbook.md), including independent source SHA verification, isolated package cache, acceptance evidence and rollback rehearsal. The generated public-dependency configuration must be adapted separately for private feeds.
+
 ## API gate scope
 
 Run scripts/verify-preview-packages.ps1 followed by scripts/verify-api-compat.ps1 from Windows with .NET SDK and the pinned baseline Git object available. The checks compare package metadata, consumer markup compilation, public API signatures and parameter names. They do not prove the behavior of every subclass override, dynamic resource lookup, external UI automation or runtime assembly loading in existing binaries. No API incompatibility is accepted automatically.

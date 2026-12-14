@@ -189,6 +189,10 @@ Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes
 - [ ] Run prolonged allocation/GC and window open/close profiling; measure actual first paint, filter latency and scroll responsiveness on target hardware.
 - [ ] Verify migration of one downstream application using the preview packages.
 
+## Local preview handoff
+
+A separate post-API-verification CI step prepares a local-only pilot handoff using the reviewed checkout SHA and version. The script verifies all six package files before and after copying, rejects existing destinations, writes a portable local feed configuration and includes the verification script and [pilot runbook](preview-pilot-runbook.md). No downstream project, user-level NuGet configuration, ordinary cache or production source is mutated. The synthetic pilot is already automated; the real application acceptance table and rollback rehearsal must be completed by the downstream owner. The new handoff step requires fresh CI evidence.
+
 ## Publish (requires separate approval)
 
 Review and merge integration PR #14 after gates; retire overlapping PRs only after confirming they are included. Inspect artifact contents, select version/tag, create GitHub release, then publish Core before platform packages to NuGet.org. Do not configure automatic push or commit credentials. Verify package availability and downstream restore after publication.
