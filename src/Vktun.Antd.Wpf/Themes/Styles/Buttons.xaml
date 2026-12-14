@@ -11,7 +11,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorder}}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
-        <Setter Property="Padding" Value="15,0" />
+        <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Button.Padding.Md}" />
         <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightMiddle}}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="VerticalAlignment" Value="Center" />
@@ -64,8 +64,8 @@
                                    Stroke="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorder}}"
                                    StrokeThickness="1"
                                    StrokeDashArray="4 2"
-                                   RadiusX="6"
-                                   RadiusY="6"
+                                   RadiusX="{Binding CornerRadius.TopLeft, ElementName=RootBorder}"
+                                   RadiusY="{Binding CornerRadius.TopLeft, ElementName=RootBorder}"
                                    Fill="Transparent"
                                    IsHitTestVisible="False"
                                    Visibility="Collapsed"
@@ -84,19 +84,15 @@
                         <!-- Size triggers -->
                         <Trigger Property="Size" Value="Small">
                             <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightSmall}}" />
-                            <Setter Property="Padding" Value="10,0" />
+                            <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Button.Padding.Sm}" />
                             <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeSmall}}" />
                             <Setter TargetName="RootBorder" Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusSmall}}" />
-                            <Setter TargetName="DashedOutline" Property="RadiusX" Value="4" />
-                            <Setter TargetName="DashedOutline" Property="RadiusY" Value="4" />
                         </Trigger>
                         <Trigger Property="Size" Value="Large">
                             <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightLarge}}" />
-                            <Setter Property="Padding" Value="18,0" />
+                            <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Button.Padding.Lg}" />
                             <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeLarge}}" />
                             <Setter TargetName="RootBorder" Property="CornerRadius" Value="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusLarge}}" />
-                            <Setter TargetName="DashedOutline" Property="RadiusX" Value="8" />
-                            <Setter TargetName="DashedOutline" Property="RadiusY" Value="8" />
                         </Trigger>
 
                         <!-- Default hover / press (Antd v5: border & text tint primary, container surface stays clean) -->
@@ -121,7 +117,7 @@
                         <Trigger Property="Type" Value="Primary">
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushOnPrimary}}" />
                         </Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -130,6 +126,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushOnPrimaryHover}}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -138,6 +135,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushOnPrimaryActive}}" />
                         </MultiTrigger>
 
                         <!-- Dashed type -->
@@ -326,7 +324,7 @@
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="Transparent" />
                         </MultiTrigger>
 
-                        <!-- Primary + Status: solid semantic background with white foreground -->
+                        <!-- Primary + Status: solid semantic background with contrasting foreground -->
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="Type" Value="Primary" />
@@ -334,7 +332,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccess}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccess}}" />
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushOnSuccess}}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -344,7 +342,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccessHover}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushSuccessHover}}" />
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushOnSuccessHover}}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -353,7 +351,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarning}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarning}}" />
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushOnWarning}}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -363,7 +361,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarningHover}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWarningHover}}" />
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushOnWarningHover}}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -372,7 +370,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushOnError}}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -382,7 +380,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushErrorHover}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushErrorHover}}" />
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushOnErrorHover}}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -392,7 +390,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushErrorActive}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushErrorActive}}" />
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushOnErrorActive}}" />
                         </MultiTrigger>
 
                         <!-- Disabled state -->
@@ -478,7 +476,7 @@
                         <Trigger Property="Type" Value="Primary">
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushOnPrimary}}" />
                         </Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -487,6 +485,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushOnPrimaryHover}}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -495,6 +494,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
                             <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryActive}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushOnPrimaryActive}}" />
                         </MultiTrigger>
                         <Trigger Property="Type" Value="Text">
                             <Setter TargetName="RootBorder" Property="Background" Value="Transparent" />

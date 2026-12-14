@@ -53,6 +53,15 @@ public sealed record AntdSeedToken
     /// </summary>
     public double ControlHeightLarge { get; init; } = 48d;
 
+    /// <summary>Gets the small table row height in device-independent units.</summary>
+    public double TableRowHeightSmall { get; init; } = 39d;
+
+    /// <summary>Gets the middle table row height in device-independent units.</summary>
+    public double TableRowHeightMiddle { get; init; } = 48d;
+
+    /// <summary>Gets the large table row height in device-independent units.</summary>
+    public double TableRowHeightLarge { get; init; } = 71d;
+
     /// <summary>
     /// Gets or sets the default radius.
     /// </summary>
@@ -62,4 +71,12 @@ public sealed record AntdSeedToken
     /// Gets a default token set.
     /// </summary>
     public static AntdSeedToken Default { get; } = new();
+
+    /// <summary>
+    /// Gets the explicit layout density, or null to inherit the legacy theme mode.
+    /// </summary>
+    public AntdDensity? Density { get; init; }
+
+    /// <summary>Gets the surface palette family, independent of brand color and density.</summary>
+    public AntdSurfaceStyle SurfaceStyle { get; init; } = AntdSurfaceStyle.Default;
 }

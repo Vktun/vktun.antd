@@ -93,6 +93,25 @@ public partial class ComponentDemo : UserControl
         demo.HasCode = !string.IsNullOrWhiteSpace(demo.XamlCode) || !string.IsNullOrWhiteSpace(demo.CSharpCode);
     }
 
+    internal Control? GetPreviewControl() => FindPreviewControl(PreviewContent as DependencyObject);
+
+    private void OpenStudioInspector_OnClick(object sender, RoutedEventArgs e)
+    {
+        if (Window.GetWindow(this) is MainWindow window)
+            window.ShowStudioInspector(this);
+    }
+
+    private static Control? FindPreviewControl(DependencyObject? root)
+    {
+        if (root is null) return null;
+        if (root is Control control && control.GetType().Assembly == typeof(Vktun.Antd.Wpf.Button).Assembly)
+            return control;
+        foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+            if (FindPreviewControl(child) is { } result)
+                return result;
+        return null;
+    }
+
     private void ToggleCodeButton_OnClick(object sender, RoutedEventArgs e)
     {
         IsCodeExpanded = !IsCodeExpanded;

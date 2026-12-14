@@ -15,5 +15,6 @@
     <ProjectReference Include="..\..\src\Vktun.Antd.Wpf\Vktun.Antd.Wpf.csproj" />
     <ProjectReference Include="..\..\samples\Vktun.Antd.Wpf.Sample\Vktun.Antd.Wpf.Sample.csproj" />
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+    <Compile Include="..\Shared\DesktopSoakDiagnostics.cs" Link="DesktopSoakDiagnostics.cs" />
   </ItemGroup>
 </Project>

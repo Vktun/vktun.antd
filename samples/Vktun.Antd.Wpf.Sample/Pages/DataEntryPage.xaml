@@ -12,6 +12,39 @@
             <TextBlock Style="{StaticResource Catalog.PageDescriptionTextStyle}"
                        Text="输入类组件统一迁到控件自身属性，sample 中同时给出表单、选择器和日期类映射。" />
 
+            <controls:ComponentDemo Title="DecimalInput / DateTimePicker"
+                                    Description="精确 decimal 参数与日期时间编辑；非法输入保留已提交值，空值可清除。">
+                <controls:ComponentDemo.PreviewContent>
+                    <StackPanel>
+                        <antd:DecimalInput Width="280" HorizontalAlignment="Left" Value="123.45678901"
+                                           Step="0.00000001" Precision="8" Placeholder="留空不检测" />
+                        <antd:DateTimePicker Width="320" HorizontalAlignment="Left" Margin="0,12,0,0"
+                                             Value="2026-12-14T08:30:45" />
+                    </StackPanel>
+                </controls:ComponentDemo.PreviewContent>
+            </controls:ComponentDemo>
+
+            <controls:ComponentDemo Title="TextArea"
+                                    Description="多行原生 TextBox 编辑，支持换行、滚动、绑定、占位文字和校验状态。">
+                <controls:ComponentDemo.PreviewContent>
+                    <StackPanel>
+                        <antd:TextArea Width="420" Height="100" HorizontalAlignment="Left"
+                                       Placeholder="输入配置或备注" />
+                        <antd:TextArea Width="420" Height="80" HorizontalAlignment="Left" Margin="0,12,0,0"
+                                       IsReadOnly="True" Text="只读详情&#x0a;保留多行文本与滚动行为。" />
+                    </StackPanel>
+                </controls:ComponentDemo.PreviewContent>
+            </controls:ComponentDemo>
+
+            <controls:ComponentDemo Title="PropertyGrid"
+                                    Description="自动发现属性、按类别分组、搜索与类型编辑；文本离开焦点时校验并写入对象。"
+                                    XamlCode="{x:Static snippets:DataEntrySnippets.PropertyGrid}"
+                                    PreviewMinHeight="480">
+                <controls:ComponentDemo.PreviewContent>
+                    <antd:PropertyGrid SelectedObject="{Binding DeviceSettings}" Height="440" ShowSearch="True" />
+                </controls:ComponentDemo.PreviewContent>
+            </controls:ComponentDemo>
+
             <controls:ComponentDemo Title="Checkbox / CheckboxGroup"
                                     Description="单个勾选框与分组勾选都集中展示，覆盖 indeterminate 和分组值同步。"
                                     XamlCode="{x:Static snippets:DataEntrySnippets.CheckboxGroup}">
@@ -61,6 +94,22 @@
                 </controls:ComponentDemo.PreviewContent>
             </controls:ComponentDemo>
 
+            <controls:ComponentDemo Title="Select (Advanced)"
+                                    Description="搜索、单选、多选及清空；选中值独立于搜索结果。"
+                                    XamlCode="{x:Static snippets:DataEntrySnippets.AdvancedSelect}">
+                <controls:ComponentDemo.PreviewContent>
+                    <StackPanel>
+                        <antd:Select Width="320" HorizontalAlignment="Left" ItemsSource="{Binding DeviceOptions}"
+                                     SelectedItem="{Binding SelectedDevice, Mode=TwoWay}"
+                                     DisplayMemberPath="Name" Placeholder="选择设备" />
+                        <antd:Select Width="320" Margin="0,12,0,0" HorizontalAlignment="Left"
+                                     IsMultiple="True" ItemsSource="{Binding DeviceOptions}"
+                                     SelectedItems="{Binding SelectedDevices, Mode=TwoWay}"
+                                     DisplayMemberPath="Name" Placeholder="选择多个设备" />
+                    </StackPanel>
+                </controls:ComponentDemo.PreviewContent>
+            </controls:ComponentDemo>
+
             <controls:ComponentDemo Title="Select -> ComboBox"
                                     Description="sample 明确用 antd:ComboBox 映射 Ant Design 的 Select。"
                                     XamlCode="{x:Static snippets:DataEntrySnippets.SelectComboBox}">
@@ -91,13 +140,14 @@
                                     PreviewMinHeight="260">
                 <controls:ComponentDemo.PreviewContent>
                     <StackPanel>
-                        <antd:Form Layout="Vertical"
-                                   Model="{Binding FormModel}">
+                        <antd:Form Layout="Vertical">
                             <antd:FormItem Label="应用名称"
+                                           FieldName="name"
+                                           Help="请输入应用名称（必填）"
                                            Required="True">
                                 <antd:Input Text="Antd WPF" />
                             </antd:FormItem>
-                            <antd:FormItem Label="部署环境">
+                            <antd:FormItem Label="部署环境" FieldName="environment" Required="True">
                                 <antd:ComboBox SelectedIndex="0">
                                     <ComboBoxItem Content="Production" />
                                     <ComboBoxItem Content="Staging" />

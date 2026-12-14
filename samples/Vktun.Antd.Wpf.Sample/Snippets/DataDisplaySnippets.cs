@@ -67,13 +67,33 @@ public static class DataDisplaySnippets
 """;
 
     public static string Table => """
-<antd:Table ItemsSource="{Binding Releases}" TableSize="Middle" Bordered="True">
+<antd:Table ItemsSource="{Binding Releases}" TableSize="Small" Bordered="True" Height="220">
     <antd:Table.Columns>
         <DataGridTextColumn Header="版本" Binding="{Binding Version}" />
         <DataGridTextColumn Header="状态" Binding="{Binding Status}" />
         <DataGridTextColumn Header="日期" Binding="{Binding Date}" />
     </antd:Table.Columns>
 </antd:Table>
+""";
+
+    public static string ProTable => """
+<antd:ProTable Header="发布记录" Height="420"
+               Total="{Binding ProTotal}" CurrentPage="{Binding ProPage, Mode=TwoWay}"
+               PageSize="{Binding ProPageSize, Mode=TwoWay}"
+               SearchCommand="{Binding ProSearchCommand}" ResetCommand="{Binding ProResetCommand}"
+               RefreshCommand="{Binding ProRefreshCommand}">
+    <antd:ProTable.QueryContent>
+        <antd:Input Width="220" Prefix="版本 / 状态" AutomationProperties.Name="搜索版本或状态"
+                    Text="{Binding ProQuery, UpdateSourceTrigger=PropertyChanged}" />
+    </antd:ProTable.QueryContent>
+    <antd:Table ItemsSource="{Binding ProRows}" TableSize="Small" Bordered="True">
+        <antd:Table.Columns>
+            <DataGridTextColumn Header="版本" Binding="{Binding Version}" Width="*" />
+            <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="*" />
+            <DataGridTextColumn Header="日期" Binding="{Binding Date}" Width="*" />
+        </antd:Table.Columns>
+    </antd:Table>
+</antd:ProTable>
 """;
 
     public static string Tag => """

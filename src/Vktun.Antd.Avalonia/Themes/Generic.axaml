@@ -8,4 +8,6 @@
   <StyleInclude Source="avares://Vktun.Antd.Avalonia/Themes/Styles/Navigation.axaml" />
   <StyleInclude Source="avares://Vktun.Antd.Avalonia/Themes/Styles/Feedback.axaml" />
   <StyleInclude Source="avares://Vktun.Antd.Avalonia/Themes/Styles/Overlay.axaml" />
+  <StyleInclude Source="avares://Vktun.Antd.Avalonia/Themes/Styles/Layout.axaml" />
+  <StyleInclude Source="avares://Vktun.Antd.Avalonia/Themes/Styles/Typography.axaml" />
 </Styles>

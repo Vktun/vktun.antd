@@ -34,6 +34,8 @@ public static class AntdTokenFactory
     private const double LightTagBgBlendRatio = 0.92d;
     private const double CompactHeightOffset = 4d;
     private const double CompactPaddingOffset = 2d;
+    private const double TouchHeightOffset = 8d;
+    private const double TouchPaddingOffset = 4d;
     private const double RadiusSmallOffset = 2d;
     private const double RadiusLargeOffset = 4d;
     private const double FontSizeSmallOffset = 1d;
@@ -72,8 +74,20 @@ public static class AntdTokenFactory
         return created;
     }
 
+    /// <summary>Creates tokens from independent color and density options.</summary>
+    public static AntdTokenSet Create(AntdThemeOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var configuration = options.Resolve();
+        return Create(configuration.Mode, configuration.Seed);
+    }
+
     private static void ValidateSeed(AntdSeedToken seed)
     {
+        if (!Enum.IsDefined(seed.SurfaceStyle))
+            throw new ArgumentOutOfRangeException(nameof(seed.SurfaceStyle), seed.SurfaceStyle, "Unsupported surface style.");
+        if (seed.Density is { } density && !Enum.IsDefined(density))
+            throw new ArgumentOutOfRangeException(nameof(seed.Density), density, "Unsupported layout density.");
         // NaN bypasses plain comparisons (NaN <= 0 is false), so finiteness must be checked explicitly.
         if (!double.IsFinite(seed.FontSizeBase) || seed.FontSizeBase <= 0d)
             throw new ArgumentOutOfRangeException(nameof(seed.FontSizeBase), seed.FontSizeBase, "FontSizeBase must be a positive finite number.");
@@ -82,6 +96,9 @@ public static class AntdTokenFactory
             throw new ArgumentOutOfRangeException(nameof(seed), seed, "Control heights must be positive finite numbers.");
         if (seed.ControlHeightSmall >= seed.ControlHeightMiddle || seed.ControlHeightMiddle >= seed.ControlHeightLarge)
             throw new ArgumentOutOfRangeException(nameof(seed), seed, "Control heights must satisfy Small < Middle < Large.");
+        if (!double.IsFinite(seed.TableRowHeightSmall) || !double.IsFinite(seed.TableRowHeightMiddle) || !double.IsFinite(seed.TableRowHeightLarge)
+            || seed.TableRowHeightSmall <= 0d || seed.TableRowHeightSmall >= seed.TableRowHeightMiddle || seed.TableRowHeightMiddle >= seed.TableRowHeightLarge)
+            throw new ArgumentOutOfRangeException(nameof(seed), seed, "Table row heights must be finite and satisfy 0 < Small < Middle < Large.");
         if (!double.IsFinite(seed.BorderRadius) || seed.BorderRadius < 0d)
             throw new ArgumentOutOfRangeException(nameof(seed.BorderRadius), seed.BorderRadius, "BorderRadius must be a non-negative finite number.");
     }
@@ -94,7 +111,14 @@ public static class AntdTokenFactory
     private static AntdTokenSet CreateCore(AntdThemeMode mode, AntdSeedToken seed)
     {
         var alias = CreateAlias(mode, seed);
-        var component = CreateComponent(seed, mode);
+        var density = AntdThemeOptions.GetDensity(mode, seed);
+        var component = CreateComponent(seed, density);
+        var heightOffset = density switch
+        {
+            AntdDensity.Compact => -CompactHeightOffset,
+            AntdDensity.Touch => TouchHeightOffset,
+            _ => 0d,
+        };
 
         var isDark = mode == AntdThemeMode.Dark;
         var hoverRatio = isDark ? DarkHoverBlendRatio : LightHoverBlendRatio;
@@ -152,9 +176,12 @@ public static class AntdTokenFactory
             FontSizeBase = seed.FontSizeBase,
             FontSizeSmall = component.FontSizeSmall,
             FontSizeLarge = component.FontSizeLarge,
-            ControlHeightSmall = mode == AntdThemeMode.Compact ? Math.Max(MinimumControlHeight, seed.ControlHeightSmall - CompactHeightOffset) : seed.ControlHeightSmall,
-            ControlHeightMiddle = mode == AntdThemeMode.Compact ? Math.Max(MinimumControlHeight, seed.ControlHeightMiddle - CompactHeightOffset) : seed.ControlHeightMiddle,
-            ControlHeightLarge = mode == AntdThemeMode.Compact ? Math.Max(MinimumControlHeight, seed.ControlHeightLarge - CompactHeightOffset) : seed.ControlHeightLarge,
+            ControlHeightSmall = heightOffset == 0d ? seed.ControlHeightSmall : Math.Max(MinimumControlHeight, seed.ControlHeightSmall + heightOffset),
+            ControlHeightMiddle = heightOffset == 0d ? seed.ControlHeightMiddle : Math.Max(MinimumControlHeight, seed.ControlHeightMiddle + heightOffset),
+            ControlHeightLarge = heightOffset == 0d ? seed.ControlHeightLarge : Math.Max(MinimumControlHeight, seed.ControlHeightLarge + heightOffset),
+            TableRowHeightSmall = heightOffset == 0d ? seed.TableRowHeightSmall : Math.Max(MinimumControlHeight, seed.TableRowHeightSmall + heightOffset),
+            TableRowHeightMiddle = heightOffset == 0d ? seed.TableRowHeightMiddle : Math.Max(MinimumControlHeight, seed.TableRowHeightMiddle + heightOffset),
+            TableRowHeightLarge = heightOffset == 0d ? seed.TableRowHeightLarge : Math.Max(MinimumControlHeight, seed.TableRowHeightLarge + heightOffset),
             BorderRadiusSmall = component.BorderRadiusSmall,
             BorderRadiusMiddle = component.BorderRadiusMiddle,
             BorderRadiusLarge = component.BorderRadiusLarge,
@@ -203,20 +230,22 @@ public static class AntdTokenFactory
 
     private static AntdAliasToken CreateAlias(AntdThemeMode mode, AntdSeedToken seed)
     {
-        // Compact mode uses Light color scheme with tighter spacing (handled in CreateComponent)
-        return mode switch
+        var isDark = mode switch
         {
-            AntdThemeMode.Dark => DarkAliasTemplate with
-            {
-                ColorBgSpotlight = AntdColorMath.Blend(seed.PrimaryColor, Black, DarkSpotlightBlendRatio),
-                ColorFocusOutline = AntdColorMath.Blend(seed.PrimaryColor, White, DarkFocusOutlineBlendRatio),
-            },
-            AntdThemeMode.Light or AntdThemeMode.Compact => LightAliasTemplate with
-            {
-                ColorBgSpotlight = AntdColorMath.Blend(seed.PrimaryColor, White, LightSpotlightBlendRatio),
-                ColorFocusOutline = AntdColorMath.Blend(seed.PrimaryColor, White, LightFocusOutlineBlendRatio),
-            },
+            AntdThemeMode.Dark => true,
+            AntdThemeMode.Light or AntdThemeMode.Compact => false,
             _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unsupported theme mode."),
+        };
+        var palette = AntdDesktopThemes.GetSurface(seed.SurfaceStyle, isDark,
+            isDark ? DarkAliasTemplate : LightAliasTemplate);
+        return palette with
+        {
+            ColorBgSpotlight = AntdColorMath.Blend(seed.PrimaryColor, isDark ? Black : White,
+                isDark ? DarkSpotlightBlendRatio : LightSpotlightBlendRatio),
+            ColorFocusOutline = AntdColorMath.EnsureFocusContrast(
+                AntdColorMath.Blend(seed.PrimaryColor, White,
+                    isDark ? DarkFocusOutlineBlendRatio : LightFocusOutlineBlendRatio),
+                palette.ColorBgContainer, palette.ColorBgLayout),
         };
     }
 
@@ -234,9 +263,14 @@ public static class AntdTokenFactory
             : AntdColorMath.Blend(semanticColor, White, LightSemanticBorderBlendRatio);
     }
 
-    private static AntdComponentToken CreateComponent(AntdSeedToken seed, AntdThemeMode mode)
+    private static AntdComponentToken CreateComponent(AntdSeedToken seed, AntdDensity density)
     {
-        var compactOffset = mode == AntdThemeMode.Compact ? CompactPaddingOffset : 0d;
+        var paddingOffset = density switch
+        {
+            AntdDensity.Compact => -CompactPaddingOffset,
+            AntdDensity.Touch => TouchPaddingOffset,
+            _ => 0d,
+        };
         return new AntdComponentToken(
             // Derived values are clamped: a radius of 0/1 must not produce negative
             // CornerRadius values, which throw on the platform side.
@@ -244,9 +278,9 @@ public static class AntdTokenFactory
             BorderRadiusMiddle: seed.BorderRadius,
             BorderRadiusLarge: seed.BorderRadius + RadiusLargeOffset,
             PaddingXs: 4d,
-            PaddingSm: 8d - compactOffset,
-            PaddingMd: 12d - compactOffset,
-            PaddingLg: 16d - compactOffset,
+            PaddingSm: 8d + paddingOffset,
+            PaddingMd: 12d + paddingOffset,
+            PaddingLg: 16d + paddingOffset,
             FontSizeSmall: Math.Max(MinimumFontSize, seed.FontSizeBase - FontSizeSmallOffset),
             FontSizeLarge: seed.FontSizeBase + FontSizeLargeOffset);
     }

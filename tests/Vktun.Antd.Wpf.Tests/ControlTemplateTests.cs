@@ -432,9 +432,9 @@ public sealed class ControlTemplateTests
 
                 var dangerRoot = dangerPrimary.Template.FindName("RootBorder", dangerPrimary).Should().BeOfType<Border>().Subject;
                 var expectedError = ((SolidColorBrush)Application.Current!.Resources[AntdResourceKeys.BrushError]).Color;
-                var expectedWhite = ((SolidColorBrush)Application.Current.Resources[AntdResourceKeys.BrushWhite]).Color;
+                var expectedForeground = ((SolidColorBrush)Application.Current.Resources[AntdResourceKeys.BrushOnError]).Color;
                 ((SolidColorBrush)dangerRoot.Background).Color.Should().Be(expectedError);
-                ((SolidColorBrush)dangerPrimary.Foreground).Color.Should().Be(expectedWhite);
+                ((SolidColorBrush)dangerPrimary.Foreground).Color.Should().Be(expectedForeground);
             }
             finally
             {
@@ -492,6 +492,101 @@ public sealed class ControlTemplateTests
 
 
     [TestMethod]
+    public void TableStyle_ShouldRespectDensityBordersAndLocalOverrides()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var table = new Table { Width = 400, Height = 180 };
+            var window = CreateWindow(table, width: 460, height: 240);
+
+            try
+            {
+                window.Show();
+                table.ApplyTemplate();
+                WpfTestHost.Pump();
+
+                table.RowHeight.Should().Be(48d);
+                table.GridLinesVisibility.Should().Be(DataGridGridLinesVisibility.None);
+                table.EnableRowVirtualization.Should().BeTrue();
+                table.EnableColumnVirtualization.Should().BeTrue();
+
+                table.Bordered = true;
+                table.GridLinesVisibility.Should().Be(DataGridGridLinesVisibility.All);
+                table.BorderThickness.Should().Be(new Thickness(1));
+
+                table.TableSize = AntdTableSize.Small;
+                table.RowHeight.Should().Be(39d);
+                table.TableSize = AntdTableSize.Middle;
+                table.RowHeight.Should().Be(48d);
+                table.TableSize = AntdTableSize.Large;
+                table.RowHeight.Should().Be(71d);
+
+                AntdThemeManager.Current.Apply(Application.Current!, AntdThemeMode.Compact);
+                WpfTestHost.Pump();
+                table.RowHeight.Should().Be(67d);
+
+                table.RowHeight = 52d;
+                table.TableSize = AntdTableSize.Small;
+                table.RowHeight.Should().Be(52d);
+                table.ClearValue(DataGrid.RowHeightProperty);
+                table.RowHeight.Should().Be(35d);
+
+                table.Bordered = false;
+                table.GridLinesVisibility.Should().Be(DataGridGridLinesVisibility.None);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [TestMethod]
+    public void TableState_ShouldShowEmptyAndLoadingAndRemoveOverlayWhenRowsArrive()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var rows = new ObservableCollection<string>();
+            var table = new Table { ItemsSource = rows, Height = 180 };
+            var window = CreateWindow(new AdornerDecorator { Child = table }, width: 460, height: 240);
+            try
+            {
+                window.Show();
+                WpfTestHost.Pump();
+                var layer = AdornerLayer.GetAdornerLayer(table)!;
+                layer.GetAdorners(table)!.Should().ContainSingle();
+                layer.GetAdorners(table)!.Single().IsHitTestVisible.Should().BeFalse();
+
+                table.Loading = true;
+                WpfTestHost.Pump();
+                layer.GetAdorners(table)!.Single().IsHitTestVisible.Should().BeTrue();
+
+                rows.Add("First");
+                WpfTestHost.Pump();
+                layer.GetAdorners(table)!.Should().ContainSingle();
+
+                table.Loading = false;
+                WpfTestHost.Pump();
+                layer.GetAdorners(table).Should().BeNullOrEmpty();
+
+                rows.Clear();
+                WpfTestHost.Pump();
+                layer.GetAdorners(table)!.Should().ContainSingle();
+
+                table.ShowEmptyState = false;
+                WpfTestHost.Pump();
+                layer.GetAdorners(table).Should().BeNullOrEmpty();
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [TestMethod]
     public void TableTemplate_ShouldInheritDataGridTemplateAndRenderRows()
     {
         WpfTestHost.Run(() =>
@@ -520,7 +615,15 @@ public sealed class ControlTemplateTests
                 WpfTestHost.Pump();
 
                 table.Template.Should().NotBeNull();
-                FindVisualChildren<DataGridColumnHeader>(table).Should().NotBeEmpty();
+                var header = FindVisualChildren<DataGridColumnHeader>(table)
+                    .First(h => ReferenceEquals(h.Column, table.Columns[0]));
+                header.ApplyTemplate();
+                header.Template.FindName("PART_LeftHeaderGripper", header).Should().BeOfType<Thumb>();
+                header.Template.FindName("PART_RightHeaderGripper", header).Should().BeOfType<Thumb>();
+                table.Columns[0].SortDirection = System.ComponentModel.ListSortDirection.Ascending;
+                WpfTestHost.Pump();
+                ((System.Windows.Shapes.Path)header.Template.FindName("SortGlyph", header))
+                    .Visibility.Should().Be(Visibility.Visible);
                 FindVisualChildren<DataGridRow>(table).Should().HaveCount(2);
             }
             finally
@@ -716,6 +819,64 @@ public sealed class ControlTemplateTests
             {
                 window.Close();
             }
+        });
+    }
+    [TestMethod]
+    public void SelectTemplate_ClearAndToggleShareOneBorder()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var select = new Select { ItemsSource = new[] { "A", "B" }, SelectedItem = "A", Width = 320 };
+            var window = CreateWindow(select);
+            try
+            {
+                window.Show();
+                select.ApplyTemplate();
+                WpfTestHost.Pump();
+                var surface = select.Template.FindName("SelectionSurface", select).Should().BeOfType<Border>().Subject;
+                var toggle = select.Template.FindName("PART_Toggle", select).Should().BeOfType<ToggleButton>().Subject;
+                var clear = select.Template.FindName("PART_Clear", select).Should().BeOfType<Button>().Subject;
+                var position = clear.TranslatePoint(new Point(0, 0), surface);
+                position.X.Should().BeGreaterThan(0);
+                (position.X + clear.ActualWidth).Should().BeLessThanOrEqualTo(surface.ActualWidth);
+                toggle.BorderThickness.Should().Be(new Thickness(0));
+                clear.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                select.SelectedItem.Should().BeNull();
+            }
+            finally { window.Close(); }
+        });
+    }
+    [TestMethod]
+    public void Input_PlaceholderDoesNotChangeTextOrInterceptInput()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var input = new Input { Placeholder = "Search devices", AllowClear = true };
+            var window = CreateWindow(input);
+            try
+            {
+                window.Show();
+                input.ApplyTemplate();
+                WpfTestHost.Pump();
+                var hint = (TextBlock)input.Template.FindName("PART_Placeholder", input);
+                hint.Text.Should().Be("Search devices");
+                hint.Visibility.Should().Be(Visibility.Visible);
+                hint.IsHitTestVisible.Should().BeFalse();
+                input.Text.Should().BeEmpty();
+                input.Text = "Pump";
+                hint.Visibility.Should().Be(Visibility.Collapsed);
+                input.Text = "";
+                hint.Visibility.Should().Be(Visibility.Visible);
+                input.Placeholder = "";
+                hint.Visibility.Should().Be(Visibility.Collapsed);
+                input.Placeholder = "Filter";
+                hint.Text.Should().Be("Filter");
+                hint.Visibility.Should().Be(Visibility.Visible);
+                input.Text.Should().BeEmpty();
+            }
+            finally { window.Close(); }
         });
     }
 }

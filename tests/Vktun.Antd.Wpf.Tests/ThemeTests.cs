@@ -22,6 +22,51 @@ namespace Vktun.Antd.Wpf.Tests;
 public sealed class ThemeTests
 {
     [TestMethod]
+    public void ThemeResources_ProjectEverySharedResourceAcrossModesAndSeeds()
+    {
+        WpfTestHost.Run(() =>
+        {
+            var resources = new AntdThemeResources();
+            foreach (var seed in new[] { AntdSeedToken.Default, AntdSeedToken.Default with
+                { PrimaryColor = AntdColor.Parse("#13C2C2"), FontSizeBase = 17, BorderRadius = 12 } })
+            foreach (var mode in Enum.GetValues<AntdThemeMode>())
+            {
+                resources.ApplyTheme(mode, seed);
+                foreach (var entry in AntdThemeResourceMap.Create(mode, seed))
+                {
+                    resources.Contains(entry.Key).Should().BeTrue("resource {0} must exist", entry.Key);
+                    var value = resources[entry.Key];
+                    switch (entry.Kind)
+                    {
+                        case AntdThemeResourceKind.Color:
+                            var color = (AntdColor)entry.Value;
+                            value.Should().Be(Color.FromArgb(color.A, color.R, color.G, color.B));
+                            break;
+                        case AntdThemeResourceKind.Brush:
+                            var brush = (AntdColor)entry.Value;
+                            value.Should().BeOfType<SolidColorBrush>().Subject.Color
+                                .Should().Be(Color.FromArgb(brush.A, brush.R, brush.G, brush.B));
+                            break;
+                        case AntdThemeResourceKind.Metric:
+                            value.Should().Be(entry.Value);
+                            break;
+                        case AntdThemeResourceKind.CornerRadius:
+                            value.Should().Be(new CornerRadius((double)entry.Value));
+                            break;
+                        case AntdThemeResourceKind.Shadow:
+                            var spec = (AntdShadowSpec)entry.Value;
+                            var shadow = value.Should().BeOfType<System.Windows.Media.Effects.DropShadowEffect>().Subject;
+                            shadow.BlurRadius.Should().Be(spec.BlurRadius);
+                            shadow.ShadowDepth.Should().Be(spec.OffsetY);
+                            shadow.Opacity.Should().Be(spec.Opacity);
+                            break;
+                    }
+                }
+            }
+        });
+    }
+
+    [TestMethod]
     public void InvalidThemeUpdate_ShouldPreserveResourcesAndAllowRecovery()
     {
         WpfTestHost.Run(() =>
@@ -43,6 +88,27 @@ public sealed class ThemeTests
             resources[AntdResourceKeys.BrushPrimary].Should().BeSameAs(originalBrush);
             resources.ApplyTheme(AntdThemeMode.Light, originalSeed with { PrimaryColor = AntdColor.Parse("#FF69B4") });
             resources[AntdResourceKeys.BrushPrimary].Should().NotBeSameAs(originalBrush);
+        });
+    }
+
+    [TestMethod]
+    public void ThemeManager_ShouldCombineDarkColorAndCompactDensity()
+    {
+        WpfTestHost.Run(() =>
+        {
+            Application.Current!.Resources = new ResourceDictionary();
+            var resources = new AntdThemeResources();
+            Application.Current.Resources.MergedDictionaries.Add(resources);
+
+            AntdThemeManager.Current.Apply(Application.Current, new AntdThemeOptions
+            {
+                ColorMode = AntdColorMode.Dark,
+                Density = AntdDensity.Compact,
+            });
+
+            resources.Theme.Should().Be(AntdThemeMode.Dark);
+            resources[AntdResourceKeys.ControlHeightMiddle].Should().Be(36d);
+            resources[AntdResourceKeys.TableRowHeightMiddle].Should().Be(44d);
         });
     }
 

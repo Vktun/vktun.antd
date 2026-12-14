@@ -2,6 +2,10 @@ namespace Vktun.Antd.Wpf.Sample.Snippets;
 
 public static class DataEntrySnippets
 {
+    public static string PropertyGrid => """
+<antd:PropertyGrid SelectedObject="{Binding DeviceSettings}" Height="440" ShowSearch="True" />
+""";
+
     public static string CheckboxGroup => """
 <StackPanel>
     <antd:Checkbox Content="接收通知" />
@@ -30,6 +34,18 @@ public static class DataEntrySnippets
                     Status="Warning" />
 """;
 
+    public static string AdvancedSelect => """
+<StackPanel>
+    <antd:Select Width="320" HorizontalAlignment="Left" ItemsSource="{Binding DeviceOptions}"
+                 SelectedItem="{Binding SelectedDevice, Mode=TwoWay}"
+                 DisplayMemberPath="Name" Placeholder="选择设备" />
+    <antd:Select Width="320" Margin="0,12,0,0" HorizontalAlignment="Left"
+                 IsMultiple="True" ItemsSource="{Binding DeviceOptions}"
+                 SelectedItems="{Binding SelectedDevices, Mode=TwoWay}"
+                 DisplayMemberPath="Name" Placeholder="选择多个设备" />
+</StackPanel>
+""";
+
     public static string SelectComboBox => """
 <antd:ComboBox Width="220"
                SelectedIndex="0"
@@ -42,10 +58,10 @@ public static class DataEntrySnippets
 
     public static string Form => """
 <antd:Form Layout="Vertical">
-    <antd:FormItem Label="应用名称" Name="name" Required="True">
+    <antd:FormItem Label="应用名称" FieldName="name" Required="True" Help="请输入应用名称（必填）">
         <antd:Input Text="Antd WPF" />
     </antd:FormItem>
-    <antd:FormItem Label="部署环境" Name="env">
+    <antd:FormItem Label="部署环境" FieldName="environment" Required="True">
         <antd:ComboBox SelectedIndex="0">
             <ComboBoxItem Content="Production" />
             <ComboBoxItem Content="Staging" />

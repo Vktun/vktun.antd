@@ -100,6 +100,10 @@
                 </StackPanel>
             </Grid>
 
+            <antd:Button Margin="20,0,20,12" Size="Small" Type="Text"
+                         HorizontalAlignment="Left" Content="在右侧调试属性"
+                         Click="OpenStudioInspector_OnClick" />
+
             <!-- Collapsible Code Drawer -->
             <Border Padding="20,16"
                     Background="{DynamicResource Antd.Brush.BgElevated}"

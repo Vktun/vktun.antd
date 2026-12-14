@@ -9,6 +9,8 @@ using System.Windows.Shapes;
 using Vktun.Antd;
 using Vktun.Antd.Wpf;
 using Vktun.Antd.Wpf.Sample.Pages;
+using Vktun.Antd.Wpf.Sample.Controls;
+using System.Windows.Threading;
 using WpfButton = System.Windows.Controls.Button;
 
 namespace Vktun.Antd.Wpf.Sample;
@@ -33,7 +35,6 @@ public partial class MainWindow : Window
     [
         ("浅色", AntdThemeMode.Light),
         ("深色", AntdThemeMode.Dark),
-        ("紧凑", AntdThemeMode.Compact),
     ];
 
     private readonly ResourceDictionary _sceneOverrides = new();
@@ -42,6 +43,8 @@ public partial class MainWindow : Window
     private readonly List<CatalogNavigationItem> _navigationItems = CreateNavigationItems();
     private readonly List<(WpfButton Button, string Hex)> _drawerSwatchButtons = [];
 
+    private IReadOnlyList<ComponentSearchHit>? _componentIndex;
+    private bool _isSyncingSearch;
     private bool _isSyncingControls;
     private bool _keepSceneOverrides = true;
     private ThemePreset _activePreset;
@@ -77,9 +80,12 @@ public partial class MainWindow : Window
 
     private void InitializeThemeControls()
     {
-        var modeLabels = new[] { "浅色", "深色", "紧凑" };
+        var modeLabels = new[] { "浅色", "深色" };
+        var densityLabels = new[] { "标准", "紧凑", "触屏" };
         QuickModeSegmented.ItemsSource = modeLabels;
         DrawerModeSegmented.ItemsSource = modeLabels;
+        QuickDensitySegmented.ItemsSource = densityLabels;
+        DrawerDensitySegmented.ItemsSource = densityLabels;
 
         var swatchStyle = (Style)Resources["PrimaryColorSwatchButtonStyle"];
         foreach (var (name, hex) in BrandColorSwatches)
@@ -135,7 +141,7 @@ public partial class MainWindow : Window
         }
 
         var targetMode = ModeOptions[QuickModeSegmented.SelectedIndex].Mode;
-        ApplyLiveCustomization(targetMode, _currentSeed, keepSceneOverrides: targetMode == _activePreset.Mode && _keepSceneOverrides);
+        ApplyColorMode(targetMode);
     }
 
     private void DrawerModeSegmented_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -146,7 +152,33 @@ public partial class MainWindow : Window
         }
 
         var targetMode = ModeOptions[DrawerModeSegmented.SelectedIndex].Mode;
-        ApplyLiveCustomization(targetMode, _currentSeed, keepSceneOverrides: targetMode == _activePreset.Mode && _keepSceneOverrides);
+        ApplyColorMode(targetMode);
+    }
+
+    internal void ApplyColorMode(AntdThemeMode mode)
+    {
+        var seed = _currentSeed with { Density = AntdThemeOptions.GetDensity(_currentMode, _currentSeed) };
+        ApplyLiveCustomization(mode, seed, _keepSceneOverrides && SameColorMode(mode, _activePreset.Mode));
+    }
+
+    internal void ApplyDensity(AntdDensity density)
+    {
+        ApplyLiveCustomization(_currentMode, _currentSeed with { Density = density }, _keepSceneOverrides);
+    }
+
+    private static bool SameColorMode(AntdThemeMode left, AntdThemeMode right) =>
+        (left == AntdThemeMode.Dark) == (right == AntdThemeMode.Dark);
+
+    private void QuickDensitySegmented_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isSyncingControls && QuickDensitySegmented.SelectedIndex is >= 0 and <= 2)
+            ApplyDensity((AntdDensity)QuickDensitySegmented.SelectedIndex);
+    }
+
+    private void DrawerDensitySegmented_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isSyncingControls && DrawerDensitySegmented.SelectedIndex is >= 0 and <= 2)
+            ApplyDensity((AntdDensity)DrawerDensitySegmented.SelectedIndex);
     }
 
     private void OpenThemeDrawerButton_OnClick(object sender, RoutedEventArgs e)
@@ -187,7 +219,7 @@ public partial class MainWindow : Window
         {
             BorderRadius = radius,
             FontSizeBase = fontSize,
-            ControlHeightSmall = Math.Max(26d, heightMid - 8d),
+            ControlHeightSmall = Math.Max(1d, heightMid - 8d),
             ControlHeightMiddle = heightMid,
             ControlHeightLarge = heightMid + 8d,
         };
@@ -254,11 +286,14 @@ public partial class MainWindow : Window
         _activePreset = preset;
         _currentMode = preset.Mode;
         _currentSeed = preset.Seed;
-        _keepSceneOverrides = true;
+        _keepSceneOverrides = !preset.IsDesktopProfile;
 
         AntdThemeManager.Current.Apply(Application.Current, preset.Mode, preset.Seed);
-        ApplySceneOverrides(preset);
-        ApplyShellVisuals(preset, preset.Mode, useSceneChrome: true);
+        if (_keepSceneOverrides)
+            ApplySceneOverrides(preset);
+        else
+            _sceneOverrides.Clear();
+        ApplyShellVisuals(preset, preset.Mode, useSceneChrome: _keepSceneOverrides);
         SyncThemeInspectorControls();
         ThemeStateChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -272,10 +307,10 @@ public partial class MainWindow : Window
 
         _currentMode = mode;
         _currentSeed = seed;
-        _keepSceneOverrides = keepSceneOverrides;
+        _keepSceneOverrides = keepSceneOverrides && !_activePreset.IsDesktopProfile;
 
         AntdThemeManager.Current.Apply(Application.Current, mode, seed);
-        if (keepSceneOverrides && mode == _activePreset.Mode)
+        if (_keepSceneOverrides && SameColorMode(mode, _activePreset.Mode))
         {
             ApplySceneOverrides(_activePreset);
             ApplyShellVisuals(_activePreset, mode, useSceneChrome: true);
@@ -298,22 +333,35 @@ public partial class MainWindow : Window
         var hSmall = _currentSeed.ControlHeightSmall.ToString("0", CultureInfo.InvariantCulture);
         var hMid = _currentSeed.ControlHeightMiddle.ToString("0", CultureInfo.InvariantCulture);
         var hLarge = _currentSeed.ControlHeightLarge.ToString("0", CultureInfo.InvariantCulture);
+        var density = AntdThemeOptions.GetDensity(_currentMode, _currentSeed);
+        var colorMode = _currentMode == AntdThemeMode.Dark ? AntdColorMode.Dark : AntdColorMode.Light;
 
         return $$"""
 var seed = new AntdSeedToken
 {
     PrimaryColor = AntdColor.Parse("{{primaryHex}}"),
+    SurfaceStyle = AntdSurfaceStyle.{{_currentSeed.SurfaceStyle}},
     BorderRadius = {{radius}}d,
     FontSizeBase = {{fontSize}}d,
     ControlHeightSmall = {{hSmall}}d,
     ControlHeightMiddle = {{hMid}}d,
     ControlHeightLarge = {{hLarge}}d,
+    TableRowHeightSmall = {{_currentSeed.TableRowHeightSmall.ToString("R", CultureInfo.InvariantCulture)}}d,
+    TableRowHeightMiddle = {{_currentSeed.TableRowHeightMiddle.ToString("R", CultureInfo.InvariantCulture)}}d,
+    TableRowHeightLarge = {{_currentSeed.TableRowHeightLarge.ToString("R", CultureInfo.InvariantCulture)}}d,
+    SuccessColor = AntdColor.Parse("{{_currentSeed.SuccessColor.ToHex()}}"),
+    WarningColor = AntdColor.Parse("{{_currentSeed.WarningColor.ToHex()}}"),
+    ErrorColor = AntdColor.Parse("{{_currentSeed.ErrorColor.ToHex()}}"),
 };
 
 AntdThemeManager.Current.Apply(
     Application.Current,
-    AntdThemeMode.{{_currentMode}},
-    seed);
+    new AntdThemeOptions
+    {
+        ColorMode = AntdColorMode.{{colorMode}},
+        Density = AntdDensity.{{density}},
+        Seed = seed,
+    });
 """;
     }
 
@@ -333,12 +381,13 @@ AntdThemeManager.Current.Apply(
     private void ApplyShellVisuals(ThemePreset preset, AntdThemeMode mode, bool useSceneChrome)
     {
         var isDark = mode == AntdThemeMode.Dark;
-        var modeText = mode switch
+        var densityText = AntdThemeOptions.GetDensity(mode, _currentSeed) switch
         {
-            AntdThemeMode.Dark => "深色",
-            AntdThemeMode.Compact => "紧凑",
-            _ => "浅色",
+            AntdDensity.Compact => "紧凑",
+            AntdDensity.Touch => "触屏",
+            _ => "标准",
         };
+        var modeText = $"{(isDark ? "深色" : "浅色")} · {densityText}";
 
         ThemeHeroTitleTextBlock.Text = preset.Name;
         ThemeHeroDescriptionTextBlock.Text = preset.Description;
@@ -398,15 +447,13 @@ AntdThemeManager.Current.Apply(
         _isSyncingControls = true;
         try
         {
-            var modeIndex = _currentMode switch
-            {
-                AntdThemeMode.Dark => 1,
-                AntdThemeMode.Compact => 2,
-                _ => 0,
-            };
+            var modeIndex = _currentMode == AntdThemeMode.Dark ? 1 : 0;
+            var densityIndex = (int)AntdThemeOptions.GetDensity(_currentMode, _currentSeed);
 
             QuickModeSegmented.SelectedIndex = modeIndex;
             DrawerModeSegmented.SelectedIndex = modeIndex;
+            QuickDensitySegmented.SelectedIndex = densityIndex;
+            DrawerDensitySegmented.SelectedIndex = densityIndex;
 
             var hex = _currentSeed.PrimaryColor.ToHex();
             DrawerHexInput.Text = hex;
@@ -430,7 +477,7 @@ AntdThemeManager.Current.Apply(
             DrawerHeightSlider.Value = Math.Clamp(_currentSeed.ControlHeightMiddle, DrawerHeightSlider.Minimum, DrawerHeightSlider.Maximum);
             DrawerHeightValueText.Text = $"{_currentSeed.ControlHeightMiddle:0} px";
 
-            DrawerSceneSwitch.IsChecked = _keepSceneOverrides && _currentMode == _activePreset.Mode;
+            DrawerSceneSwitch.IsChecked = _keepSceneOverrides && SameColorMode(_currentMode, _activePreset.Mode);
             DrawerCodePreviewBox.Text = GenerateThemeCode();
         }
         finally
@@ -439,15 +486,139 @@ AntdThemeManager.Current.Apply(
         }
     }
 
-    private void NavigateTo(string key)
+    private UserControl GetOrCreatePage(string key)
     {
         if (!_pageCache.TryGetValue(key, out var page))
         {
             page = CreatePage(key);
             _pageCache[key] = page;
         }
+        return page;
+    }
 
+    private void NavigateTo(string key)
+    {
+        var page = GetOrCreatePage(key);
+        if (!ReferenceEquals(PageHost.Content, page))
+            CloseStudioInspector();
         PageHost.Content = page;
+    }
+
+    internal void ShowStudioInspector(ComponentDemo demo)
+    {
+        var target = demo.GetPreviewControl();
+        StudioInspectorTitle.Text = demo.Title;
+        StudioInspectorHint.Text = target is null
+            ? "没有可编辑的 Antd Control；仍可查看示例代码。"
+            : $"调试 {target.GetType().Name} 的安全属性。修改仅作用于当前示例，代码为原始 XAML。";
+        StudioPropertyGrid.SelectedObject = target is null ? null : new PreviewControlProperties(target);
+        StudioCodeBox.Text = demo.XamlCode;
+        InspectorColumn.Width = new GridLength(300);
+        InspectorGapColumn.Width = new GridLength(8);
+        InspectorRail.Visibility = Visibility.Visible;
+        InspectorSplitter.Visibility = Visibility.Visible;
+    }
+
+    private void CloseStudioInspector()
+    {
+        StudioPropertyGrid.SelectedObject = null;
+        StudioCodeBox.Text = string.Empty;
+        InspectorRail.Visibility = Visibility.Collapsed;
+        InspectorSplitter.Visibility = Visibility.Collapsed;
+        InspectorColumn.Width = new GridLength(0);
+        InspectorGapColumn.Width = new GridLength(0);
+    }
+
+    private void CloseInspector_OnClick(object sender, RoutedEventArgs e) => CloseStudioInspector();
+    private void RefreshStudioInspector_OnClick(object sender, RoutedEventArgs e) => StudioPropertyGrid.Refresh();
+
+    private void CopyStudioCode_OnClick(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(StudioCodeBox.Text)) return;
+        try { Clipboard.SetText(StudioCodeBox.Text); }
+        catch (System.Runtime.InteropServices.COMException) { }
+    }
+
+    private sealed record ComponentSearchHit(string Key, string Category, string Title, string Description)
+    {
+        public string Label => $"{Title}  ·  {Category}";
+    }
+
+    private IReadOnlyList<ComponentSearchHit> BuildComponentIndex()
+    {
+        var result = new List<ComponentSearchHit>();
+        foreach (var category in _navigationItems)
+        {
+            var page = GetOrCreatePage(category.Key);
+            foreach (var demo in EnumerateDemos(page))
+                result.Add(new ComponentSearchHit(category.Key, category.Title, demo.Title, demo.Description));
+        }
+        return result;
+    }
+
+    private static IEnumerable<ComponentDemo> EnumerateDemos(DependencyObject root)
+    {
+        if (root is ComponentDemo demo)
+        {
+            yield return demo;
+            yield break;
+        }
+        foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+            foreach (var item in EnumerateDemos(child))
+                yield return item;
+    }
+
+    private void ComponentSearch_OnTextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_isSyncingSearch || ComponentSearchResults is null || ComponentSearchEmpty is null)
+            return;
+
+        var query = ComponentSearchBox.Text.Trim();
+        if (query.Length == 0)
+        {
+            ComponentSearchResults.ItemsSource = null;
+            ComponentSearchResults.Visibility = Visibility.Collapsed;
+            ComponentSearchEmpty.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        // Index on first use, not application startup; later searches reuse the cache.
+        _componentIndex ??= BuildComponentIndex();
+        var matches = _componentIndex.Where(hit =>
+            hit.Title.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+            hit.Category.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+            hit.Description.Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToArray();
+        ComponentSearchResults.ItemsSource = matches;
+        ComponentSearchResults.Visibility = matches.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        ComponentSearchEmpty.Visibility = matches.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ComponentSearchResults_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isSyncingSearch || ComponentSearchResults.SelectedItem is not ComponentSearchHit hit)
+            return;
+
+        _isSyncingSearch = true;
+        try
+        {
+            NavigationListBox.SelectedItem = _navigationItems.First(item => item.Key == hit.Key);
+            NavigateTo(hit.Key);
+            ComponentSearchBox.Clear();
+            ComponentSearchResults.ItemsSource = null;
+            ComponentSearchResults.Visibility = Visibility.Collapsed;
+            ComponentSearchEmpty.Visibility = Visibility.Collapsed;
+        }
+        finally { _isSyncingSearch = false; }
+
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            if (ReferenceEquals(PageHost.Content, GetOrCreatePage(hit.Key)) &&
+                EnumerateDemos(GetOrCreatePage(hit.Key)).FirstOrDefault(d => d.Title == hit.Title) is { } demo)
+            {
+                demo.BringIntoView();
+                ShowStudioInspector(demo);
+            }
+        }));
     }
 
     private static List<CatalogNavigationItem> CreateNavigationItems()
@@ -834,6 +1005,10 @@ AntdThemeManager.Current.Apply(
     {
         return
         [
+            CreateDesktopPreset(ThemePresetKind.Enterprise, "Enterprise 企业管理", "清爽蓝灰，企业后台", AntdDesktopThemes.Enterprise),
+            CreateDesktopPreset(ThemePresetKind.IndustrialDark, "Industrial Dark 工业", "深色监控，高密度", AntdDesktopThemes.IndustrialDark),
+            CreateDesktopPreset(ThemePresetKind.ModernFluent, "Modern Fluent 现代", "冷色层次，轻量圆角", AntdDesktopThemes.ModernFluent),
+            CreateDesktopPreset(ThemePresetKind.Minimal, "Minimal 极简", "低装饰，专业工具", AntdDesktopThemes.Minimal),
             new ThemePreset(ThemePresetKind.Default, ThemeSceneKind.Neutral, ThemePatternKind.Grid, "默认风格", "平衡、清爽，作为主题基线。", "更克制的边框和整洁的留白，适合验证 Ant Design v5 默认观感。", "基础主题：验证所有控件的默认圆角、对比度与弹层层次。", "浅色", AntdThemeMode.Light, CreateSeed("#1677FF", "#52C41A", "#FAAD14", "#FF4D4F", 8d, 14d, 40d), "#F4F7FB", "#EDF3FA", "#C4DFFF", "#DDEEFF", "#FFFFFF", "#E2E8F0", "#FFFFFF", "#FAFBFD", "#E2E8F0", "#E2E8F0", "#CBD5E1", "#93C5FD", 0.08d, false),
             new ThemePreset(ThemePresetKind.Dark, ThemeSceneKind.DarkConsole, ThemePatternKind.None, "暗黑风格", "深色控制台，强调信息密度。", "冷色深背景与更明确的边框对比让输入与弹层在暗色下保持可读。", "重点看深色下 DatePicker、ComboBox 与弹层文字对比。", "深色", AntdThemeMode.Dark, CreateSeed("#2F88FF", "#49AA19", "#D89614", "#FF4D4F", 8d, 14d, 40d), "#0A1018", "#111926", "#173B60", "#14263F", "#101723", "#253545", "#131B24", "#0F151D", "#253545", "#253545", "#4A6985", "#8BBFFF", 0d, false),
             new ThemePreset(ThemePresetKind.Mui, ThemeSceneKind.Material, ThemePatternKind.Grid, "类 MUI 风格", "柔和紫蓝与更圆润的层次。", "更像设计系统演示板，适合检查高圆角和轻阴影下的弹层关系。", "观察填充色和选中态是否在大圆角下仍足够清晰。", "浅色", AntdThemeMode.Light, CreateSeed("#5B6CFF", "#2E7D32", "#ED6C02", "#D32F2F", 12d, 14d, 40d), "#F8F8FF", "#F2F1FF", "#C5CBFF", "#E0D9FF", "#FFFFFF", "#D8D1FF", "#FFFFFF", "#FAF8FF", "#D8D1FF", "#D8D1FF", "#CBC4FF", "#B4C6FF", 0.10d, false),
@@ -844,6 +1019,21 @@ AntdThemeManager.Current.Apply(
             new ThemePreset(ThemePresetKind.Glass, ThemeSceneKind.Glass, ThemePatternKind.None, "玻璃风格", "轻透高光与更柔和的蓝调。", "适合检查高亮背景、卡片阴影和弹层浮起感。", "打开 DatePicker 可重点观察弹层边界和内容衬托。", "浅色", AntdThemeMode.Light, CreateSeed("#2F8CFF", "#34C759", "#FF9F0A", "#FF453A", 16d, 14d, 42d), "#EEF7FF", "#F9FCFF", "#B7E4FF", "#E1F2FF", "#F7FCFF", "#B9DFF4", "#FCFFFF", "#F2FAFF", "#B9DFF4", "#B9DFF4", "#8BC5EA", "#88D7FF", 0d, false),
             new ThemePreset(ThemePresetKind.Geek, ThemeSceneKind.Cyber, ThemePatternKind.Matrix, "极客风格", "霓虹绿边框与黑色控制台。", "参考极客与矩阵风格，强调发光描边、终端背景和高对比输入框。", "重点检查深色弹层、绿色强调色和聚焦态是否足够统一。", "深色", AntdThemeMode.Dark, CreateSeed("#49FF43", "#49FF43", "#FADB14", "#FF5D5D", 6d, 14d, 38d), "#050805", "#090C09", "#103D11", "#102910", "#070A07", "#49FF43", "#0B0E0B", "#070907", "#49FF43", "#49FF43", "#49FF43", "#49FF43", 0.36d, true),
         ];
+    }
+
+    private static ThemePreset CreateDesktopPreset(ThemePresetKind kind, string name, string description, AntdThemeOptions options)
+    {
+        var configuration = options.Resolve();
+        var tokens = AntdTokenFactory.Create(options);
+        var layout = tokens.ColorBgLayout.ToHex();
+        var container = tokens.ColorBgContainer.ToHex();
+        var border = tokens.ColorBorderSecondary.ToHex();
+        var primary = tokens.ColorPrimary.ToHex();
+        return new ThemePreset(kind, ThemeSceneKind.Neutral, ThemePatternKind.None,
+            name, description, description, "共享 Core Token，无示例专用色板覆盖。",
+            options.ColorMode == AntdColorMode.Dark ? "深色" : "浅色",
+            configuration.Mode, configuration.Seed, layout, layout, layout, layout,
+            container, border, container, container, border, border, border, primary, 0d, false);
     }
 
     private static AntdSeedToken CreateSeed(string primary, string success, string warning, string error, double borderRadius, double fontSizeBase, double controlHeightMiddle)
@@ -962,6 +1152,10 @@ AntdThemeManager.Current.Apply(
         Bootstrap,
         Glass,
         Geek,
+        Enterprise,
+        IndustrialDark,
+        ModernFluent,
+        Minimal,
     }
 
     internal enum ThemeSceneKind
@@ -1010,6 +1204,7 @@ AntdThemeManager.Current.Apply(
         bool hardOutline)
     {
         public ThemePresetKind Kind { get; } = kind;
+        public bool IsDesktopProfile => Kind is ThemePresetKind.Enterprise or ThemePresetKind.IndustrialDark or ThemePresetKind.ModernFluent or ThemePresetKind.Minimal;
         public ThemeSceneKind SceneKind { get; } = sceneKind;
         public ThemePatternKind PatternKind { get; } = patternKind;
         public string Name { get; } = name;

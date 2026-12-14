@@ -182,4 +182,43 @@ public sealed class LayoutControlTests
             }
         });
     }
+    [TestMethod]
+    public void Row_ResponsiveModeIsOptInAndSharesTracks()
+    {
+        WpfTestHost.Run(() =>
+        {
+            var a = new Col { Span = 12, Height = 20 };
+            var b = new Col { Span = 12, Height = 20 };
+            var c = new Col { Span = 12, Height = 20 };
+            var row = new Row { Gutter = 12, Children = { a, b, c } };
+            row.LayoutMode.Should().Be(AntdGridLayoutMode.Legacy);
+            row.Measure(new Size(252, double.PositiveInfinity));
+            row.Arrange(new Rect(0, 0, 252, row.DesiredSize.Height));
+            c.ActualWidth.Should().Be(126);
+            row.LayoutMode = AntdGridLayoutMode.Responsive;
+            row.RowGutter = 8;
+            row.Measure(new Size(252, double.PositiveInfinity));
+            row.Arrange(new Rect(0, 0, 252, row.DesiredSize.Height));
+            c.ActualWidth.Should().Be(120);
+            row.DesiredSize.Height.Should().Be(48);
+        });
+    }
+    [TestMethod]
+    public void Row_LegacySparseBreakpointsFallThroughIndependently()
+    {
+        WpfTestHost.Run(() =>
+        {
+            var col = new Col { Span = 24, SmSpan = 12, MdOffset = 3, Height = 20 };
+            var row = new Row { Children = { col } };
+            row.Measure(new Size(480, double.PositiveInfinity));
+            row.Arrange(new Rect(0, 0, 480, row.DesiredSize.Height));
+            col.ActualWidth.Should().BeApproximately(240, 0.5);
+            col.TranslatePoint(new Point(0, 0), row).X.Should().BeApproximately(60, 0.5);
+            row.LayoutMode = AntdGridLayoutMode.Responsive;
+            row.Measure(new Size(480, double.PositiveInfinity));
+            row.Arrange(new Rect(0, 0, 480, row.DesiredSize.Height));
+            col.ActualWidth.Should().BeApproximately(480, 0.5);
+            col.TranslatePoint(new Point(0, 0), row).X.Should().BeApproximately(0, 0.5);
+        });
+    }
 }

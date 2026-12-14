@@ -48,7 +48,7 @@ public class DatePicker : Control
     /// </summary>
     public static readonly DependencyProperty ValueProperty =
         DependencyProperty.Register(nameof(Value), typeof(DateTime?), typeof(DatePicker),
-            new PropertyMetadata(null, OnValueChanged));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnValueChanged));
 
     /// <summary>
     /// Identifies the <see cref="DisplayDate"/> dependency property.
@@ -284,9 +284,9 @@ public class DatePicker : Control
 
         if (_calendar is not null)
         {
-            _calendar.SelectedDatesChanged += OnCalendarSelectedDatesChanged;
-            _calendar.DisplayDate = DisplayDate;
+            _calendar.DisplayDate = Value ?? DisplayDate;
             _calendar.SelectedDate = Value;
+            _calendar.SelectedDatesChanged += OnCalendarSelectedDatesChanged;
         }
 
         if (_popup is not null)
@@ -314,7 +314,7 @@ public class DatePicker : Control
     /// </summary>
     public void Clear()
     {
-        Value = null;
+        SetCurrentValue(ValueProperty, null);
     }
 
     /// <inheritdoc />
@@ -348,7 +348,7 @@ public class DatePicker : Control
 
         if (e.Key == Key.Escape && IsDropDownOpen)
         {
-            IsDropDownOpen = false;
+            SetCurrentValue(IsDropDownOpenProperty, false);
             e.Handled = true;
             return;
         }
@@ -357,7 +357,7 @@ public class DatePicker : Control
         {
             if (IsDropDownOpen)
             {
-                IsDropDownOpen = false;
+                SetCurrentValue(IsDropDownOpenProperty, false);
             }
             else
             {
@@ -448,7 +448,7 @@ public class DatePicker : Control
 
         if (IsDropDownOpen)
         {
-            IsDropDownOpen = false;
+            SetCurrentValue(IsDropDownOpenProperty, false);
             return;
         }
 
@@ -458,7 +458,7 @@ public class DatePicker : Control
     private void OnClearButtonClick(object sender, RoutedEventArgs e)
     {
         Clear();
-        IsDropDownOpen = false;
+        SetCurrentValue(IsDropDownOpenProperty, false);
         e.Handled = true;
     }
 
@@ -469,12 +469,12 @@ public class DatePicker : Control
             return;
         }
 
-        DisplayDate = selectedDate;
+        SetCurrentValue(DisplayDateProperty, selectedDate);
 
         if (Value != selectedDate)
         {
-            Value = selectedDate;
-            IsDropDownOpen = false;
+            SetCurrentValue(ValueProperty, selectedDate);
+            SetCurrentValue(IsDropDownOpenProperty, false);
         }
     }
 
@@ -499,7 +499,7 @@ public class DatePicker : Control
             _calendar.SelectedDate = Value;
         }
 
-        IsDropDownOpen = true;
+        SetCurrentValue(IsDropDownOpenProperty, true);
     }
 
     private static bool IsSourceWithin(DependencyObject? source, DependencyObject? target)

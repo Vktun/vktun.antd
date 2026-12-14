@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Vktun.Antd.Avalonia.Tests" />
+    <InternalsVisibleTo Include="Vktun.Antd.Avalonia.Headless.Tests" />
   </ItemGroup>
 
 </Project>

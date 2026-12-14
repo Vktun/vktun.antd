@@ -293,7 +293,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
         <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
-        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Navigation.Padding}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
@@ -302,7 +302,8 @@
                             Background="{TemplateBinding Background}"
                             Padding="{TemplateBinding Padding}"
                             CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}"
-                            Margin="4,2"
+                            Margin="4,1"
+                            MinHeight="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightMiddle}}"
                             SnapsToDevicePixels="True">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -310,6 +311,10 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
+                            <Border x:Name="SelectionMarker" Grid.ColumnSpan="3" Width="3"
+                                    HorizontalAlignment="Left" Margin="-8,5,0,5"
+                                    Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}"
+                                    CornerRadius="1.5" Visibility="Collapsed" IsHitTestVisible="False" />
                             <ContentPresenter x:Name="IconPresenter"
                                               Grid.Column="0"
                                               Margin="0,0,10,0"
@@ -350,8 +355,9 @@
                         </MultiTrigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryBg}}" />
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
-                            <Setter Property="FontWeight" Value="Medium" />
+                            <Setter TargetName="SelectionMarker" Property="Visibility" Value="Visible" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
                         <Trigger Property="IsDisabled" Value="True">
                             <Setter Property="Opacity" Value="0.45" />
@@ -368,7 +374,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
         <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
-        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Navigation.Padding}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
@@ -378,7 +384,8 @@
                                 Background="{TemplateBinding Background}"
                                 Padding="{TemplateBinding Padding}"
                                 CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}"
-                                Margin="4,2"
+                                Margin="4,1"
+                            MinHeight="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightMiddle}}"
                                 SnapsToDevicePixels="True">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -466,7 +473,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="Theme" Value="Dark">
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgElevated}}" />
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushWhite}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
                         </Trigger>
                         <Trigger Property="Mode" Value="Horizontal">
                             <Setter TargetName="RootBorder" Property="CornerRadius" Value="0" />
@@ -497,7 +504,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:TabPane}">
-                    <Border Background="{TemplateBinding Background}" Padding="16">
+                    <Border Background="{TemplateBinding Background}" Padding="{DynamicResource Antd.Wpf.Container.Padding}">
                         <ContentPresenter ContentSource="Content"
                                           TextElement.Foreground="{TemplateBinding Foreground}" />
                     </Border>
@@ -513,8 +520,9 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
         <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
-        <Setter Property="Padding" Value="4,12" />
-        <Setter Property="Margin" Value="0,0,28,0" />
+        <Setter Property="Padding" Value="{DynamicResource Antd.Wpf.Navigation.Padding}" />
+        <Setter Property="Margin" Value="{DynamicResource Antd.Wpf.Navigation.Gap}" />
+        <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightMiddle}}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
@@ -532,10 +540,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryHover}}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
                         </Trigger>
                         <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimaryBg}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsDisabled}" Value="True">
@@ -623,7 +632,7 @@
                             <Border.RenderTransform>
                                 <TranslateTransform Y="0" />
                             </Border.RenderTransform>
-                            <Border Padding="16"
+                            <Border Padding="{DynamicResource Antd.Wpf.Container.Padding}"
                                     Background="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=SelectedItem.Background}"
                                     TextElement.Foreground="{TemplateBinding Foreground}">
                                 <ContentPresenter Content="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=SelectedItem.Content}"

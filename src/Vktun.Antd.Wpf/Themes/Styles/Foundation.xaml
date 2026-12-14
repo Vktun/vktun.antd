@@ -1,7 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:Vktun.Antd.Wpf"
-                    xmlns:core="clr-namespace:Vktun.Antd;assembly=Vktun.Antd.Core">
+                    xmlns:core="clr-namespace:Vktun.Antd;assembly=Vktun.Antd.Core"
+                    xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
 
     <Style x:Key="Antd.FocusVisualStyle" TargetType="Control">
         <Setter Property="Template">
@@ -11,7 +12,6 @@
                             Margin="-2"
                             BorderThickness="2"
                             BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushFocusOutline}}"
-                            Opacity="0.65"
                             SnapsToDevicePixels="True" />
                 </ControlTemplate>
             </Setter.Value>
@@ -27,6 +27,140 @@
         <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
     </Style>
 
+    <!-- Opt-in custom chrome. Native Window remains unchanged. -->
+    <Style x:Key="Antd.WindowCaptionButton" TargetType="Button">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}" />
+        <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource Antd.FocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Surface" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Surface" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}" />
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Surface" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillTertiary}}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type local:AntdWindow}" BasedOn="{StaticResource Antd.WindowStyle}">
+        <Setter Property="WindowStyle" Value="None" />
+        <Setter Property="AllowsTransparency" Value="False" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="shell:WindowChrome.WindowChrome">
+            <Setter.Value>
+                <shell:WindowChrome CaptionHeight="32" ResizeBorderThickness="6"
+                                    GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type local:AntdWindow}">
+                    <Border x:Name="WindowSurface" Background="{TemplateBinding Background}"
+                            BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
+                            BorderThickness="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="38" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Border Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}"
+                                    BorderBrush="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"
+                                    BorderThickness="0,0,0,1">
+                                <Grid Margin="10,5,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Image x:Name="TitleIcon" Source="{TemplateBinding Icon}" Width="16" Height="16" Margin="0,0,8,0" />
+                                        <TextBlock x:Name="TitleText" Text="{TemplateBinding Title}" FontWeight="SemiBold"
+                                                   Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <ContentPresenter Grid.Column="1" Margin="6,0,6,0" VerticalAlignment="Center"
+                                                      Content="{TemplateBinding TitleBarContent}"
+                                                      shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Button x:Name="PART_Minimize" Style="{StaticResource Antd.WindowCaptionButton}"
+                                                AutomationProperties.Name="Minimize" ToolTip="最小化"
+                                                Command="{x:Static SystemCommands.MinimizeWindowCommand}"
+                                                CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}">
+                                            <Path Width="10" Height="1" Stretch="Fill" Data="M 0,0 L 10,0"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        </Button>
+                                        <Button x:Name="PART_MaximizeRestore" Style="{StaticResource Antd.WindowCaptionButton}"
+                                                AutomationProperties.Name="Maximize" ToolTip="最大化"
+                                                Command="{x:Static SystemCommands.MaximizeWindowCommand}"
+                                                CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}">
+                                            <Path x:Name="MaximizeGlyph" Width="10" Height="10" Stretch="Fill" Data="M 0,0 H 10 V 10 H 0 Z"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        </Button>
+                                        <Button x:Name="PART_Close" Style="{StaticResource Antd.WindowCaptionButton}"
+                                                AutomationProperties.Name="Close" ToolTip="关闭"
+                                                Command="{x:Static SystemCommands.CloseWindowCommand}"
+                                                CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}">
+                                            <Path Width="10" Height="10" Stretch="Fill" Data="M 0,0 L 10,10 M 10,0 L 0,10"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <AdornerDecorator Grid.Row="1">
+                                <ContentPresenter ContentSource="Content" />
+                            </AdornerDecorator>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Icon" Value="{x:Null}">
+                            <Setter TargetName="TitleIcon" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsActive" Value="False">
+                            <Setter TargetName="TitleText" Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}" />
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="NoResize">
+                            <Setter TargetName="PART_Minimize" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_MaximizeRestore" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="CanMinimize">
+                            <Setter TargetName="PART_MaximizeRestore" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="WindowState" Value="Maximized">
+                            <Setter TargetName="WindowSurface" Property="Margin" Value="{x:Static SystemParameters.WindowResizeBorderThickness}" />
+                            <Setter TargetName="WindowSurface" Property="BorderThickness" Value="0" />
+                            <Setter TargetName="PART_MaximizeRestore" Property="Command" Value="{x:Static SystemCommands.RestoreWindowCommand}" />
+                            <Setter TargetName="PART_MaximizeRestore" Property="AutomationProperties.Name" Value="Restore" />
+                            <Setter TargetName="PART_MaximizeRestore" Property="ToolTip" Value="还原" />
+                            <Setter TargetName="MaximizeGlyph" Property="Data" Value="M 2,0 H 10 V 8 H 8 M 0,2 H 8 V 10 H 0 Z" />
+                        </Trigger>
+                        <Trigger SourceName="PART_Close" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_Close" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushErrorBg}}" />
+                            <Setter TargetName="PART_Close" Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Minimal Ant Design v5 ScrollBar (slim rounded thumb, theme-aware in Light & Dark) -->
     <Style x:Key="Antd.ScrollBarThumbStyle" TargetType="Thumb">
         <Setter Property="OverridesDefaultStyle" Value="True" />
@@ -34,12 +168,13 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border x:Name="ThumbBar"
-                            Margin="2"
-                            CornerRadius="3"
-                            Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorder}}"
-                            Opacity="0.65"
-                            SnapsToDevicePixels="True" />
+                    <Border Background="Transparent" SnapsToDevicePixels="True">
+                        <Border x:Name="ThumbBar"
+                                Margin="2"
+                                CornerRadius="3"
+                                Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextTertiary}}"
+                                Opacity="0.85" />
+                    </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="ThumbBar" Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextTertiary}}" />
@@ -72,13 +207,13 @@
     <Style TargetType="ScrollBar">
         <Setter Property="Stylus.IsFlicksEnabled" Value="False" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Width" Value="10" />
-        <Setter Property="MinWidth" Value="10" />
+        <Setter Property="Width" Value="12" />
+        <Setter Property="MinWidth" Value="12" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ScrollBar">
                     <Grid Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
-                        <Track x:Name="PART_Track" IsDirectionReversed="True" Focusable="False">
+                        <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}" IsDirectionReversed="True" Focusable="False">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource Antd.ScrollBarPageButtonStyle}" />
                             </Track.DecreaseRepeatButton>
@@ -97,13 +232,13 @@
             <Trigger Property="Orientation" Value="Horizontal">
                 <Setter Property="Width" Value="Auto" />
                 <Setter Property="MinWidth" Value="0" />
-                <Setter Property="Height" Value="10" />
-                <Setter Property="MinHeight" Value="10" />
+                <Setter Property="Height" Value="12" />
+                <Setter Property="MinHeight" Value="12" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ScrollBar">
                             <Grid Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
-                                <Track x:Name="PART_Track" IsDirectionReversed="False" Focusable="False">
+                                <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}" IsDirectionReversed="False" Focusable="False">
                                     <Track.DecreaseRepeatButton>
                                         <RepeatButton Command="ScrollBar.PageLeftCommand" Style="{StaticResource Antd.ScrollBarPageButtonStyle}" />
                                     </Track.DecreaseRepeatButton>

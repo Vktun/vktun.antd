@@ -4,8 +4,9 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:antd="clr-namespace:Vktun.Antd.Wpf;assembly=Vktun.Antd.Wpf"
+        xmlns:core="clr-namespace:Vktun.Antd;assembly=Vktun.Antd.Core"
         mc:Ignorable="d"
-        Title="Vktun Antd WPF Catalog"
+        Title="Vktun.Antd Studio · 2.0 Preview"
         Width="1480"
         Height="960"
         MinWidth="1200"
@@ -216,9 +217,19 @@
                                            Text="Vktun Antd" />
                                 <TextBlock FontSize="11.5"
                                            Foreground="{DynamicResource Antd.Brush.TextTertiary}"
-                                           Text="WPF Design System · v5" />
+                                           Text="Desktop Design System · Preview" />
                             </StackPanel>
                         </StackPanel>
+                        <antd:Input x:Name="ComponentSearchBox" Margin="0,14,0,0"
+                                    Size="Small" Prefix="搜索" AllowClear="True" AutomationProperties.Name="搜索组件"
+                                    TextChanged="ComponentSearch_OnTextChanged" />
+                        <ListBox x:Name="ComponentSearchResults" Margin="0,6,0,0" MaxHeight="180"
+                                 Visibility="Collapsed" DisplayMemberPath="Label"
+                                 AutomationProperties.Name="组件搜索结果"
+                                 SelectionChanged="ComponentSearchResults_OnSelectionChanged" />
+                        <TextBlock x:Name="ComponentSearchEmpty" Margin="2,6,0,0" Visibility="Collapsed"
+                                   Foreground="{DynamicResource Antd.Brush.TextSecondary}"
+                                   Text="未找到匹配组件" FontSize="12" />
                     </StackPanel>
 
                     <!-- Category Navigation -->
@@ -341,6 +352,10 @@
                                             Size="Small"
                                             Margin="0,0,10,0"
                                             SelectionChanged="QuickModeSegmented_OnSelectionChanged" />
+                            <antd:Segmented x:Name="QuickDensitySegmented"
+                                            Size="Small"
+                                            Margin="0,0,10,0"
+                                            SelectionChanged="QuickDensitySegmented_OnSelectionChanged" />
                             <antd:Button x:Name="OpenThemeDrawerButton"
                                          Type="Primary"
                                          Size="Small"
@@ -382,15 +397,63 @@
                         </ListBox>
                     </Border>
 
-                    <!-- Active Component Page Host -->
-                    <Border Grid.Row="2"
-                            Padding="18,14,14,14"
-                            Background="{DynamicResource Antd.Brush.BgContainer}"
-                            BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}"
-                            BorderThickness="1"
-                            CornerRadius="14">
-                        <ContentControl x:Name="PageHost" />
-                    </Border>
+                    <!-- Component canvas and collapsible live inspector -->
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="0" />
+                            <ColumnDefinition x:Name="InspectorGapColumn" Width="0" />
+                            <ColumnDefinition x:Name="InspectorColumn" Width="0" />
+                        </Grid.ColumnDefinitions>
+                        <Border Padding="14,12"
+                                Background="{DynamicResource Antd.Brush.BgContainer}"
+                                BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}" BorderThickness="1"
+                                CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}">
+                            <ContentControl x:Name="PageHost" />
+                        </Border>
+                        <GridSplitter x:Name="InspectorSplitter" Grid.Column="1" Width="6"
+                                      HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                                      ResizeDirection="Columns" ResizeBehavior="PreviousAndNext"
+                                      Background="Transparent" Visibility="Collapsed" />
+                        <Border x:Name="InspectorRail" Grid.Column="2" Visibility="Collapsed" Padding="12"
+                                Background="{DynamicResource Antd.Brush.BgContainer}"
+                                BorderBrush="{DynamicResource Antd.Brush.BorderSecondary}" BorderThickness="1"
+                                CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <DockPanel Margin="0,0,0,10">
+                                    <antd:Button DockPanel.Dock="Right" Size="Small" Type="Text"
+                                                 Content="×" ToolTip="关闭属性栏" Click="CloseInspector_OnClick" />
+                                    <TextBlock Text="组件调试" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                                    <TextBlock x:Name="StudioInspectorTitle" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="StudioInspectorHint" Margin="0,4,0,0" FontSize="12"
+                                               Foreground="{DynamicResource Antd.Brush.TextSecondary}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Grid Grid.Row="2">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <antd:PropertyGrid x:Name="StudioPropertyGrid" ShowSearch="False" />
+                                    <TextBlock Grid.Row="1" Text="原始 XAML 示例" Margin="0,12,0,6" FontWeight="SemiBold" />
+                                    <TextBox x:Name="StudioCodeBox" Grid.Row="2" Style="{StaticResource Catalog.CodeTextBoxStyle}"
+                                             IsReadOnly="True" VerticalScrollBarVisibility="Auto"
+                                             HorizontalScrollBarVisibility="Auto" />
+                                </Grid>
+                                <WrapPanel Grid.Row="3" Margin="0,10,0,0">
+                                    <antd:Button Size="Small" Content="刷新属性" Click="RefreshStudioInspector_OnClick" Margin="0,0,6,0" />
+                                    <antd:Button Size="Small" Type="Primary" Content="复制 XAML" Click="CopyStudioCode_OnClick" />
+                                </WrapPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
                 </Grid>
             </Border>
         </Grid>
@@ -428,11 +491,20 @@
                     <TextBlock FontSize="13"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource Antd.Brush.Text}"
-                               Text="主题算法（Mode）" />
+                               Text="颜色模式（ColorMode）" />
                     <antd:Segmented x:Name="DrawerModeSegmented"
                                     Margin="0,8,0,18"
                                     Block="True"
                                     SelectionChanged="DrawerModeSegmented_OnSelectionChanged" />
+
+                    <TextBlock FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource Antd.Brush.Text}"
+                               Text="布局密度（Density）" />
+                    <antd:Segmented x:Name="DrawerDensitySegmented"
+                                    Margin="0,8,0,18"
+                                    Block="True"
+                                    SelectionChanged="DrawerDensitySegmented_OnSelectionChanged" />
 
                     <!-- Primary Color Swatches + Custom Hex -->
                     <TextBlock FontSize="13"

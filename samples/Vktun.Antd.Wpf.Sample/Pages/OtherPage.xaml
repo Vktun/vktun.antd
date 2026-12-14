@@ -43,7 +43,7 @@
             <TextBlock Style="{StaticResource Catalog.PageTitleTextStyle}"
                        Text="主题实验室 · ConfigProvider" />
             <TextBlock Style="{StaticResource Catalog.PageDescriptionTextStyle}"
-                       Text="实时调整 SeedToken 与算法模式（Light / Dark / Compact），观察右侧组件沙盒与语义色板同步刷新，并一键导出 C# 配置代码。" />
+                       Text="实时调整 SeedToken、颜色模式与独立布局密度，观察右侧组件沙盒与语义色板同步刷新，并一键导出 C# 配置代码。" />
 
             <!-- Interactive Theme Studio: Controls + Live Sandbox -->
             <Grid Margin="0,18,0,16">
@@ -71,11 +71,20 @@
                         <TextBlock FontSize="12.5"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource Antd.Brush.TextSecondary}"
-                                   Text="主题算法（Mode）" />
+                                   Text="颜色模式（ColorMode）" />
                         <antd:Segmented x:Name="LabModeSegmented"
                                         Margin="0,6,0,14"
                                         Block="True"
                                         SelectionChanged="LabModeSegmented_OnSelectionChanged" />
+
+                        <TextBlock FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Antd.Brush.TextSecondary}"
+                                   Text="布局密度（Density）" />
+                        <antd:Segmented x:Name="LabDensitySegmented"
+                                        Margin="0,6,0,14"
+                                        Block="True"
+                                        SelectionChanged="LabDensitySegmented_OnSelectionChanged" />
 
                         <TextBlock FontSize="12.5"
                                    FontWeight="SemiBold"

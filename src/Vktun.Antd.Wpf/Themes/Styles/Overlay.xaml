@@ -37,6 +37,7 @@
 
     <!-- Drawer Style (Ant Design v5) -->
     <Style TargetType="{x:Type local:Drawer}">
+        <Setter Property="Focusable" Value="True"/>
         <Setter Property="FocusVisualStyle" Value="{DynamicResource Antd.FocusVisualStyle}" />
         <Setter Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgElevated}}" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
@@ -46,7 +47,7 @@
                     <Grid>
                         <!-- Mask Overlay -->
                         <Border x:Name="Mask"
-                                Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushMask}}"
+                                Background="Black" Opacity="{TemplateBinding MaskOpacity}"
                                 Visibility="Collapsed"
                                 Cursor="Arrow" />
                         <!-- Drawer Panel -->
@@ -148,9 +149,14 @@
                         <Trigger Property="Closable" Value="True">
                             <Setter TargetName="CloseButton" Property="Visibility" Value="Visible" />
                         </Trigger>
-                        <Trigger Property="Title" Value="{x:Null}">
-                            <Setter TargetName="Header" Property="Visibility" Value="Collapsed" />
-                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Title" Value="{x:Null}"/>
+                                <Condition Property="Closable" Value="False"/>
+                                <Condition Property="Extra" Value="{x:Null}"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Header" Property="Visibility" Value="Collapsed"/>
+                        </MultiTrigger>
                         <Trigger Property="Footer" Value="{x:Null}">
                             <Setter TargetName="Footer" Property="Visibility" Value="Collapsed" />
                         </Trigger>

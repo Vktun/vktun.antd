@@ -1,13 +1,39 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 
 namespace Vktun.Antd.Wpf;
 
 /// <summary>
 /// Represents an Ant Design styled input field with prefix, suffix, size, and status support.
 /// </summary>
+[TemplatePart(Name = "PART_ClearButton", Type = typeof(ButtonBase))]
 public class Input : TextBox
 {
+    private ButtonBase? _clearButton;
+
+    /// <inheritdoc />
+    public override void OnApplyTemplate()
+    {
+        if (_clearButton is not null)
+            _clearButton.Click -= OnClearButtonClick;
+
+        base.OnApplyTemplate();
+        _clearButton = GetTemplateChild("PART_ClearButton") as ButtonBase;
+        if (_clearButton is not null)
+            _clearButton.Click += OnClearButtonClick;
+    }
+
+    private void OnClearButtonClick(object sender, RoutedEventArgs e)
+    {
+        if (!AllowClear || IsReadOnly || !IsEnabled)
+            return;
+
+        SetCurrentValue(TextProperty, string.Empty);
+        Focus();
+        e.Handled = true;
+    }
+
     static Input()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(Input),
@@ -48,6 +74,18 @@ public class Input : TextBox
     public static readonly DependencyProperty SuffixProperty =
         DependencyProperty.Register(nameof(Suffix), typeof(object), typeof(Input),
             new PropertyMetadata(null));
+
+    /// <summary>Identifies the optional hint shown while the text is empty.</summary>
+    public static readonly DependencyProperty PlaceholderProperty =
+        DependencyProperty.Register(nameof(Placeholder), typeof(string), typeof(Input),
+            new PropertyMetadata(string.Empty));
+
+    /// <summary>Gets or sets the hint displayed when Text is empty. It is not part of Text.</summary>
+    public string Placeholder
+    {
+        get => (string)GetValue(PlaceholderProperty);
+        set => SetValue(PlaceholderProperty, value);
+    }
 
     /// <summary>
     /// Identifies the <see cref="AllowClear"/> dependency property.

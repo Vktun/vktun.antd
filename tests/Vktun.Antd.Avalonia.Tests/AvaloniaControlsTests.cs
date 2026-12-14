@@ -40,6 +40,8 @@ public sealed class AvaloniaControlsTests
             typeof(FloatButton),
             typeof(Form),
             typeof(Grid),
+            typeof(Row),
+            typeof(Col),
 #pragma warning disable CS0618
             typeof(IconButton),
 #pragma warning restore CS0618
@@ -69,6 +71,9 @@ public sealed class AvaloniaControlsTests
             typeof(Timeline),
             typeof(Tooltip),
             typeof(Typography),
+            typeof(TypographyTitle),
+            typeof(TypographyText),
+            typeof(TypographyParagraph),
             typeof(Watermark),
         };
 
@@ -578,11 +583,10 @@ public sealed class AvaloniaControlsTests
         var light = new AntdThemeResources();
         var dark = new AntdThemeResources { Theme = AntdThemeMode.Dark };
 
-        light[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)].Should().BeAssignableTo<ISolidColorBrush>();
-        dark[AntdTagPresets.ForegroundKey(AntdTagColor.Blue)].Should().BeAssignableTo<ISolidColorBrush>();
-
-        var lightBlue = (ISolidColorBrush)light[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)];
-        var darkBlue = (ISolidColorBrush)dark[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)];
+        var lightBlue = light[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)]
+            .Should().BeAssignableTo<ISolidColorBrush>().Subject;
+        var darkBlue = dark[AntdTagPresets.BackgroundKey(AntdTagColor.Blue)]
+            .Should().BeAssignableTo<ISolidColorBrush>().Subject;
         (lightBlue.Color.R + lightBlue.Color.G + lightBlue.Color.B)
             .Should()
             .BeGreaterThan(darkBlue.Color.R + darkBlue.Color.G + darkBlue.Color.B);
@@ -630,6 +634,47 @@ public sealed class AvaloniaControlsTests
         themeResources.Theme.Should().Be(AntdThemeMode.Dark);
         var brush = application.Resources[AntdResourceKeys.BrushPrimary].Should().BeAssignableTo<ISolidColorBrush>().Subject;
         brush.Color.Should().Be(Color.FromRgb(255, 105, 180));
+    }
+
+    [TestMethod]
+    public void OverlayHost_ShouldReusePanelOwnedHostAndClearTransientState()
+    {
+        var root = new global::Avalonia.Controls.Grid();
+        var host = OverlayHost.Attach(root);
+        OverlayHost.Attach(root).Should().BeSameAs(host);
+        root.Children.OfType<OverlayHost>().Should().ContainSingle();
+
+        host.ShowMessage("Saved", MessageKind.Success, TimeSpan.FromSeconds(30));
+        host.ShowNotification(new NotificationRequest { Title = "Uploaded" });
+        var first = host.ShowModalAsync(new ModalRequest { Title = "First" });
+        var second = host.ShowModalAsync(new ModalRequest { Title = "Second" });
+
+        host.ClearTransient();
+        host.Items.Should().BeEmpty();
+        first.IsCompletedSuccessfully.Should().BeTrue();
+        second.IsCompletedSuccessfully.Should().BeTrue();
+        first.Result.Should().BeFalse();
+        second.Result.Should().BeFalse();
+
+        // Reusing the same panel must not add a second overlay host.
+        OverlayHost.Attach(root).Should().BeSameAs(host);
+        var next = host.ShowModalAsync(new ModalRequest { Title = "Next" });
+        host.CloseLatestModal(true);
+        next.Result.Should().BeTrue();
+        host.ClearTransient();
+        root.Children.Remove(host);
+        OverlayHost.Get(root).Should().BeNull();
+        OverlayHost.Attach(root).Should().NotBeSameAs(host);
+        root.Children.OfType<OverlayHost>().Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public void OverlayHost_InvalidDuration_ShouldNotCreateAnEntry()
+    {
+        var host = OverlayHost.Attach(new global::Avalonia.Controls.Grid());
+        Action invalid = () => host.ShowMessage("Invalid", MessageKind.Info, TimeSpan.FromSeconds(-1));
+        invalid.Should().Throw<ArgumentOutOfRangeException>();
+        host.Items.Should().BeEmpty();
     }
 
     [TestMethod]

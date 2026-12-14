@@ -202,4 +202,101 @@ public sealed class OverlayServiceTests
             window.Close();
         });
     }
+    [TestMethod]
+    public void Modal_PreCancelledRequestDoesNotAttachOverlay()
+    {
+        WpfTestHost.Run(() =>
+        {
+            var window = new Window { Content = new Grid() };
+            using var source = new System.Threading.CancellationTokenSource();
+            source.Cancel();
+            var task = new ModalService().ShowAsync(window, new ModalRequest { Title = "Cancelled" }, source.Token);
+            task.IsCompletedSuccessfully.Should().BeTrue();
+            task.Result.Should().BeNull();
+            OverlayHost.Get(window).Should().BeNull();
+            window.Close();
+        });
+    }
+
+    [TestMethod]
+    public void Modal_CancellationFromWorkerCompletesWithoutBlockingDispatcher()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var window = CreateWindow(new Grid());
+            using var source = new System.Threading.CancellationTokenSource();
+            var task = new ModalService().ShowAsync(window, new ModalRequest { Title = "Cancel" }, source.Token);
+            var cancel = Task.Run(() => source.Cancel());
+            // The worker must not wait for this STA dispatcher.
+            bool returned = cancel.Wait(TimeSpan.FromSeconds(3));
+            WpfTestHost.Pump();
+            returned.Should().BeTrue();
+            task.IsCompletedSuccessfully.Should().BeTrue();
+            task.Result.Should().BeNull();
+            window.Close();
+        });
+    }
+    [TestMethod]
+    public void Modal_ReusesEditorAcrossRepeatedCancellation()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var window = CreateWindow(new Grid());
+            var editor = new Input { Text = "Preserved" };
+            try
+            {
+                window.Show();
+                for (int cycle = 0; cycle < 25; cycle++)
+                {
+                    using var source = new System.Threading.CancellationTokenSource();
+                    var task = new ModalService().ShowAsync(window,
+                        new ModalRequest { Title = "Edit", Content = editor }, source.Token);
+                    source.Cancel();
+                    WpfTestHost.Pump();
+                    task.IsCompletedSuccessfully.Should().BeTrue();
+                    task.Result.Should().BeNull();
+                    editor.Parent.Should().BeNull();
+                }
+                editor.Text.Should().Be("Preserved");
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [TestMethod]
+    public void Toasts_ClosingOwnerBeforeFirstShowClearsLongRunningTimers()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var window = CreateWindow(new Grid());
+            var host = OverlayHost.Attach(window);
+            var items = new List<Border>();
+            for (int i = 0; i < 100; i++)
+                items.Add(host.ShowMessage(window, "Pending " + i, MessageKind.Info, TimeSpan.FromHours(1)));
+            host.ActiveToastCount.Should().Be(100);
+            window.Close();
+            WpfTestHost.Pump();
+            host.ActiveToastCount.Should().Be(0);
+            items.Should().OnlyContain(item => item.Parent == null);
+        });
+    }
+
+    [TestMethod]
+    public void Toasts_InvalidDurationDoesNotLeaveVisualOrTimer()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var window = CreateWindow(new Grid());
+            var host = OverlayHost.Attach(window);
+            Action show = () => host.ShowMessage(window, "Invalid", MessageKind.Info, TimeSpan.FromSeconds(-1));
+            show.Should().Throw<ArgumentOutOfRangeException>();
+            host.ActiveToastCount.Should().Be(0);
+            window.Close();
+        });
+    }
+
 }
