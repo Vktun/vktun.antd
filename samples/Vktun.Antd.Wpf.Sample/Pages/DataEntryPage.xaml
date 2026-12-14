@@ -24,6 +24,18 @@
                 </controls:ComponentDemo.PreviewContent>
             </controls:ComponentDemo>
 
+            <controls:ComponentDemo Title="TextArea"
+                                    Description="多行原生 TextBox 编辑，支持换行、滚动、绑定、占位文字和校验状态。">
+                <controls:ComponentDemo.PreviewContent>
+                    <StackPanel>
+                        <antd:TextArea Width="420" Height="100" HorizontalAlignment="Left"
+                                       Placeholder="输入配置或备注" />
+                        <antd:TextArea Width="420" Height="80" HorizontalAlignment="Left" Margin="0,12,0,0"
+                                       IsReadOnly="True" Text="只读详情&#x0a;保留多行文本与滚动行为。" />
+                    </StackPanel>
+                </controls:ComponentDemo.PreviewContent>
+            </controls:ComponentDemo>
+
             <controls:ComponentDemo Title="PropertyGrid"
                                     Description="自动发现属性、按类别分组、搜索与类型编辑；文本离开焦点时校验并写入对象。"
                                     XamlCode="{x:Static snippets:DataEntrySnippets.PropertyGrid}"
