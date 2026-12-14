@@ -43,6 +43,7 @@ vktun.antd/
 - AntdSelectLogic: Shared display member paths, local filtering, option validation and selection snapshots
 - AntdGridLayout: Shared breakpoint resolution, line partitioning and horizontal track geometry (Legacy / Responsive)
 - AntdResourceKeys: String constants for resource lookup
+- AntdThemeResourceMap: Shared typed resource projection for both desktop adapters
 - AntdEnums: Shared enumerations (ButtonType, Status, ControlSize, etc.)
 - AntdThemeMode: Enum (Light, Dark, Compact)
 
