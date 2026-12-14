@@ -16,6 +16,12 @@ Target: 2.0.0-preview.1 (unreleased). Integration PR #14.
 
 Commit `52605843f68fdd21e55f33f3c4eafbd5b9cb41ba`, [run 49223750042](https://github.com/Vktun/vktun.antd/actions/runs/49223750042): Windows 273/273, Linux 188/188; three packages and symbols verified, two isolated C# consumers compiled. [Preview artifact](https://github.com/Vktun/vktun.antd/actions/runs/49223750042/artifacts/16722486538) expires 2026-12-28. Five test-only build warnings were identified; the next commit addresses those warnings and strengthens the package gates. The new markup, hash and API-baseline checks require their own successful run.
 
+Commit `9b960bf867f23e70540d61341d6a2ff59401d325`, [run 49225006263](https://github.com/Vktun/vktun.antd/actions/runs/49225006263): Windows and Linux regression jobs passed; all three packages passed target framework and dependency validation, and WPF markup consumer compiled. Avalonia markup consumer failed CS1001 because its generated name source had no namespace. The subsequent commit fixes the smoke project class namespace; the API comparison was skipped by the failing package gate and remains unverified.
+
+## Compatibility review
+
+Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.
+
 ## Additional regression gates
 
 - [ ] Reuse the same modal editor through 25 open/close cycles on both frameworks; verify parent release, preserved editor state and completed tasks.

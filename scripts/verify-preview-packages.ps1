@@ -105,7 +105,7 @@ try {
 </Project>
 "@ | Set-Content -LiteralPath $wpfProject -Encoding utf8
     @'
-public static class WpfConsumer
+public static class WpfPackageSmoke
 {
     public static Vktun.Antd.AntdThemeOptions Theme => Vktun.Antd.AntdDesktopThemes.Enterprise;
     public static Vktun.Antd.Wpf.ProTable CreateTable() => new();
@@ -127,7 +127,7 @@ public static class WpfConsumer
 </Project>
 "@ | Set-Content -LiteralPath $avaloniaProject -Encoding utf8
     @'
-public static class AvaloniaConsumer
+public static class AvaloniaPackageSmoke
 {
     public static Vktun.Antd.AntdThemeOptions Theme => Vktun.Antd.AntdDesktopThemes.IndustrialDark;
     public static Vktun.Antd.Avalonia.AntdThemeResources CreateTheme() => new();
@@ -140,7 +140,7 @@ public static class AvaloniaConsumer
 '@ | Set-Content -LiteralPath (Join-Path $avaloniaDir 'PackageSmoke.cs') -Encoding utf8
     # Compile real framework markup against packaged assemblies (no project references).
     @'
-<UserControl x:Class="WpfPackageView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<UserControl x:Class="WpfConsumer.WpfPackageView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:antd="clr-namespace:Vktun.Antd.Wpf;assembly=Vktun.Antd.Wpf">
     <antd:Form Layout="Vertical">
@@ -154,13 +154,15 @@ public static class AvaloniaConsumer
 </UserControl>
 '@ | Set-Content -LiteralPath (Join-Path $wpfDir 'PackageView.xaml') -Encoding utf8
     @'
+namespace WpfConsumer;
+
 public partial class WpfPackageView : System.Windows.Controls.UserControl
 {
     public WpfPackageView() => InitializeComponent();
 }
 '@ | Set-Content -LiteralPath (Join-Path $wpfDir 'PackageView.xaml.cs') -Encoding utf8
     @'
-<UserControl x:Class="AvaloniaPackageView" xmlns="https://github.com/avaloniaui"
+<UserControl x:Class="AvaloniaConsumer.AvaloniaPackageView" xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:antd="using:Vktun.Antd.Avalonia">
     <antd:Form Layout="Vertical">
@@ -178,6 +180,8 @@ public partial class WpfPackageView : System.Windows.Controls.UserControl
 </UserControl>
 '@ | Set-Content -LiteralPath (Join-Path $avaloniaDir 'PackageView.axaml') -Encoding utf8
     @'
+namespace AvaloniaConsumer;
+
 public partial class AvaloniaPackageView : Avalonia.Controls.UserControl
 {
     public AvaloniaPackageView() => Avalonia.Markup.Xaml.AvaloniaXamlLoader.Load(this);

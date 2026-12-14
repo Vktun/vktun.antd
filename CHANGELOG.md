@@ -32,5 +32,6 @@ Desktop integration preview. No NuGet.org publication has been performed.
 - WPF Row defaults to Legacy; use LayoutMode=Responsive for shared grid behavior. Avalonia defaults to Responsive.
 - Required is enforced, explicit FormItem.Value takes precedence over Model and editor values, and invalid regex patterns fail validation instead of throwing.
 - IconButton remains obsolete but is retained for compatibility in this preview.
+- See [Desktop V2 migration notes](docs/desktop-v2-migration.md) for behavioral changes and downstream acceptance steps.
 - AntdWindow is opt-in; native Window remains unchanged.
 - Actual UI rendering, DPI and long-running performance acceptance remain separate from automated tests.

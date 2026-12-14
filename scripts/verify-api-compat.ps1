@@ -36,7 +36,7 @@ try {
         if (!(Test-Path $old) -or !(Test-Path $new)) { throw "Missing baseline or preview package for $id" }
         $report = Join-Path $reports "$id.txt"
         "Baseline: $BaselineRef ($baseVersion); preview: $version" | Set-Content $report
-        & $api package $new --baseline-package $old 2>&1 | Tee-Object -FilePath $report -Append
+        & $api package $new --baseline-package $old --enable-rule-cannot-change-parameter-name 2>&1 | Tee-Object -FilePath $report -Append
         if ($LASTEXITCODE -ne 0) { $failed += $id }
     }
     if ($failed.Count -gt 0) { throw "API compatibility review required: $($failed -join ', ')" }
