@@ -12,6 +12,18 @@
             <TextBlock Style="{StaticResource Catalog.PageDescriptionTextStyle}"
                        Text="输入类组件统一迁到控件自身属性，sample 中同时给出表单、选择器和日期类映射。" />
 
+            <controls:ComponentDemo Title="DecimalInput / DateTimePicker"
+                                    Description="精确 decimal 参数与日期时间编辑；非法输入保留已提交值，空值可清除。">
+                <controls:ComponentDemo.PreviewContent>
+                    <StackPanel>
+                        <antd:DecimalInput Width="280" HorizontalAlignment="Left" Value="123.45678901"
+                                           Step="0.00000001" Precision="8" Placeholder="留空不检测" />
+                        <antd:DateTimePicker Width="320" HorizontalAlignment="Left" Margin="0,12,0,0"
+                                             Value="2026-12-14T08:30:45" />
+                    </StackPanel>
+                </controls:ComponentDemo.PreviewContent>
+            </controls:ComponentDemo>
+
             <controls:ComponentDemo Title="PropertyGrid"
                                     Description="自动发现属性、按类别分组、搜索与类型编辑；文本离开焦点时校验并写入对象。"
                                     XamlCode="{x:Static snippets:DataEntrySnippets.PropertyGrid}"

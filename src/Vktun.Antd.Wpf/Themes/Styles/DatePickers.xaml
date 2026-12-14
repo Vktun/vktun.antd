@@ -507,4 +507,54 @@
         </Setter>
     </Style>
 
+    <!-- Composite date + time editor; date-only picker API is unchanged. -->
+    <Style TargetType="{x:Type local:DateTimePicker}">
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}"/>
+        <Setter Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorder}}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightMiddle}}"/>
+        <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type local:DateTimePicker}">
+                    <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource {x:Static core:AntdResourceKeys.BorderRadiusMiddle}}">
+                        <Grid Margin="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="120"/>
+                            </Grid.ColumnDefinitions>
+                            <local:DatePicker x:Name="PART_Date" Size="{TemplateBinding Size}" AllowClear="{TemplateBinding AllowClear}"
+                                              Format="yyyy-MM-dd" Placeholder="选择日期" BorderThickness="0"/>
+                            <Border Grid.Column="1" Width="1" Margin="3,4" Background="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}"/>
+                            <TextBox x:Name="PART_Time" Grid.Column="2" BorderThickness="0" Background="Transparent"
+                                     Padding="4,0" VerticalContentAlignment="Center" Foreground="{TemplateBinding Foreground}"
+                                     AutomationProperties.Name="时间（时:分:秒）"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}"/>
+                        </Trigger>
+                        <Trigger Property="HasInputError" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushError}}"/>
+                        </Trigger>
+                        <Trigger Property="Size" Value="Small">
+                            <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightSmall}}"/>
+                        </Trigger>
+                        <Trigger Property="Size" Value="Large">
+                            <Setter Property="MinHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.ControlHeightLarge}}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value=".6"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
 </ResourceDictionary>

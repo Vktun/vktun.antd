@@ -1,5 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.ComponentModel;
 using System.Windows.Media;
 
 namespace Vktun.Antd.Wpf;
@@ -9,6 +12,13 @@ namespace Vktun.Antd.Wpf;
 /// </summary>
 public class Drawer : ContentControl
 {
+    private ButtonBase? _closeButton;
+    private FrameworkElement? _mask;
+    private IInputElement? _previousFocus;
+
+    /// <summary>Raised for user-initiated close requests; cancel to keep an unsaved form open.</summary>
+    public event CancelEventHandler? Closing;
+
     static Drawer()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(Drawer),
@@ -27,7 +37,7 @@ public class Drawer : ContentControl
     /// </summary>
     public static readonly DependencyProperty IsOpenProperty =
         DependencyProperty.Register(nameof(IsOpen), typeof(bool), typeof(Drawer),
-            new PropertyMetadata(false, OnIsOpenChanged));
+            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnIsOpenChanged));
 
     /// <summary>
     /// Identifies the <see cref="Title"/> dependency property.
@@ -351,6 +361,59 @@ public class Drawer : ContentControl
         remove => RemoveHandler(DrawerClosedEvent, value);
     }
 
+    public override void OnApplyTemplate()
+    {
+        if (_closeButton is not null) _closeButton.Click -= OnCloseClick;
+        if (_mask is not null) _mask.MouseLeftButtonDown -= OnMaskClick;
+        base.OnApplyTemplate();
+        _closeButton = GetTemplateChild("CloseButton") as ButtonBase;
+        _mask = GetTemplateChild("Mask") as FrameworkElement;
+        if (_closeButton is not null) _closeButton.Click += OnCloseClick;
+        if (_mask is not null) _mask.MouseLeftButtonDown += OnMaskClick;
+        if (IsOpen) FocusPanel();
+    }
+
+    private void FocusPanel()
+    {
+        if (!IsLoaded) return;
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new System.Action(() =>
+        {
+            if (IsOpen && IsLoaded && !IsKeyboardFocusWithin) Focus();
+        }));
+    }
+
+    private void OnCloseClick(object sender, RoutedEventArgs e)
+    {
+        if (Closable) { RequestClose(); e.Handled = true; }
+    }
+
+    private void OnMaskClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ShowMask && MaskClosable) RequestClose();
+        e.Handled = true;
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+        if (IsOpen && Keyboard && e.Key == Key.Escape)
+        {
+            RequestClose();
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Requests close; a Closing handler can cancel. Programmatic Close is unconditional.</summary>
+    public bool RequestClose()
+    {
+        if (!IsOpen) return true;
+        var args = new CancelEventArgs();
+        Closing?.Invoke(this, args);
+        if (args.Cancel) return false;
+        Close();
+        return true;
+    }
+
     private static void OnPlacementChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var drawer = (Drawer)d;
@@ -362,11 +425,16 @@ public class Drawer : ContentControl
         var drawer = (Drawer)d;
         if ((bool)e.NewValue)
         {
+            drawer._previousFocus = System.Windows.Input.Keyboard.FocusedElement;
+            drawer.FocusPanel();
             drawer.RaiseEvent(new RoutedEventArgs(DrawerOpenedEvent, drawer));
         }
         else
         {
             drawer.RaiseEvent(new RoutedEventArgs(DrawerClosedEvent, drawer));
+            if (drawer._previousFocus is { } focus && drawer.IsLoaded && drawer.IsKeyboardFocusWithin)
+                System.Windows.Input.Keyboard.Focus(focus);
+            drawer._previousFocus = null;
         }
     }
 
@@ -383,7 +451,7 @@ public class Drawer : ContentControl
     /// </summary>
     public void Close()
     {
-        IsOpen = false;
+        SetCurrentValue(IsOpenProperty, false);
     }
 
     /// <summary>
@@ -391,7 +459,7 @@ public class Drawer : ContentControl
     /// </summary>
     public void Open()
     {
-        IsOpen = true;
+        SetCurrentValue(IsOpenProperty, true);
     }
 }
 
