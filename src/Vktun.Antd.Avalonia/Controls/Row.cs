@@ -84,7 +84,7 @@ public class Row : Panel
             width = Math.Max(0, 24 * track - Gutter);
         }
 
-        var gap = EffectiveGutter(width);
+        var gap = EffectiveGutter(width, lines);
         var unit = (width + gap) / 24d;
         MeasureLines(lines, unit, gap, availableSize.Height);
         return new Size(width, lines.Sum(line => line.Height) + RowGutter * Math.Max(0, lines.Count - 1));
@@ -93,9 +93,9 @@ public class Row : Panel
     protected override Size ArrangeOverride(Size finalSize)
     {
         var width = Math.Max(0, finalSize.Width);
-        var gap = EffectiveGutter(width);
-        var unit = (width + gap) / 24d;
         var lines = Partition(width);
+        var gap = EffectiveGutter(width, lines);
+        var unit = (width + gap) / 24d;
         // Arrange may receive a different width than Measure (e.g. split-pane resize).
         // Re-measure only when the constraint changes; Avalonia caches equal measures.
         MeasureLines(lines, unit, gap, double.PositiveInfinity);
@@ -125,7 +125,12 @@ public class Row : Panel
         return finalSize;
     }
 
-    private double EffectiveGutter(double width) => Math.Min(Gutter, width / 23d);
+    private double EffectiveGutter(double width, List<Line> lines)
+    {
+        int minSpan = lines.SelectMany(line => line.Entries).Select(entry => entry.Span).DefaultIfEmpty(24).Min();
+        // Require span * (width + gap) / 24 - gap >= 0 for every column.
+        return minSpan == 24 ? Gutter : Math.Min(Gutter, width * minSpan / (24d - minSpan));
+    }
 
     private List<Line> Partition(double width)
     {
