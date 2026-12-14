@@ -83,6 +83,22 @@ public sealed class SelectTests
         });
     }
 
-    public sealed record Option(string Name);
+    [TestMethod]
+    public void Select_RejectsDisabledAndUnknownOptions()
+    {
+        WpfTestHost.Run(() =>
+        {
+            var a = new Option("A");
+            var b = new Option("B", true);
+            var select = new Select { ItemsSource = new[] { a, b }, DisabledMemberPath = "Disabled" };
+            select.CommitItem(b);
+            select.CommitItem(new Option("Unknown"));
+            select.SelectedItem.Should().BeNull();
+            select.CommitItem(a with { });
+            select.SelectedItem.Should().BeSameAs(a);
+        });
+    }
+
+    public sealed record Option(string Name, bool Disabled = false);
     public sealed class Model { public IList Values { get; set; } = new ArrayList(); }
 }
