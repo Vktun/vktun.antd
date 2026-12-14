@@ -91,13 +91,14 @@
                                     PreviewMinHeight="260">
                 <controls:ComponentDemo.PreviewContent>
                     <StackPanel>
-                        <antd:Form Layout="Vertical"
-                                   Model="{Binding FormModel}">
+                        <antd:Form Layout="Vertical">
                             <antd:FormItem Label="应用名称"
+                                           FieldName="name"
+                                           Help="请输入应用名称（必填）"
                                            Required="True">
                                 <antd:Input Text="Antd WPF" />
                             </antd:FormItem>
-                            <antd:FormItem Label="部署环境">
+                            <antd:FormItem Label="部署环境" FieldName="environment" Required="True">
                                 <antd:ComboBox SelectedIndex="0">
                                     <ComboBoxItem Content="Production" />
                                     <ComboBoxItem Content="Staging" />

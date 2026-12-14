@@ -303,6 +303,17 @@ dotnet add package Vktun.Antd.Wpf
 <antd:Tag Color="Warning">Warning</antd:Tag>
 ```
 
+WPF FormItem 支持独立 Rules 集合、Required、FieldName 与 Value。旧 Name 字段仍可用于 Model 查找；显式 Value（含 null）优先于 Model，其次读取直接子编辑器。SubmitForm() 仅在全部字段有效时触发 FormSubmit，失败触发 FormSubmitFailed；ResetValidation() 仅清除校验反馈。Required 现在真正参与校验，不再只是标签星号。
+
+```xml
+<antd:Form Layout="Vertical">
+  <antd:FormItem FieldName="name" Label="应用名称"
+                 Required="True" Help="请输入应用名称">
+    <antd:Input Text="{Binding AppName, UpdateSourceTrigger=PropertyChanged}" />
+  </antd:FormItem>
+</antd:Form>
+```
+
 ### 4. 运行时切换主题
 
 ```csharp
