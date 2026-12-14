@@ -31,7 +31,7 @@ vktun.antd/
 ## Architectural Layers
 
 ### 1. Core Layer (Vktun.Antd.Core)
-**Purpose:** Platform-agnostic token system and color algorithms
+**Purpose:** Platform-agnostic tokens, color algorithms and shared pure behavior
 
 **Key Classes:**
 - AntdSeedToken: Immutable seed values (colors, sizes, spacing)
@@ -39,6 +39,7 @@ vktun.antd/
 - AntdTokenSet: Complete resolved tokens with computed colors/sizes
 - AntdColor: RGB color with parsing utilities
 - AntdColorMath: Color blending, opacity operations
+- AntdValidation: Shared synchronous required/length/pattern validation
 - AntdResourceKeys: String constants for resource lookup
 - AntdEnums: Shared enumerations (ButtonType, Status, ControlSize, etc.)
 - AntdThemeMode: Enum (Light, Dark, Compact)
@@ -103,7 +104,7 @@ Controls use {DynamicResource Antd.Brush.Primary}
 ## Cross-Platform Design Principles
 
 1. **Shared Core, Independent UI**
-   - Core has token definitions, enums
+   - Core has token definitions, enums and framework-neutral behavior
    - WPF and Avalonia do NOT reference each other
    - Independent implementations per platform
 
@@ -155,9 +156,9 @@ Status: Active development—WPF implementation is the reference; the Avalonia p
 
 ## Component Coverage
 
-~49 controls per platform (WPF is the reference implementation; the Avalonia package provides the subset listed in the README):
+Component families (see README and the Catalog for actual platform coverage):
 - Generic: Button, FloatButton, Typography
-- Layout: Divider, Row/Col (WPF), Space, Flex, Layout
+- Layout: Divider, Row/Col, Space, Flex, Layout
 - Navigation: Breadcrumb, Dropdown, Menu, Pagination, Steps, Tabs
 - Data Input: Checkbox, Input, PasswordInput, ComboBox, Form, etc.
 - Data Display: Avatar, Badge, Card, Collapse, Table, Tag, Timeline, etc.
@@ -179,5 +180,9 @@ Architecture: Layered (Core → WPF/Avalonia)
 Core Dependencies: None
 Styling: Resource-driven, dynamic
 Theme Modes: Light, Dark, Compact
-Controls: 60+ per platform
+Controls: see README and Catalog; coverage and API parity are tracked separately
 Distribution: 3 NuGet packages
+
+## Platform API convergence
+
+See [API convergence audit](docs/architecture/api-convergence.md) for the baseline and compatibility gates. Shared algorithms belong in Core, while dependency/styled properties, layout passes, event routing, templates, focus and clipboard remain in their respective UI packages.

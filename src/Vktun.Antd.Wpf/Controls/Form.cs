@@ -43,13 +43,7 @@ public class RequiredRule : FormRule
     /// <summary>
     /// Validates that the value is not null or empty.
     /// </summary>
-    public override bool Validate(object? value)
-    {
-        if (value == null) return false;
-        if (value is string str) return !string.IsNullOrWhiteSpace(str);
-        if (value is ICollection col) return col.Count > 0;
-        return true;
-    }
+    public override bool Validate(object? value) => AntdValidation.IsRequiredValuePresent(value);
 }
 
 /// <summary>
@@ -92,14 +86,7 @@ public class LengthRule : FormRule
     /// <summary>
     /// Validates the string length.
     /// </summary>
-    public override bool Validate(object? value)
-    {
-        if (value is string str)
-        {
-            return str.Length >= Min && str.Length <= Max;
-        }
-        return true;
-    }
+    public override bool Validate(object? value) => AntdValidation.IsLengthValid(value, Min, Max);
 }
 
 /// <summary>
@@ -126,14 +113,7 @@ public class PatternRule : FormRule
     /// <summary>
     /// Validates against the pattern.
     /// </summary>
-    public override bool Validate(object? value)
-    {
-        if (value is string str && !string.IsNullOrEmpty(Pattern))
-        {
-            return System.Text.RegularExpressions.Regex.IsMatch(str, Pattern);
-        }
-        return true;
-    }
+    public override bool Validate(object? value) => AntdValidation.IsPatternValid(value, Pattern);
 }
 
 /// <summary>

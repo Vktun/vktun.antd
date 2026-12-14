@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Text.RegularExpressions;
 using Avalonia;
 
 namespace Vktun.Antd.Avalonia;
@@ -26,13 +24,7 @@ public abstract class FormRule : AvaloniaObject
 public class RequiredRule : FormRule
 {
     /// <inheritdoc/>
-    public override bool Validate(object? value) => value switch
-    {
-        null => false,
-        string text => !string.IsNullOrWhiteSpace(text),
-        ICollection collection => collection.Count > 0,
-        _ => true,
-    };
+    public override bool Validate(object? value) => AntdValidation.IsRequiredValuePresent(value);
 }
 
 /// <summary>Checks the inclusive length range of a string.</summary>
@@ -53,8 +45,7 @@ public class LengthRule : FormRule
     public int Max { get => GetValue(MaxProperty); set => SetValue(MaxProperty, value); }
 
     /// <inheritdoc/>
-    public override bool Validate(object? value) =>
-        value is not string text || (text.Length >= Min && text.Length <= Max);
+    public override bool Validate(object? value) => AntdValidation.IsLengthValid(value, Min, Max);
 }
 
 /// <summary>Matches string values against a regular expression with a bounded execution time.</summary>
@@ -68,15 +59,5 @@ public class PatternRule : FormRule
     public string Pattern { get => GetValue(PatternProperty); set => SetValue(PatternProperty, value); }
 
     /// <inheritdoc/>
-    public override bool Validate(object? value)
-    {
-        if (value is not string text || string.IsNullOrEmpty(Pattern))
-            return true;
-        try
-        {
-            return Regex.IsMatch(text, Pattern, RegexOptions.None, TimeSpan.FromMilliseconds(250));
-        }
-        catch (ArgumentException) { return false; }
-        catch (RegexMatchTimeoutException) { return false; }
-    }
+    public override bool Validate(object? value) => AntdValidation.IsPatternValid(value, Pattern);
 }

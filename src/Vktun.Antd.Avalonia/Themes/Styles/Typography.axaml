@@ -31,22 +31,41 @@
       </ControlTemplate>
     </Setter>
   </Style>
-  <Style Selector="antd|Typography[Type=Primary], :is(antd|TypographyBase)[Type=Primary]">
+  <Style Selector="antd|Typography[Type=Primary]">
     <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Primary}" />
   </Style>
-  <Style Selector="antd|Typography[Type=Secondary], :is(antd|TypographyBase)[Type=Secondary]">
+  <Style Selector=":is(antd|TypographyBase)[Type=Primary]">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Primary}" />
+  </Style>
+  <Style Selector="antd|Typography[Type=Secondary]">
     <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.TextSecondary}" />
   </Style>
-  <Style Selector="antd|Typography[Type=Success], :is(antd|TypographyBase)[Type=Success]">
+  <Style Selector=":is(antd|TypographyBase)[Type=Secondary]">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.TextSecondary}" />
+  </Style>
+  <Style Selector="antd|Typography[Type=Success]">
     <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Success}" />
   </Style>
-  <Style Selector="antd|Typography[Type=Warning], :is(antd|TypographyBase)[Type=Warning]">
+  <Style Selector=":is(antd|TypographyBase)[Type=Success]">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Success}" />
+  </Style>
+  <Style Selector="antd|Typography[Type=Warning]">
     <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Warning}" />
   </Style>
-  <Style Selector="antd|Typography[Type=Error], :is(antd|TypographyBase)[Type=Error]">
+  <Style Selector=":is(antd|TypographyBase)[Type=Warning]">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Warning}" />
+  </Style>
+  <Style Selector="antd|Typography[Type=Error]">
     <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Error}" />
   </Style>
-  <Style Selector="antd|Typography:disabled, :is(antd|TypographyBase):disabled">
+  <Style Selector=":is(antd|TypographyBase)[Type=Error]">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+  <Style Selector="antd|Typography:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.TextTertiary}" />
+    <Setter Property="Opacity" Value="0.65" />
+  </Style>
+  <Style Selector=":is(antd|TypographyBase):disabled">
     <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.TextTertiary}" />
     <Setter Property="Opacity" Value="0.65" />
   </Style>

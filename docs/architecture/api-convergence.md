@@ -1,0 +1,31 @@
+# WPF / Avalonia API convergence — phase 2 baseline
+
+Scope: PR #15 branch at 6f4977f (Typography feature), compared with WPF on that branch. The WPF Select PR #9 is separate and not on this baseline. Presence of a class or a successful CI build is not proof of full interaction parity.
+
+## Known differences and migration policy
+
+| Family | Current difference | Priority / decision |
+| --- | --- | --- |
+| Row / Col | Both expose spans and offsets; WPF uses different breakpoint fallback, offset sentinel and per-line gap calculation. Avalonia supports RowGutter and inherited mobile-first overrides. | P0: agree on shared numeric layout policy; keep legacy behavior or provide opt-in mode before changing existing WPF layouts. |
+| Form / FormItem | WPF ItemsControl, Name-based dictionary lookup, routed submit; Avalonia StackPanel, FieldName, explicit Value/editor fallback and failure event. WPF Rules default metadata shares a mutable list. | P0: fix per-instance rule collection and required behavior with tests; keep platform container bases and Name semantics. |
+| FormRule | Required and length semantics duplicated; WPF pattern exceptions differ from Avalonia. | P0: shared AntdValidation in Core. Regex errors/timeouts now fail validation instead of propagating from WPF. |
+| Checkbox / CheckboxGroup | WPF exposes Indeterminate and CheckboxOption; Avalonia uses Status and native three-state, plus collection notifications and generated containers. | P1: align behavior and aliases; test generated containers and disabled items. |
+| Radio / RadioGroup | AntdRadioButtonStyle defined separately in platform namespaces; group events differ. | P1: avoid deleting/moving existing public enums in a compatible release. Introduce shared policy without breaking XAML or binary clients. |
+| DatePicker / RangePicker | WPF uses DateTime? Value and one popup; Avalonia DatePicker inherits native DateTimeOffset? SelectedDate; RangePicker has DateTime? endpoints and native calendar flyouts. | P1: document date semantics and bridge deliberately. Do not silently change property types. |
+| Select | Avalonia independent picker on PR #15; WPF advanced picker on separate PR #9. Object equality, disabled-member mapping, mutable collection behavior, keyboard and virtualized lists differ. | P0 after integration: compare actual merged contracts; no claims of parity yet. |
+| Popover / Tooltip / Dropdown | WPF Popover inherits Tooltip; Avalonia uses ContentControl + Flyout. Trigger modes common; arrow, overlay styles and events differ. | P1: keep native popup lifecycle per platform; share only platform-neutral state or configuration if useful. |
+| Typography | WPF three controls; Avalonia shared TypographyBase plus legacy TextBlock Typography. Heading scale aligned, copy/ellipsis contracts differ. | P0: template rendering and clipboard tests; retain legacy class. |
+| Remaining Catalog adaptations | LayoutHeader/Sider/Content/Footer and other child components remain partially adapted. | P2: actual coverage audit, not count-based parity. |
+
+## Verification gates
+
+1. Core unit tests for framework-neutral algorithms, including edge cases.
+2. Platform property and binding tests for public contracts.
+3. Headless Avalonia template/interaction tests and WPF STA tests for rendered behavior.
+4. Manual desktop check of keyboard navigation, popup placement, focus, clipboard and light/dark switching.
+5. Compare against integration/desktop-v2-preview and other open PRs before merge. Do not merge feature branches solely because their individual CI passes.
+6. NuGet API/packaging compatibility check before release.
+
+## First change
+
+AntdValidation centralizes Required, Length and Pattern without moving or deleting platform-specific FormRule classes. The WPF PatternRule now treats malformed patterns and regex timeout as failed validation. Required continues to accept false and zero; length/pattern are optional rules, not implicit required checks. Existing platform-specific property validation and FormItem layout behavior remain unchanged.
