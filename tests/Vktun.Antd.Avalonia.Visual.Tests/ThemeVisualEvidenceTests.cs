@@ -58,22 +58,37 @@ public sealed class ThemeVisualEvidenceTests
                     select.Template.Should().NotBeNull();
                     button.Bounds.Width.Should().BeGreaterThan(0);
                     input.Bounds.Height.Should().BeGreaterThan(0);
-                    using var bitmap = new RenderTargetBitmap(new PixelSize(640, 360), new Vector(96, 96));
+                    foreach (var control in new Control[] { input, select, button })
+                    {
+                        var origin = control.TranslatePoint(new Point(0, 0), root);
+                        origin.Should().NotBeNull();
+                        origin!.Value.X.Should().BeGreaterThanOrEqualTo(-0.5);
+                        origin.Value.Y.Should().BeGreaterThanOrEqualTo(-0.5);
+                        (origin.Value.X + control.Bounds.Width).Should().BeLessThanOrEqualTo(640.5);
+                        (origin.Value.Y + control.Bounds.Height).Should().BeLessThanOrEqualTo(360.5);
+                    }
+                    foreach (var scale in new[] { 100, 125, 150, 200 })
+                    {
+                    var pixelWidth = 640 * scale / 100;
+                    var pixelHeight = 360 * scale / 100;
+                    var dpi = 96d * scale / 100;
+                    using var bitmap = new RenderTargetBitmap(new PixelSize(pixelWidth, pixelHeight), new Vector(dpi, dpi));
                     bitmap.Render(root);
-                    var path = Path.Combine(directory, name + ".png");
+                    var path = Path.Combine(directory, name + "-" + scale + "pct.png");
                     bitmap.Save(path);
                     using var decoded = SkiaSharp.SKBitmap.Decode(path);
                     decoded.Should().NotBeNull();
-                    decoded.Width.Should().Be(640);
-                    decoded.Height.Should().Be(360);
-                    foreach (var (x, y) in new[] { (0, 0), (639, 0), (0, 359), (639, 359) })
+                    decoded.Width.Should().Be(pixelWidth);
+                    decoded.Height.Should().Be(pixelHeight);
+                    foreach (var (x, y) in new[] { (0, 0), (pixelWidth - 1, 0), (0, pixelHeight - 1), (pixelWidth - 1, pixelHeight - 1) })
                         decoded.GetPixel(x, y).Alpha.Should().Be(255, "the canvas must be opaque at every corner");
                     new FileInfo(path).Length.Should().BeGreaterThan(1000);
                     hashes.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path))));
+                    }
                 }
                 finally { window.Close(); }
             }
-            hashes.Should().HaveCount(4, "each distinct theme should produce distinct rendered output");
+            hashes.Should().HaveCount(16, "each theme and output DPI should produce distinct rendered output");
         }
         finally { if (temporary) Directory.Delete(directory, recursive: true); }
     });

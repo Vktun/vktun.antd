@@ -19,3 +19,7 @@ Static source audit of WPF and shared Core tokens. No rendered screenshots, DPI 
 - Validate 100/125/150/200% DPI, multi-monitor maximization, taskbar edges, native system menu, keyboard accessibility, high contrast, and Windows 11 snap layouts (custom caption buttons may not expose native snap flyout).
 - Verify runtime screenshots in Light/Dark/Compact; do not treat CI alone as visual acceptance.
 - Define Enterprise, Industrial Dark, Modern Fluent and Minimal profiles only after the independent density system lands. No new theme palettes claimed by this change.
+
+## DPI validation follow-up
+
+The sample applications declare PerMonitorV2 explicitly in their Windows executable manifests. Consuming applications must configure their own manifest; the libraries do not change process DPI awareness. The CI visual matrix tests output DPI at 96, 120, 144 and 192 with the same DIP layout, and WPF checks maximize/restore state. Native per-monitor scaling, popup placement and taskbar edges remain manual acceptance tasks.

@@ -66,7 +66,16 @@ public sealed class ThemeVisualEvidenceTests
                         select.Template.Should().NotBeNull();
                         button.ActualWidth.Should().BeGreaterThan(0);
                         input.ActualHeight.Should().BeGreaterThan(0);
-                        var bitmap = new RenderTargetBitmap(640, 360, 96, 96, PixelFormats.Pbgra32);
+                        // Verify the main action and inputs are inside the logical canvas.
+                        foreach (var control in new FrameworkElement[] { input, select, button })
+                        {
+                            var bounds = control.TransformToAncestor(root).TransformBounds(new Rect(control.RenderSize));
+                            bounds.Left.Should().BeGreaterThanOrEqualTo(-0.5);
+                            bounds.Top.Should().BeGreaterThanOrEqualTo(-0.5);
+                            bounds.Right.Should().BeLessThanOrEqualTo(640.5);
+                            bounds.Bottom.Should().BeLessThanOrEqualTo(360.5);
+                        }
+                        // DIP layout remains fixed; vary output pixel density, not the native monitor DPI.
                         // Capture local coordinates rather than the element's window offset.
                         var drawing = new DrawingVisual();
                         using (var dc = drawing.RenderOpen())
@@ -79,8 +88,16 @@ public sealed class ThemeVisualEvidenceTests
                             };
                             dc.DrawRectangle(brush, null, new Rect(0, 0, 640, 360));
                         }
+                        foreach (var scale in new[] { 100, 125, 150, 200 })
+                        {
+                        var pixelWidth = 640 * scale / 100;
+                        var pixelHeight = 360 * scale / 100;
+                        var dpi = 96d * scale / 100;
+                        var bitmap = new RenderTargetBitmap(pixelWidth, pixelHeight, dpi, dpi, PixelFormats.Pbgra32);
                         bitmap.Render(drawing);
-                        foreach (var (x, y) in new[] { (0, 0), (639, 0), (0, 359), (639, 359) })
+                        bitmap.PixelWidth.Should().Be(pixelWidth);
+                        bitmap.PixelHeight.Should().Be(pixelHeight);
+                        foreach (var (x, y) in new[] { (0, 0), (pixelWidth - 1, 0), (0, pixelHeight - 1), (pixelWidth - 1, pixelHeight - 1) })
                         {
                             var pixel = new byte[4];
                             bitmap.CopyPixels(new Int32Rect(x, y, 1, 1), pixel, 4, 0);
@@ -88,14 +105,15 @@ public sealed class ThemeVisualEvidenceTests
                         }
                         var encoder = new PngBitmapEncoder();
                         encoder.Frames.Add(BitmapFrame.Create(bitmap));
-                        var path = System.IO.Path.Combine(directory, name + ".png");
+                        var path = System.IO.Path.Combine(directory, name + "-" + scale + "pct.png");
                         using (var stream = System.IO.File.Create(path)) encoder.Save(stream);
                         new System.IO.FileInfo(path).Length.Should().BeGreaterThan(1000);
                         hashes.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.IO.File.ReadAllBytes(path))));
+                        }
                     }
                     finally { window.Close(); }
                 }
-                hashes.Should().HaveCount(4);
+                hashes.Should().HaveCount(16);
             }
             finally { if (temporary) System.IO.Directory.Delete(directory, recursive: true); }
         });

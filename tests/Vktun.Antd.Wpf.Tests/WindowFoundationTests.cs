@@ -62,4 +62,34 @@ public sealed class WindowFoundationTests
             finally { window.Close(); }
         });
     }
+    [TestMethod]
+    public void AntdWindow_MaximizeRestoreKeepsCaptionAndContentAvailable()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var body = new System.Windows.Controls.Border { MinHeight = 40 };
+            var window = new AntdWindow { Width = 640, Height = 420, Title = "DPI acceptance", Content = body };
+            try
+            {
+                window.Show();
+                window.ApplyTemplate();
+                WpfTestHost.Pump();
+                window.UseLayoutRounding.Should().BeTrue();
+                window.SnapsToDevicePixels.Should().BeTrue();
+                window.WindowState = WindowState.Maximized;
+                WpfTestHost.Pump();
+                var caption = window.Template.FindName("PART_MaximizeRestore", window)
+                    .Should().BeOfType<System.Windows.Controls.Button>().Subject;
+                caption.Command.Should().Be(SystemCommands.RestoreWindowCommand);
+                SystemCommands.RestoreWindowCommand.CanExecute(null, window).Should().BeTrue();
+                body.ActualWidth.Should().BeGreaterThan(0);
+                window.WindowState = WindowState.Normal;
+                WpfTestHost.Pump();
+                caption.Command.Should().Be(SystemCommands.MaximizeWindowCommand);
+                body.ActualHeight.Should().BeGreaterThan(0);
+            }
+            finally { window.Close(); }
+        });
+    }
 }

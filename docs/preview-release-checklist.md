@@ -32,6 +32,10 @@ Solid Button foreground resources now select white when it meets 4.5:1 contrast,
 
 Run [49234893986](https://github.com/Vktun/vktun.antd/actions/runs/49234893986) produced all 12 profile PNGs across Windows and Linux. Skia process isolation, opaque canvas checks and Core contrast tests passed. One older WPF template assertion expected fixed white error text and failed after the intentional contrast change; it now checks BrushOnError instead. Windows screenshots showed that the WPF Select clear action was outside its border and Avalonia form fields were more tightly spaced. The next changes unify the WPF Select surface, use token-driven Avalonia Form spacing, reduce nested Select padding and explicitly align the sample buttons to stretch. These changes require fresh CI and visual inspection. The screenshot evidence does not establish full visual parity.
 
+## DPI evidence and sample startup
+
+Both Windows sample executables explicitly request PerMonitorV2 DPI awareness with older Windows fallback via their application manifests; the control libraries do not change host process DPI awareness. The render matrix captures four profiles at 96/120/144/192 DPI (100/125/150/200 percent) with a fixed 640x360 DIP canvas, 16 PNGs per renderer/OS. Tests check logical control bounds, output pixel dimensions and opaque corners. WPF also tests maximize/restore caption commands. These are offscreen raster-density and native window-state checks, not actual monitor transitions or proof of text/popup/accessibility correctness at all scales. Manually verify on a real multi-monitor Windows desktop before release.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.
