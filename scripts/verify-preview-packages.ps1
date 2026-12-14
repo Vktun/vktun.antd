@@ -11,6 +11,9 @@ if ($version -notmatch '^\d+\.\d+\.\d+-[0-9A-Za-z.-]+$') {
 }
 $packageDir = Join-Path $root 'artifacts/preview-packages'
 New-Item -ItemType Directory -Force -Path $packageDir | Out-Null
+$verificationPath = Join-Path $packageDir 'verification.json'
+# A failed rerun must never retain an earlier successful manifest.
+if (Test-Path $verificationPath) { Remove-Item -LiteralPath $verificationPath -Force }
 $ids = @('Vktun.Antd.Core', 'Vktun.Antd.Wpf', 'Vktun.Antd.Avalonia')
 
 function Invoke-DotNet {
@@ -46,8 +49,8 @@ foreach ($id in $ids) {
         $nuspec = $archive.Entries | Where-Object { $_.FullName -eq "$id.nuspec" } | Select-Object -First 1
         if (!$nuspec) { throw "$id missing nuspec" }
         $reader = [System.IO.StreamReader]::new($nuspec.Open())
-        try { [xml]$manifest = $reader.ReadToEnd() } finally { $reader.Dispose() }
-        $metadata = $manifest.SelectSingleNode("/*[local-name()='package']/*[local-name()='metadata']")
+        try { [xml]$nuspecXml = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        $metadata = $nuspecXml.SelectSingleNode("/*[local-name()='package']/*[local-name()='metadata']")
         if ($metadata.SelectSingleNode("*[local-name()='id']").InnerText -ne $id -or
             $metadata.SelectSingleNode("*[local-name()='version']").InnerText -ne $version) {
             throw "$id metadata mismatch"
@@ -214,9 +217,11 @@ public partial class AvaloniaPackageView : Avalonia.Controls.UserControl
     try { Remove-Item -LiteralPath $smoke -Recurse -Force -ErrorAction Stop }
     catch { Write-Warning "Could not remove temporary consumer directory: $smoke ($($_.Exception.Message))" }
 }
-$manifest = [ordered]@{
+$sourceCommit = (& git -C $root rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0 -or $sourceCommit -notmatch '^[0-9a-f]{40}$') { throw 'Cannot resolve verified source commit' }
+$verification = [ordered]@{
     version = $version
-    sourceCommit = (& git -C $root rev-parse HEAD).Trim()
+    sourceCommit = $sourceCommit
     verifiedUtc = [DateTime]::UtcNow.ToString('o')
     files = @(foreach ($id in $ids) {
         foreach ($extension in @('nupkg', 'snupkg')) {
@@ -226,5 +231,6 @@ $manifest = [ordered]@{
         }
     })
 }
-$manifest | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $packageDir 'verification.json') -Encoding utf8
+$verification | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $verificationPath -Encoding utf8
+& (Join-Path $PSScriptRoot 'verify-package-manifest.ps1') -PackageDirectory $packageDir -Version $version -SourceCommit $sourceCommit
 Write-Host "Preview packages and isolated consumer build verified: $packageDir"

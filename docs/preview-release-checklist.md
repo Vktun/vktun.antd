@@ -18,6 +18,8 @@ Commit `52605843f68fdd21e55f33f3c4eafbd5b9cb41ba`, [run 49223750042](https://git
 
 Commit `9b960bf867f23e70540d61341d6a2ff59401d325`, [run 49225006263](https://github.com/Vktun/vktun.antd/actions/runs/49225006263): Windows and Linux regression jobs passed; all three packages passed target framework and dependency validation, and WPF markup consumer compiled. Avalonia markup consumer failed CS1001 because its generated name source had no namespace. The subsequent commit fixes the smoke project class namespace; the API comparison was skipped by the failing package gate and remains unverified.
 
+Commit `90d9ba230d4e03dcdb4efddab9b1119ff6ae8a03`, [run 49225452160](https://github.com/Vktun/vktun.antd/actions/runs/49225452160): Windows 276/276 with zero build warnings/errors; Linux 190/190. All three package framework/dependency checks and both isolated C#/markup consumers passed. The final manifest generation failed because a previously XML-constrained PowerShell variable was reused for the JSON ordered dictionary. The next commit separates these variables, rejects stale manifests and verifies the persisted manifest against the six expected package files and checkout SHA before API comparison. API validation was skipped and remains pending.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.

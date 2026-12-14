@@ -10,6 +10,9 @@ $reports = Join-Path $root 'artifacts/api-compat'
 New-Item -ItemType Directory -Force -Path $reports | Out-Null
 [xml]$props = Get-Content (Join-Path $root 'Directory.Build.props') -Raw
 $version = [string]$props.Project.PropertyGroup.Version
+$sourceCommit = (& git -C $root rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve source commit' }
+& (Join-Path $PSScriptRoot 'verify-package-manifest.ps1') -PackageDirectory $preview -Version $version -SourceCommit $sourceCommit
 $temp = Join-Path ([IO.Path]::GetTempPath()) ("antd-api-" + [guid]::NewGuid().ToString('N'))
 $baseline = Join-Path $temp 'baseline'
 $baselinePackages = Join-Path $temp 'packages'
