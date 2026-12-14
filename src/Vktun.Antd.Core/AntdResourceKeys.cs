@@ -66,6 +66,26 @@ public static class AntdResourceKeys
     public const string BrushTagDefaultBackground = "Antd.Brush.TagDefaultBackground";
     public const string BrushTagDefaultForeground = "Antd.Brush.TagDefaultForeground";
     public const string BrushBadgeBackground = "Antd.Brush.BadgeBackground";
+    /// <summary>Contrasting text on the Primary solid button background.</summary>
+    public const string BrushOnPrimary = "Antd.Brush.OnPrimary";
+    /// <summary>Contrasting text on the PrimaryHover solid button background.</summary>
+    public const string BrushOnPrimaryHover = "Antd.Brush.OnPrimaryHover";
+    /// <summary>Contrasting text on the PrimaryActive solid button background.</summary>
+    public const string BrushOnPrimaryActive = "Antd.Brush.OnPrimaryActive";
+    /// <summary>Contrasting text on the Success solid button background.</summary>
+    public const string BrushOnSuccess = "Antd.Brush.OnSuccess";
+    /// <summary>Contrasting text on the SuccessHover solid button background.</summary>
+    public const string BrushOnSuccessHover = "Antd.Brush.OnSuccessHover";
+    /// <summary>Contrasting text on the Warning solid button background.</summary>
+    public const string BrushOnWarning = "Antd.Brush.OnWarning";
+    /// <summary>Contrasting text on the WarningHover solid button background.</summary>
+    public const string BrushOnWarningHover = "Antd.Brush.OnWarningHover";
+    /// <summary>Contrasting text on the Error solid button background.</summary>
+    public const string BrushOnError = "Antd.Brush.OnError";
+    /// <summary>Contrasting text on the ErrorHover solid button background.</summary>
+    public const string BrushOnErrorHover = "Antd.Brush.OnErrorHover";
+    /// <summary>Contrasting text on the ErrorActive solid button background.</summary>
+    public const string BrushOnErrorActive = "Antd.Brush.OnErrorActive";
     public const string BrushWhite = "Antd.Brush.White";
     public const string BrushTransparent = "Antd.Brush.Transparent";
     public const string FontSizeBase = "Antd.FontSize.Base";

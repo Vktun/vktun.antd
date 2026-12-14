@@ -43,16 +43,18 @@
 
   <Style Selector="antd|Button[Type=Primary]">
     <Setter Property="Background" Value="{DynamicResource Antd.Brush.Primary}" />
-    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.OnPrimary}" />
     <Setter Property="BorderThickness" Value="0" />
   </Style>
 
   <Style Selector="antd|Button[Type=Primary]:pointerover">
     <Setter Property="Background" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.OnPrimaryHover}" />
   </Style>
 
   <Style Selector="antd|Button[Type=Primary]:pressed">
     <Setter Property="Background" Value="{DynamicResource Antd.Brush.PrimaryActive}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.OnPrimaryActive}" />
   </Style>
 
   <Style Selector="antd|Button[Type=Dashed]">
@@ -111,10 +113,58 @@
     <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Error}" />
   </Style>
 
-  <Style Selector="antd|Button[Status=Success][Type=Primary],
-                     antd|Button[Status=Warning][Type=Primary],
-                     antd|Button[Status=Error][Type=Primary]">
-    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
+  <Style Selector="antd|Button[Status=Success][Type=Primary]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Success}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Success}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.OnSuccess}" />
+  </Style>
+
+  <Style Selector="antd|Button[Status=Success][Type=Primary]:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.SuccessHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.SuccessHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.OnSuccessHover}" />
+  </Style>
+
+  <Style Selector="antd|Button[Status=Success][Type=Primary]:pressed">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.SuccessHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.SuccessHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.OnSuccessHover}" />
+  </Style>
+
+  <Style Selector="antd|Button[Status=Warning][Type=Primary]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Warning}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Warning}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.OnWarning}" />
+  </Style>
+
+  <Style Selector="antd|Button[Status=Warning][Type=Primary]:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.WarningHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.WarningHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.OnWarningHover}" />
+  </Style>
+
+  <Style Selector="antd|Button[Status=Warning][Type=Primary]:pressed">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.WarningHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.WarningHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.OnWarningHover}" />
+  </Style>
+
+  <Style Selector="antd|Button[Status=Error][Type=Primary]">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.Error}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Error}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.OnError}" />
+  </Style>
+
+  <Style Selector="antd|Button[Status=Error][Type=Primary]:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.ErrorHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.ErrorHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.OnErrorHover}" />
+  </Style>
+
+  <Style Selector="antd|Button[Status=Error][Type=Primary]:pressed">
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.ErrorActive}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.ErrorActive}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.OnErrorActive}" />
   </Style>
 
   <!-- FloatButton -->
@@ -125,7 +175,7 @@
     <Setter Property="Padding" Value="0" />
     <Setter Property="CornerRadius" Value="24" />
     <Setter Property="Background" Value="{DynamicResource Antd.Brush.Primary}" />
-    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.White}" />
+    <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.OnPrimary}" />
     <Setter Property="BorderThickness" Value="0" />
   </Style>
 

@@ -35,6 +35,17 @@ internal static class AntdColorMath
         return (Math.Max(first, second) + 0.05d) / (Math.Min(first, second) + 0.05d);
     }
 
+    // Choose a readable solid foreground without changing the brand background.
+    // For a translucent custom seed, calculate contrast against its container.
+    internal static AntdColor ContrastingForeground(AntdColor background, AntdColor container)
+    {
+        var opaqueContainer = AntdColor.FromRgb(container.R, container.G, container.B);
+        var composite = Blend(opaqueContainer, AntdColor.FromRgb(background.R, background.G, background.B), background.A / 255d);
+        var black = AntdColor.FromRgb(0, 0, 0);
+        var white = AntdColor.FromRgb(255, 255, 255);
+        return ContrastRatio(white, composite) >= 4.5d ? white : black;
+    }
+
     // Preserve the brand hue as far as possible, blending toward the more
     // contrasting endpoint. Focus outlines are intentionally opaque.
     internal static AntdColor EnsureFocusContrast(AntdColor candidate, AntdColor surface, AntdColor layout)

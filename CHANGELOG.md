@@ -22,6 +22,8 @@ Desktop integration preview. No NuGet.org publication has been performed.
 
 - WPF and Avalonia overlay modals release the caller-owned content on completion, allowing an editor instance to be reused. Added repeated-modal and 10,000-option Avalonia regression coverage.
 
+- Solid Button foregrounds are derived from the actual semantic background instead of forcing white; the original brand colors and BrushWhite resource remain unchanged.
+
 ### Migration notes
 
 - Existing theme-mode API remains supported. Explicit density overrides legacy Compact mode.

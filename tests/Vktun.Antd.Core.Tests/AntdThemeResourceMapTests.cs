@@ -58,4 +58,35 @@ public sealed class AntdThemeResourceMapTests
             map[AntdResourceKeys.ShadowPopup].Value.Should().Be(AntdShadows.Get(mode, AntdShadowLevel.Popup));
         }
     }
+    [TestMethod]
+    public void SolidButtonForegrounds_MeetContrastTargetAcrossProfilesAndStates()
+    {
+        foreach (var profile in new[] { AntdDesktopThemes.Enterprise, AntdDesktopThemes.IndustrialDark,
+            AntdDesktopThemes.ModernFluent, AntdDesktopThemes.Minimal,
+            AntdDesktopThemes.Enterprise with { Seed = AntdSeedToken.Default with { PrimaryColor = AntdColor.Parse("#FFFF00") } } })
+        {
+            var configuration = profile.Resolve();
+            var resources = AntdThemeResourceMap.Create(configuration.Mode, configuration.Seed)
+                .ToDictionary(entry => entry.Key);
+            foreach (var (background, foreground) in new[]
+            {
+                (AntdResourceKeys.BrushPrimary, AntdResourceKeys.BrushOnPrimary),
+                (AntdResourceKeys.BrushPrimaryHover, AntdResourceKeys.BrushOnPrimaryHover),
+                (AntdResourceKeys.BrushPrimaryActive, AntdResourceKeys.BrushOnPrimaryActive),
+                (AntdResourceKeys.BrushSuccess, AntdResourceKeys.BrushOnSuccess),
+                (AntdResourceKeys.BrushSuccessHover, AntdResourceKeys.BrushOnSuccessHover),
+                (AntdResourceKeys.BrushWarning, AntdResourceKeys.BrushOnWarning),
+                (AntdResourceKeys.BrushWarningHover, AntdResourceKeys.BrushOnWarningHover),
+                (AntdResourceKeys.BrushError, AntdResourceKeys.BrushOnError),
+                (AntdResourceKeys.BrushErrorHover, AntdResourceKeys.BrushOnErrorHover),
+                (AntdResourceKeys.BrushErrorActive, AntdResourceKeys.BrushOnErrorActive),
+            })
+            {
+                var bg = (AntdColor)resources[background].Value;
+                var fg = (AntdColor)resources[foreground].Value;
+                AntdColorMath.ContrastRatio(bg, fg).Should().BeGreaterThanOrEqualTo(4.5d,
+                    "solid button text must contrast with {0}", background);
+            }
+        }
+    }
 }

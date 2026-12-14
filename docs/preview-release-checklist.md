@@ -28,6 +28,8 @@ The new theme render tests use actual WPF RenderTargetBitmap and Avalonia Skia R
 
 Run 49231534989 generated four WPF PNGs and passed all 87 WPF tests. The Avalonia visual case failed in both OS jobs because the process reused HeadlessGlyphRunStub with Skia. The visual test now lives in an independent Skia-only test project; the fast input project no longer references Skia. Both frameworks also verify opaque canvas corners and use local capture coordinates. The new captures require a successful run and human review.
 
+Solid Button foreground resources now select white when it meets 4.5:1 contrast, otherwise black against the resolved background. The ten derived foreground keys cover primary and semantic button states. Existing brand colors and BrushWhite are unchanged. Core tests check the four profiles and a high-luminance custom seed. This is a scoped contrast check, not accessibility certification; native template hover/focus, disabled states, other components, and transparent custom backgrounds require visual review.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.
