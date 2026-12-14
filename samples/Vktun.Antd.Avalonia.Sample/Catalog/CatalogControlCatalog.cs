@@ -143,7 +143,7 @@ public static class CatalogControlCatalog
             Compatible("data-entry", "Input", "Input", "Avalonia 同名控件，保留 Prefix、Suffix、Status、Size、Variant。", InputPreview),
             Compatible("data-entry", "PasswordInput", "PasswordInput", "Avalonia 同名控件，沿用 Input 语义。", PasswordInputPreview),
             Compatible("data-entry", "ComboBox", "ComboBox", "Avalonia 同名控件，保留 Variant、Status、Size。", ComboBoxPreview),
-            Compatible("data-entry", "Select", "Select", "WPF Select 在 Avalonia 侧映射为 ComboBox。", SelectPreview),
+            Compatible("data-entry", "Select", "Select", "正式选择器：搜索、单选、多选、清除、禁用选项与表单集成。", SelectPreview),
             Compatible("data-entry", "Form", "Form", "支持 Model、字段验证、提交与重置校验反馈。", FormPreview),
             Compatible("data-entry", "FormItem", "FormItem", "支持 Label、FieldName、Required、Help、Rules 与 ValidateStatus。", FormItemPreview),
             Compatible("data-entry", "Radio", "Radio", "Avalonia 同名控件，保留 Status。", RadioPreview),
@@ -1010,13 +1010,29 @@ public static class CatalogControlCatalog
         };
     }
 
+    private sealed record SelectDemoOption(string Label, bool Disabled = false);
+
     private static Control SelectPreview()
     {
-        return new AntdComboBox
+        var options = new[]
         {
-            ItemsSource = new[] { "Select A", "Select B", "Select C" },
-            SelectedIndex = 1,
+            new SelectDemoOption("Beijing"), new SelectDemoOption("Shanghai"),
+            new SelectDemoOption("Shenzhen"), new SelectDemoOption("Archived", true),
         };
+        return Inline(
+            new Select
+            {
+                Width = 220, ItemsSource = options, SelectedItem = options[0],
+                DisplayMemberPath = nameof(SelectDemoOption.Label),
+                DisabledMemberPath = nameof(SelectDemoOption.Disabled),
+            },
+            new Select
+            {
+                Width = 260, IsMultiple = true, ItemsSource = options,
+                SelectedItems = new System.Collections.ObjectModel.ObservableCollection<SelectDemoOption> { options[0], options[1] },
+                DisplayMemberPath = nameof(SelectDemoOption.Label),
+                DisabledMemberPath = nameof(SelectDemoOption.Disabled),
+            });
     }
 
     private static Control CheckboxGroupPreview() => new CheckboxGroup

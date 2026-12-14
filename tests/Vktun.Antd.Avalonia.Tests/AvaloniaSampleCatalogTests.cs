@@ -163,6 +163,14 @@ public sealed class AvaloniaSampleCatalogTests
         item.PreviewFactory!.Invoke().Should().BeOfType<FormItem>();
     }
 
+    [TestMethod]
+    public void Catalog_SelectUsesActualAntdControl()
+    {
+        var entry = CatalogControlCatalog.Items.Single(item => item.Name == "Select");
+        entry.Status.Should().Be(CatalogSupportStatus.Compatible);
+        FindControlDescendants<Select>(entry.PreviewFactory!.Invoke()).Should().HaveCount(2);
+    }
+
     private static IEnumerable<T> FindControlDescendants<T>(Control root)
         where T : Control
     {

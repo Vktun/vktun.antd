@@ -140,6 +140,18 @@ xmlns:antd="clr-namespace:Vktun.Antd.Avalonia;assembly=Vktun.Antd.Avalonia"
 
 调用 `Validate()` 校验所有字段，`SubmitForm()` 根据结果触发 `FormSubmit` 或 `FormSubmitFailed`；`ResetValidation()` 仅重置反馈，不清空或还原业务数据。异步规则和数据快照恢复暂未提供。
 
+Select 提供独立的单选/多选、搜索、清除和禁用选项。用 `DisplayMemberPath` 指定显示属性，`DisabledMemberPath` 指定布尔禁用属性；关闭 `FilterLocally` 后由 ViewModel 根据 `SearchText` 更新 ItemsSource，已提交的选择不会被搜索结果替换。多选建议使用可写的 `ObservableCollection<T>` 或 `IList`；不可写集合会替换为新的 IList。当前选项使用对象相等性匹配，暂不提供 SelectedValuePath 或大数据虚拟化。
+
+```xml
+<antd:Select ItemsSource="{Binding Regions}"
+             DisplayMemberPath="Name"
+             DisabledMemberPath="Disabled"
+             IsMultiple="True"
+             SelectedItems="{Binding SelectedRegions}"
+             SearchText="{Binding RegionQuery}"
+             AllowClear="True" />
+```
+
 ### 4. 运行时切换主题
 
 使用 `AntdThemeManager` 切换 Light/Dark 或自定义 seed token。`Apply` 会同时把 `Application.RequestedThemeVariant` 同步为对应的明暗，让 FluentTheme 样式的原生控件（滚动条、下拉弹层、文本光标等）跟随同一套明暗切换（Compact 按浅色映射）：
@@ -261,14 +273,14 @@ Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空
 - 通用：`Button`、`IconButton`（已废弃）、`Typography`、`FloatButton`、`Tag`（13 个预设色走 Core token）。
 - 布局：`Divider`、`Grid`、`Space`、`Flex`、`Layout`、`Splitter`。
 - 导航：`Breadcrumb`、`Dropdown`（Flyout 弹出）+ `DropdownMenu`/`DropdownItem`、`Menu`（内联手风琴）+ `MenuItem`/`Submenu`、`Pagination`、`Steps` + `Step`、`Tabs` + `TabPane`。
-- 数据录入：`Checkbox` / `CheckboxGroup`、`Input`、`PasswordInput`、`InputNumber`、`ComboBox`、`DatePicker`、`Form` / `FormItem`、`Radio` / `RadioGroup`、`Slider`。
+- 数据录入：`Checkbox` / `CheckboxGroup`、`Input`、`PasswordInput`、`InputNumber`、`ComboBox`、`Select`、`DatePicker`、`Form` / `FormItem`、`Radio` / `RadioGroup`、`Slider`。
 - 数据展示：`Avatar`、`Badge`、`Card`、`Collapse` + `CollapsePanel`（手风琴）、`Descriptions`、`Empty`、`List`、`Tooltip`、`Table`、`Timeline` + `TimelineItem`、`Calendar`、`Segmented`、`Statistic`。
 - 反馈：`Alert`、`Drawer`（开合 + 四向放置）、`Message`、`Modal`、`Notification`、`Popconfirm`（确认气泡）、`Progress`、`Result`、`Skeleton`、`Spin`、`Watermark`（平铺水印）。
 
 Avalonia 版的行为说明：`Dropdown`/`Popconfirm` 基于 Avalonia `Flyout`（自动获得定位与点击外部关闭）；
 `Menu` 为内联手风琴模式（WPF 版的弹出式子菜单未移植）；`FloatButton` 通过 `OverlayHost` 浮动层钉边；
 主题切换会同步 `Application.RequestedThemeVariant`，让 FluentTheme 原生控件跟随明暗。
-尚未移植的 WPF 项：`Row`/`Col`、`Select`、`RangePicker`、`Popover`、`TypographyTitle/Text/Paragraph` 等。
+尚未移植的 WPF 项：`Row`/`Col`、`RangePicker`、`Popover`、`TypographyTitle/Text/Paragraph` 等。
 另外 Avalonia `Menu` 的配色属性为 `MenuTheme`（避免与 `TemplatedControl.Theme` 冲突）。
 
 ## 构建和测试

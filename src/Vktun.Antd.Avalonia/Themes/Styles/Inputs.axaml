@@ -231,4 +231,50 @@
     <Setter Property="Text" Value="×" />
     <Setter Property="Foreground" Value="{DynamicResource Antd.Brush.Error}" />
   </Style>
+  <!-- Select: independent committed values, trigger and removable selection tags. -->
+  <Style Selector="antd|Select">
+    <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Md}" />
+    <Setter Property="Background" Value="{DynamicResource Antd.Brush.BgContainer}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Antd.BorderRadius.Md}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="4">
+          <StackPanel Spacing="2">
+            <Grid ColumnDefinitions="*,Auto">
+              <antd:Button Name="PART_Toggle" Type="Text" Size="{TemplateBinding Size}"
+                           HorizontalContentAlignment="Left" />
+              <antd:Button Name="PART_Clear" Grid.Column="1" Type="Text" Size="Small"
+                           Content="×" ToolTip.Tip="Clear selection" IsVisible="False" />
+            </Grid>
+            <WrapPanel Name="PART_Tags" IsVisible="False" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="antd|Select:focus-within">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.PrimaryHover}" />
+  </Style>
+  <Style Selector="antd|Select[Status=Error]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Error}" />
+  </Style>
+  <Style Selector="antd|Select[Status=Warning]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Warning}" />
+  </Style>
+  <Style Selector="antd|Select[Status=Success]">
+    <Setter Property="BorderBrush" Value="{DynamicResource Antd.Brush.Success}" />
+  </Style>
+  <Style Selector="antd|Select[Size=Small]">
+    <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Sm}" />
+  </Style>
+  <Style Selector="antd|Select[Size=Large]">
+    <Setter Property="MinHeight" Value="{DynamicResource Antd.Control.Height.Lg}" />
+  </Style>
+  <Style Selector="antd|Select:disabled">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
 </Styles>

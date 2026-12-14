@@ -184,6 +184,7 @@ public class FormItem : ContentControl
         {
             CheckboxGroup group => group.Value,
             RadioGroup group => group.Value,
+            Select select => select.IsMultiple ? select.SelectedItems : select.SelectedItem,
             TextBox textBox => textBox.Text,
             InputNumber number => number.Value,
             global::Avalonia.Controls.DatePicker date => date.SelectedDate,
