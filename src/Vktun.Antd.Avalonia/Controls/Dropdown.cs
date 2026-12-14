@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.LogicalTree;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace Vktun.Antd.Avalonia;
@@ -37,12 +37,18 @@ public class Dropdown : ContentControl
     /// </summary>
     public event EventHandler<DropdownItem>? ItemClick;
 
-    private Flyout? _flyout;
+    private AnchoredFlyoutSession? _session;
     private DropdownMenu? _subscribedMenu;
+    private bool _detaching;
+    private bool _syncing;
+
+    private AnchoredFlyoutSession Session => _session ??= new(this, CreateFlyout, OnVisibilityChanged);
 
     public Dropdown()
     {
-        AddHandler(ContextRequestedEvent, OnContextRequestedHandler, global::Avalonia.Interactivity.RoutingStrategies.Bubble);
+        AddHandler(ContextRequestedEvent, OnContextRequestedHandler, RoutingStrategies.Bubble);
+        AddHandler(global::Avalonia.Controls.Button.ClickEvent, OnButtonClick, RoutingStrategies.Bubble, true);
+        AddHandler(PointerPressedEvent, OnAnchorPressed, RoutingStrategies.Bubble, true);
     }
 
     public object? Overlay
@@ -79,14 +85,27 @@ public class Dropdown : ContentControl
         }
     }
 
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    private bool IsAnchorSource(object? source, bool skipButtons)
     {
-        base.OnPointerPressed(e);
-
-        if (Trigger == AntdDropdownTrigger.Click)
+        for (Visual? node = source as Visual; node is not null; node = node.GetVisualParent())
         {
-            Toggle();
+            if (ReferenceEquals(node, this)) return true;
+            if (skipButtons && node is global::Avalonia.Controls.Button) return false;
         }
+        return false;
+    }
+
+    private void OnAnchorPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (Trigger == AntdDropdownTrigger.Click && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed &&
+            IsAnchorSource(e.Source, skipButtons: true))
+            Toggle();
+    }
+
+    private void OnButtonClick(object? sender, RoutedEventArgs e)
+    {
+        if (Trigger == AntdDropdownTrigger.Click && IsAnchorSource(e.Source, skipButtons: false))
+            Toggle();
     }
 
     private void OnContextRequestedHandler(object? sender, ContextRequestedEventArgs e)
@@ -98,97 +117,92 @@ public class Dropdown : ContentControl
         }
     }
 
-    /// <summary>
-    /// Opens the dropdown if it is not already open and the control is attached
-    /// to a visual tree with an overlay assigned.
-    /// </summary>
+    /// <summary>Opens an attached dropdown. A detached imperative call remains a no-op.</summary>
     public void Open()
     {
-        if (IsOpen || Overlay is null || this.GetVisualRoot() is null)
-        {
-            return;
-        }
-
-        var flyout = EnsureFlyout();
-        flyout.ShowAt(this);
-        SetCurrentValue(IsOpenProperty, true);
-        VisibleChange?.Invoke(this, true);
+        if (Overlay is not null && IsEffectivelyEnabled && this.GetVisualRoot() is not null)
+            SetCurrentValue(IsOpenProperty, true);
     }
 
-    /// <summary>
-    /// Closes the dropdown if it is open.
-    /// </summary>
-    public void Close()
-    {
-        if (!IsOpen)
-        {
-            return;
-        }
+    /// <summary>Closes the dropdown and clears any pending bound open state.</summary>
+    public void Close() => SetCurrentValue(IsOpenProperty, false);
 
-        _flyout?.Hide();
-    }
-
-    /// <summary>
-    /// Toggles between the open and closed states.
-    /// </summary>
+    /// <summary>Toggles between the open and closed states.</summary>
     public void Toggle()
     {
-        if (IsOpen)
-        {
-            Close();
-        }
-        else
-        {
-            Open();
-        }
+        if (IsOpen) Close(); else Open();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _detaching = false;
+        if (IsOpen) Dispatcher.UIThread.Post(SyncPopup);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _detaching = true;
+        Close();
+        _session?.Release();
+        DetachMenu(_subscribedMenu);
         base.OnDetachedFromVisualTree(e);
+    }
 
-        if (_flyout?.IsOpen == true)
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!e.Handled && e.Key == Key.Escape && IsOpen)
         {
-            _flyout.Hide();
+            Close();
+            e.Handled = true;
         }
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        switch (change.Property)
+        var property = change.Property;
+        if (property == IsOpenProperty) SyncPopup();
+        else if (property == IsEffectivelyEnabledProperty && !IsEffectivelyEnabled) Close();
+        else if (property == TriggerProperty)
         {
-            case var p when p == OverlayProperty:
-                DetachMenu(_subscribedMenu);
-                if (_flyout is not null)
-                {
-                    _flyout.Content = Overlay;
-                    AttachMenu(Overlay as DropdownMenu);
-                }
-
-                break;
-            case var p when p == PlacementProperty && _flyout is not null:
-                _flyout.Placement = Placement;
-                break;
-            case var p when p == IsOpenProperty && !GetValue(IsOpenProperty):
-                // TwoWay bindings may push false; make sure the flyout follows.
-                if (_flyout?.IsOpen == true)
-                {
-                    _flyout.Hide();
-                }
-
-                break;
+            Close();
+            _session?.Release();
         }
+        else if (property == OverlayProperty)
+        {
+            DetachMenu(_subscribedMenu);
+            if (Overlay is null) Close();
+            if (_session?.Current is { } flyout) flyout.Content = Overlay;
+            if (_session?.IsVisible == true) AttachMenu(Overlay as DropdownMenu);
+            if (IsOpen) SyncPopup();
+        }
+        else if (property == PlacementProperty && _session?.Current is { } flyout)
+            flyout.Placement = Placement;
     }
 
-    private Flyout EnsureFlyout()
+    private void SyncPopup()
     {
-        if (_flyout is not null)
+        if (_syncing) return;
+        if (!IsOpen)
         {
-            return _flyout;
+            _session?.Hide();
+            return;
         }
+        if (_detaching || !IsEffectivelyEnabled || Overlay is null)
+        {
+            Close();
+            return;
+        }
+        // An externally bound true value may arrive before attachment.
+        if (this.GetVisualRoot() is null) return;
+        if (!Session.Show() && IsOpen) Close();
+    }
 
-        _flyout = new Flyout
+    private Flyout CreateFlyout()
+    {
+        var flyout = new Flyout
         {
             Content = Overlay,
             Placement = Placement,
@@ -196,17 +210,21 @@ public class Dropdown : ContentControl
                 ? FlyoutShowMode.TransientWithDismissOnPointerMoveAway
                 : FlyoutShowMode.Standard,
         };
-        _flyout.FlyoutPresenterClasses.Add("antd-dropdown");
-        _flyout.Closed += OnFlyoutClosed;
-        AttachMenu(Overlay as DropdownMenu);
-        return _flyout;
+        flyout.FlyoutPresenterClasses.Add("antd-dropdown");
+        return flyout;
     }
 
-    private void OnFlyoutClosed(object? sender, EventArgs e)
+    private void OnVisibilityChanged(bool visible)
     {
-        DetachMenu(_subscribedMenu);
-        SetCurrentValue(IsOpenProperty, false);
-        VisibleChange?.Invoke(this, false);
+        if (visible) AttachMenu(Overlay as DropdownMenu);
+        else
+        {
+            DetachMenu(_subscribedMenu);
+            _syncing = true;
+            try { SetCurrentValue(IsOpenProperty, false); }
+            finally { _syncing = false; }
+        }
+        VisibleChange?.Invoke(this, visible);
     }
 
     private void AttachMenu(DropdownMenu? menu)
@@ -216,6 +234,8 @@ public class Dropdown : ContentControl
             return;
         }
 
+        if (ReferenceEquals(_subscribedMenu, menu)) return;
+        DetachMenu(_subscribedMenu);
         _subscribedMenu = menu;
         menu.ItemClick += OnMenuItemClick;
     }
