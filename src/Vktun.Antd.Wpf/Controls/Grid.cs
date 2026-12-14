@@ -79,6 +79,30 @@ public class Row : Panel
         DependencyProperty.Register(nameof(Align), typeof(VerticalAlignment), typeof(Row),
             new FrameworkPropertyMetadata(VerticalAlignment.Top, FrameworkPropertyMetadataOptions.AffectsArrange));
 
+    /// <summary>Identifies the compatibility mode. Legacy is the default for existing layouts.</summary>
+    public static readonly DependencyProperty LayoutModeProperty =
+        DependencyProperty.Register(nameof(LayoutMode), typeof(AntdGridLayoutMode), typeof(Row),
+            new FrameworkPropertyMetadata(AntdGridLayoutMode.Legacy, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
+    /// <summary>Gets or sets the grid compatibility mode.</summary>
+    public AntdGridLayoutMode LayoutMode
+    {
+        get => (AntdGridLayoutMode)GetValue(LayoutModeProperty);
+        set => SetValue(LayoutModeProperty, value);
+    }
+
+    /// <summary>Identifies vertical spacing between wrapped lines.</summary>
+    public static readonly DependencyProperty RowGutterProperty =
+        DependencyProperty.Register(nameof(RowGutter), typeof(double), typeof(Row),
+            new FrameworkPropertyMetadata(0d, FrameworkPropertyMetadataOptions.AffectsMeasure, null, CoerceNonNegative));
+
+    /// <summary>Gets or sets vertical spacing between wrapped lines.</summary>
+    public double RowGutter
+    {
+        get => (double)GetValue(RowGutterProperty);
+        set => SetValue(RowGutterProperty, value);
+    }
+
     private List<RowLine>? _measuredLines;
     private double _measuredWidth;
 
@@ -99,6 +123,7 @@ public class Row : Panel
             desiredHeight += line.Height;
         }
 
+        desiredHeight += RowGutter * Math.Max(0, lines.Count - 1);
         return new Size(double.IsInfinity(availableSize.Width) ? GetMaxLineWidth(lines) : availableSize.Width, desiredHeight);
     }
 
@@ -107,11 +132,11 @@ public class Row : Panel
         var arrangeWidth = double.IsInfinity(finalSize.Width) ? double.PositiveInfinity : finalSize.Width;
         var lines = _measuredLines is not null && _measuredWidth == arrangeWidth
             ? _measuredLines
-            : BuildLines(finalSize, measureChildren: false);
+            : BuildLines(finalSize, measureChildren: LayoutMode == AntdGridLayoutMode.Responsive);
         var y = 0d;
         foreach (var line in lines)
         {
-            var gap = Gutter;
+            var gap = line.Gutter;
             var availableExtra = Math.Max(0d, finalSize.Width - line.Width);
             var x = GetLineStart(availableExtra);
 
@@ -129,7 +154,7 @@ public class Row : Panel
                 x += item.OffsetWidth + item.Width + gap;
             }
 
-            y += line.Height;
+            y += line.Height + RowGutter;
         }
 
         return finalSize;
@@ -138,67 +163,59 @@ public class Row : Panel
     private List<RowLine> BuildLines(Size availableSize, bool measureChildren)
     {
         var lines = new List<RowLine>();
-        var containerWidth = double.IsInfinity(availableSize.Width) ? 0d : Math.Max(0d, availableSize.Width);
-        var gutter = Gutter;
-
-        // First partition columns into lines by 24-grid span budget (matching Ant Design Row/Col semantics),
-        // so e.g. three Span=8 columns stay on one row even when Gutter > 0.
-        var lineBuckets = new List<List<(Col Child, int Span, int Offset)>>();
-        var currentBucket = new List<(Col Child, int Span, int Offset)>();
-        var currentSpanSum = 0;
-
+        var width = availableSize.Width;
+        var children = new List<UIElement>();
+        var columns = new List<AntdGridColumn>();
         foreach (UIElement child in InternalChildren)
         {
-            if (child is not Col col)
-            {
-                continue;
-            }
-
-            var span = GetEffectiveSpan(col, containerWidth);
-            var offset = GetEffectiveOffset(col, containerWidth);
-            var itemSpan = offset + span;
-
-            if (Wrap && currentBucket.Count > 0 && currentSpanSum + itemSpan > 24)
-            {
-                lineBuckets.Add(currentBucket);
-                currentBucket = [];
-                currentSpanSum = 0;
-            }
-
-            currentBucket.Add((col, span, offset));
-            currentSpanSum += itemSpan;
+            if (LayoutMode == AntdGridLayoutMode.Legacy && child is not Col) continue;
+            if (LayoutMode == AntdGridLayoutMode.Responsive && child.Visibility == Visibility.Collapsed) continue;
+            children.Add(child);
+            columns.Add(child is Col col ? ResolveColumn(col, width) : new(24));
         }
-
-        if (currentBucket.Count > 0)
+        if (!double.IsFinite(width))
         {
-            lineBuckets.Add(currentBucket);
-        }
-
-        foreach (var bucket in lineBuckets)
-        {
-            var totalGutter = bucket.Count > 1 ? gutter * (bucket.Count - 1) : 0d;
-            var usableWidth = Math.Max(0d, containerWidth - totalGutter);
-            var unitWidth = usableWidth / 24d;
-            var line = new RowLine();
-
-            foreach (var (col, span, offset) in bucket)
-            {
-                var width = unitWidth * span;
-                var offsetWidth = unitWidth * offset;
-                if (measureChildren)
+            width = 0;
+            if (LayoutMode == AntdGridLayoutMode.Responsive)
+                for (int i = 0; i < children.Count; i++)
                 {
-                    col.Measure(new Size(width, availableSize.Height));
+                    if (measureChildren)
+                        children[i].Measure(new Size(double.PositiveInfinity, availableSize.Height));
+                    width = Math.Max(width, AntdGridLayout.IntrinsicWidth(children[i].DesiredSize.Width, columns[i].Span, Gutter));
                 }
-
-                line.Items.Add(new RowItem(col, offsetWidth, width));
-                line.Width += (line.Items.Count > 1 ? gutter : 0d) + offsetWidth + width;
-                line.Height = Math.Max(line.Height, col.DesiredSize.Height);
+        }
+        foreach (var plan in AntdGridLayout.Plan(width, Gutter, Wrap, columns, LayoutMode))
+        {
+            var line = new RowLine { Width = plan.Width, Gutter = plan.Gutter };
+            foreach (var cell in plan.Cells)
+            {
+                var child = children[cell.Index];
+                if (measureChildren)
+                    child.Measure(new Size(cell.Width, availableSize.Height));
+                line.Items.Add(new RowItem(child, cell.OffsetWidth, cell.Width));
+                line.Height = Math.Max(line.Height, child.DesiredSize.Height);
             }
-
             lines.Add(line);
         }
-
         return lines;
+    }
+
+    private AntdGridColumn ResolveColumn(Col col, double width)
+    {
+        // WPF historical zero defaults must remain zero for binary/XAML compatibility.
+        // In Responsive mode a locally assigned/styled/bound zero explicitly resets the offset.
+        int Offset(DependencyProperty property, int value) =>
+            LayoutMode == AntdGridLayoutMode.Responsive &&
+            DependencyPropertyHelper.GetValueSource(col, property).BaseValueSource == BaseValueSource.Default
+                ? -1 : value;
+
+        return AntdGridLayout.Resolve(width, new(col.Span, col.Offset),
+            [new(col.XsSpan, Offset(Col.XsOffsetProperty, col.XsOffset)),
+             new(col.SmSpan, Offset(Col.SmOffsetProperty, col.SmOffset)),
+             new(col.MdSpan, Offset(Col.MdOffsetProperty, col.MdOffset)),
+             new(col.LgSpan, Offset(Col.LgOffsetProperty, col.LgOffset)),
+             new(col.XlSpan, Offset(Col.XlOffsetProperty, col.XlOffset)),
+             new(col.XxlSpan, Offset(Col.XxlOffsetProperty, col.XxlOffset))], LayoutMode);
     }
 
     private double GetLineStart(double availableExtra)
@@ -233,33 +250,9 @@ public class Row : Panel
         return maxWidth;
     }
 
-    private int GetEffectiveSpan(Col col, double containerWidth)
-    {
-        if (containerWidth >= 1600 && col.XxlSpan > 0) return col.XxlSpan;
-        if (containerWidth >= 1200 && col.XlSpan > 0) return col.XlSpan;
-        if (containerWidth < 576 && col.XsSpan > 0) return col.XsSpan;
-        if (containerWidth < 768 && col.SmSpan > 0) return col.SmSpan;
-        if (containerWidth < 992 && col.MdSpan > 0) return col.MdSpan;
-        if (containerWidth < 1200 && col.LgSpan > 0) return col.LgSpan;
-
-        return col.Span;
-    }
-
-    private int GetEffectiveOffset(Col col, double containerWidth)
-    {
-        if (containerWidth >= 1600 && col.XxlOffset > 0) return col.XxlOffset;
-        if (containerWidth >= 1200 && col.XlOffset > 0) return col.XlOffset;
-        if (containerWidth < 576 && col.XsOffset > 0) return col.XsOffset;
-        if (containerWidth < 768 && col.SmOffset > 0) return col.SmOffset;
-        if (containerWidth < 992 && col.MdOffset > 0) return col.MdOffset;
-        if (containerWidth < 1200 && col.LgOffset > 0) return col.LgOffset;
-
-        return col.Offset;
-    }
-
     private static object CoerceNonNegative(DependencyObject dependencyObject, object baseValue)
     {
-        return baseValue is double value && value > 0d ? value : 0d;
+        return baseValue is double value && double.IsFinite(value) && value > 0d ? value : 0d;
     }
 
     private sealed class RowLine
@@ -267,6 +260,8 @@ public class Row : Panel
         public List<RowItem> Items { get; } = [];
 
         public double Width { get; set; }
+
+        public double Gutter { get; set; }
 
         public double Height { get; set; }
     }

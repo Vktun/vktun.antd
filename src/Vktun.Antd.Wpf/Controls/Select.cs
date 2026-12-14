@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Specialized;
-using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -135,6 +134,18 @@ public class Select : Control
     {
         get => (string)GetValue(DisplayMemberPathProperty);
         set => SetValue(DisplayMemberPathProperty, value);
+    }
+
+    /// <summary>Identifies the optional disabled-member path.</summary>
+    public static readonly DependencyProperty DisabledMemberPathProperty =
+        DependencyProperty.Register(nameof(DisabledMemberPath), typeof(string), typeof(Select),
+            new PropertyMetadata(string.Empty));
+
+    /// <summary>Boolean option property indicating that the option cannot be selected.</summary>
+    public string DisabledMemberPath
+    {
+        get => (string)GetValue(DisabledMemberPathProperty);
+        set => SetValue(DisabledMemberPathProperty, value);
     }
 
     /// <summary>Identifies the <see cref="ItemTemplate"/> dependency property.</summary>
@@ -272,37 +283,14 @@ public class Select : Control
     private void OnSourceChanged(object? sender, NotifyCollectionChangedEventArgs e) => RefreshOptions();
     private void OnCollectionSelectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => RefreshSelection();
 
-    private void RefreshOptions()
-    {
-        var query = SearchText?.Trim();
-        var source = ItemsSource ?? Array.Empty<object>();
-        SetValue(VisibleItemsPropertyKey, !FilterLocally || string.IsNullOrEmpty(query)
-            ? source
-            : source.Cast<object>().Where(item => item is not null &&
-                GetDisplayText(item, DisplayMemberPath).Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToArray());
-    }
+    private void RefreshOptions() =>
+        SetValue(VisibleItemsPropertyKey, AntdSelectLogic.Filter(ItemsSource, SearchText, FilterLocally, DisplayMemberPath));
 
-    private void RefreshSelection()
-    {
-        var snapshot = IsMultiple
-            ? SelectedItems?.Cast<object>().Where(item => item is not null).Distinct().ToArray() ?? Array.Empty<object>()
-            : SelectedItem is { } item ? new[] { item } : Array.Empty<object>();
-        SetValue(CommittedItemsPropertyKey, Array.AsReadOnly(snapshot));
-    }
+    private void RefreshSelection() =>
+        SetValue(CommittedItemsPropertyKey, AntdSelectLogic.Snapshot(IsMultiple, SelectedItem, SelectedItems));
 
-    internal static string GetDisplayText(object item, string? path)
-    {
-        object? value = item;
-        if (!string.IsNullOrWhiteSpace(path))
-        {
-            foreach (var segment in path.Split('.'))
-            {
-                if (value is null) break;
-                value = TypeDescriptor.GetProperties(value).Find(segment, false)?.GetValue(value);
-            }
-        }
-        return Convert.ToString(value, System.Globalization.CultureInfo.CurrentCulture) ?? string.Empty;
-    }
+    internal static string GetDisplayText(object item, string? path) =>
+        AntdSelectLogic.DisplayText(item, path);
 
     /// <summary>Clears the selection without replacing a data binding.</summary>
     public void ClearSelection()
@@ -316,7 +304,9 @@ public class Select : Control
     /// <summary>Commits a single value or toggles a value in multiple mode.</summary>
     public void CommitItem(object? item)
     {
-        if (item is null || item == DependencyProperty.UnsetValue || Loading || !IsEnabled) return;
+        if (item == DependencyProperty.UnsetValue || Loading || !IsEnabled ||
+            !AntdSelectLogic.TryResolveOption(ItemsSource, item, DisabledMemberPath, out var resolved)) return;
+        item = resolved!;
 
         if (!IsMultiple)
         {
@@ -325,9 +315,7 @@ public class Select : Control
             return;
         }
 
-        var next = CommittedItems.ToList();
-        if (!next.Remove(item)) next.Add(item);
-        SetCurrentValue(SelectedItemsProperty, next.ToArray());
+        SetCurrentValue(SelectedItemsProperty, AntdSelectLogic.ToggleSnapshot(CommittedItems, item));
     }
 
     /// <inheritdoc />

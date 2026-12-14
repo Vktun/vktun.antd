@@ -58,10 +58,10 @@ public static class DataEntrySnippets
 
     public static string Form => """
 <antd:Form Layout="Vertical">
-    <antd:FormItem Label="应用名称" Name="name" Required="True">
+    <antd:FormItem Label="应用名称" FieldName="name" Required="True" Help="请输入应用名称（必填）">
         <antd:Input Text="Antd WPF" />
     </antd:FormItem>
-    <antd:FormItem Label="部署环境" Name="env">
+    <antd:FormItem Label="部署环境" FieldName="environment" Required="True">
         <antd:ComboBox SelectedIndex="0">
             <ComboBoxItem Content="Production" />
             <ComboBoxItem Content="Staging" />

@@ -9,6 +9,44 @@ namespace Vktun.Antd.Avalonia.Tests;
 public sealed class AntdThemeResourcesTests
 {
     [TestMethod]
+    public void ThemeResources_ProjectEverySharedResourceAcrossModesAndSeeds()
+    {
+        var resources = new AntdThemeResources();
+        foreach (var seed in new[] { AntdSeedToken.Default, AntdSeedToken.Default with
+            { PrimaryColor = AntdColor.Parse("#13C2C2"), FontSizeBase = 17, BorderRadius = 12 } })
+        foreach (var mode in Enum.GetValues<AntdThemeMode>())
+        {
+            resources.ApplyTheme(mode, seed);
+            foreach (var entry in AntdThemeResourceMap.Create(mode, seed))
+            {
+                resources.ContainsKey(entry.Key).Should().BeTrue("resource {0} must exist", entry.Key);
+                var value = resources[entry.Key];
+                switch (entry.Kind)
+                {
+                    case AntdThemeResourceKind.Color:
+                        var color = (AntdColor)entry.Value;
+                        value.Should().Be(Color.FromArgb(color.A, color.R, color.G, color.B));
+                        break;
+                    case AntdThemeResourceKind.Brush:
+                        var brush = (AntdColor)entry.Value;
+                        value.Should().BeAssignableTo<ISolidColorBrush>().Subject.Color
+                            .Should().Be(Color.FromArgb(brush.A, brush.R, brush.G, brush.B));
+                        break;
+                    case AntdThemeResourceKind.Metric:
+                        value.Should().Be(entry.Value);
+                        break;
+                    case AntdThemeResourceKind.CornerRadius:
+                        value.Should().Be(new global::Avalonia.CornerRadius((double)entry.Value));
+                        break;
+                    case AntdThemeResourceKind.Shadow:
+                        value.Should().BeOfType<BoxShadows>();
+                        break;
+                }
+            }
+        }
+    }
+
+    [TestMethod]
     public void InvalidThemeUpdate_ShouldPreserveResourcesAndAllowRecovery()
     {
         var resources = new AntdThemeResources();

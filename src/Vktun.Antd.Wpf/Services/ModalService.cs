@@ -15,6 +15,7 @@ public sealed class ModalService : IModalService
     {
         ArgumentNullException.ThrowIfNull(owner);
         ArgumentNullException.ThrowIfNull(request);
+        if (cancellationToken.IsCancellationRequested) return Task.FromResult<bool?>(null);
         return OverlayHost.Attach(owner).ShowModalAsync(owner, request, cancellationToken);
     }
 
@@ -34,6 +35,7 @@ public sealed class ModalService : IModalService
 
     private static bool? ShowWindowCore(Window owner, ModalRequest request, CancellationToken cancellationToken)
     {
+        if (cancellationToken.IsCancellationRequested) return null;
         var dialog = new ModalDialogWindow(owner, request);
         using var registration = cancellationToken.Register(() => dialog.Dispatcher.BeginInvoke(dialog.Close));
         return dialog.ShowDialog();

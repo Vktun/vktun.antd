@@ -4,7 +4,16 @@
                     xmlns:core="clr-namespace:Vktun.Antd;assembly=Vktun.Antd.Core">
     <local:SelectContainsConverter x:Key="Antd.Select.Contains" />
     <local:SelectDisplayConverter x:Key="Antd.Select.Display" />
+    <local:SelectOptionEnabledConverter x:Key="Antd.Select.OptionEnabled" />
     <Style x:Key="Antd.Select.OptionStyle" TargetType="ListBoxItem">
+        <Setter Property="IsEnabled">
+            <Setter.Value>
+                <MultiBinding Converter="{StaticResource Antd.Select.OptionEnabled}">
+                    <Binding />
+                    <Binding Path="Tag.DisabledMemberPath" RelativeSource="{RelativeSource AncestorType=ListBox}" />
+                </MultiBinding>
+            </Setter.Value>
+        </Setter>
         <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
         <Setter Property="Padding" Value="10,4" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />

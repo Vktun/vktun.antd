@@ -579,7 +579,7 @@
                                       Visibility="Collapsed"
                                       Stretch="Uniform" />
                                 <TextBlock x:Name="MessageText"
-                                           Text="{TemplateBinding ErrorMessage}"
+                                           Text="{TemplateBinding DisplayHelp}"
                                            FontSize="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeSmall}}"
                                            Foreground="{DynamicResource {x:Static core:AntdResourceKeys.BrushTextSecondary}}" />
                             </StackPanel>
@@ -598,10 +598,10 @@
                         <Trigger Property="Required" Value="True">
                             <Setter TargetName="RequiredMark" Property="Visibility" Value="Visible" />
                         </Trigger>
-                        <Trigger Property="ErrorMessage" Value="{x:Null}">
+                        <Trigger Property="DisplayHelp" Value="{x:Null}">
                             <Setter TargetName="MessagePanel" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="ErrorMessage" Value="">
+                        <Trigger Property="DisplayHelp" Value="">
                             <Setter TargetName="MessagePanel" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="ValidateStatus" Value="Error">

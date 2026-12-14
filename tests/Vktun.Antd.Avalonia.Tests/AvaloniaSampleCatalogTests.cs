@@ -96,24 +96,14 @@ public sealed class AvaloniaSampleCatalogTests
     {
         var adaptedNames = new[]
         {
-            "TypographyTitle",
-            "TypographyText",
-            "TypographyParagraph",
-            "Row",
-            "Col",
             "LayoutHeader",
             "LayoutSider",
             "LayoutContent",
             "LayoutFooter",
             "BreadcrumbItem",
             "DropdownButton",
-            "CheckboxGroup",
-            "FormItem",
-            "RadioGroup",
-            "RangePicker",
             "DescriptionItem",
             "ListItem",
-            "Popover",
             "Message",
             "Modal",
             "Notification",
@@ -145,6 +135,73 @@ public sealed class AvaloniaSampleCatalogTests
         page.Should().BeOfType<ScrollViewer>();
         wrapPanels.Should().NotBeEmpty();
         wrapPanels.Should().OnlyContain(static panel => double.IsNaN(panel.ItemHeight));
+    }
+
+    [TestMethod]
+    public void Catalog_SelectionGroupsShouldUseActualAntdControls()
+    {
+        var checkbox = CatalogControlCatalog.Items.Single(item => item.Name == "CheckboxGroup");
+        var radio = CatalogControlCatalog.Items.Single(item => item.Name == "RadioGroup");
+        checkbox.Status.Should().Be(CatalogSupportStatus.Compatible);
+        radio.Status.Should().Be(CatalogSupportStatus.Compatible);
+        checkbox.PreviewFactory!.Invoke().Should().BeOfType<CheckboxGroup>();
+        radio.PreviewFactory!.Invoke().Should().BeOfType<RadioGroup>();
+    }
+
+    [TestMethod]
+    public void Catalog_FormItemUsesActualAntdControl()
+    {
+        var item = CatalogControlCatalog.Items.Single(entry => entry.Name == "FormItem");
+        item.Status.Should().Be(CatalogSupportStatus.Compatible);
+        item.PreviewFactory!.Invoke().Should().BeOfType<FormItem>();
+    }
+
+    [TestMethod]
+    public void Catalog_SelectUsesActualAntdControl()
+    {
+        var entry = CatalogControlCatalog.Items.Single(item => item.Name == "Select");
+        entry.Status.Should().Be(CatalogSupportStatus.Compatible);
+        FindControlDescendants<Select>(entry.PreviewFactory!.Invoke()).Should().HaveCount(2);
+    }
+
+    [TestMethod]
+    public void Catalog_RangePickerUsesActualAntdControl()
+    {
+        var entry = CatalogControlCatalog.Items.Single(item => item.Name == "RangePicker");
+        entry.Status.Should().Be(CatalogSupportStatus.Compatible);
+        entry.PreviewFactory!.Invoke().Should().BeOfType<RangePicker>();
+    }
+
+    [TestMethod]
+    public void Catalog_PopoverUsesActualAntdControlForAllTriggers()
+    {
+        var entry = CatalogControlCatalog.Items.Single(item => item.Name == "Popover");
+        entry.Status.Should().Be(CatalogSupportStatus.Compatible);
+        FindControlDescendants<Popover>(entry.PreviewFactory!.Invoke()).Should().HaveCount(3);
+    }
+
+    [TestMethod]
+    public void Catalog_ResponsiveGridUsesActualRowAndCol()
+    {
+        foreach (var name in new[] { "Row", "Col" })
+        {
+            var entry = CatalogControlCatalog.Items.Single(item => item.Name == name);
+            entry.Status.Should().Be(CatalogSupportStatus.Compatible);
+            var row = (Row)entry.PreviewFactory!.Invoke();
+            row.Children.OfType<Col>().Should().HaveCount(3);
+        }
+    }
+
+    [TestMethod]
+    public void Catalog_TypographyUsesActualAntdControls()
+    {
+        var title = CatalogControlCatalog.Items.Single(item => item.Name == "TypographyTitle");
+        var text = CatalogControlCatalog.Items.Single(item => item.Name == "TypographyText");
+        var paragraph = CatalogControlCatalog.Items.Single(item => item.Name == "TypographyParagraph");
+        new[] { title, text, paragraph }.Should().OnlyContain(item => item.Status == CatalogSupportStatus.Compatible);
+        FindControlDescendants<TypographyTitle>(title.PreviewFactory!.Invoke()).Should().HaveCount(5);
+        FindControlDescendants<TypographyText>(text.PreviewFactory!.Invoke()).Should().NotBeEmpty();
+        FindControlDescendants<TypographyParagraph>(paragraph.PreviewFactory!.Invoke()).Should().HaveCount(2);
     }
 
     private static IEnumerable<T> FindControlDescendants<T>(Control root)

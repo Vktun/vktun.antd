@@ -45,6 +45,9 @@ jobs:
       - name: Test Avalonia
         run: dotnet test tests/Vktun.Antd.Avalonia.Tests/Vktun.Antd.Avalonia.Tests.csproj
 
+      - name: Test Avalonia Headless UI
+        run: dotnet test tests/Vktun.Antd.Avalonia.Headless.Tests/Vktun.Antd.Avalonia.Headless.Tests.csproj
+
   package:
     name: pack & verify preview packages
     needs: [windows, linux]

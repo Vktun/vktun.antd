@@ -195,7 +195,8 @@ internal sealed class OverlayHost
 
     public Task<bool?> ShowModalAsync(Window owner, ModalRequest request, CancellationToken cancellationToken)
     {
-        var completionSource = new TaskCompletionSource<bool?>();
+        if (cancellationToken.IsCancellationRequested) return Task.FromResult<bool?>(null);
+        var completionSource = new TaskCompletionSource<bool?>(TaskCreationOptions.RunContinuationsAsynchronously);
         Grid? layer = null;
         CancellationTokenRegistration registration = default;
         EventHandler onOwnerClosed = null!;
@@ -312,10 +313,14 @@ internal sealed class OverlayHost
         // Keep the registration so Close can dispose it; otherwise a long-lived
         // token source would retain the whole window tree via the callback closure.
         onOwnerClosed = (_, _) => Close(null);
-        registration = cancellationToken.Register(() => owner.Dispatcher.Invoke(() => Close(null)));
-
-        // Complete the awaiter when the owner window closes mid-dialog instead of hanging forever.
+        // Subscribe before registering; callbacks must never synchronously wait on the
+        // dispatcher while Close disposes the registration on that same dispatcher.
         owner.Closed += onOwnerClosed;
+        registration = cancellationToken.Register(() =>
+        {
+            if (!owner.Dispatcher.HasShutdownStarted && !owner.Dispatcher.HasShutdownFinished)
+                owner.Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() => Close(null)));
+        });
 
         return completionSource.Task;
     }
