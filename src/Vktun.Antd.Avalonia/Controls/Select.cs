@@ -4,6 +4,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -15,9 +16,9 @@ using Avalonia.VisualTree;
 namespace Vktun.Antd.Avalonia;
 
 /// <summary>Searchable single or multiple selection with independently committed options.</summary>
-[TemplatePart(Name = "PART_Toggle", Type = typeof(Button))]
-[TemplatePart(Name = "PART_Clear", Type = typeof(Button))]
-[TemplatePart(Name = "PART_Tags", Type = typeof(WrapPanel))]
+[TemplatePart("PART_Toggle", typeof(Button))]
+[TemplatePart("PART_Clear", typeof(Button))]
+[TemplatePart("PART_Tags", typeof(WrapPanel))]
 public class Select : TemplatedControl
 {
     /// <summary>Identifies the available options property.</summary>
