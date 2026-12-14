@@ -67,6 +67,22 @@ dotnet test tests/Vktun.Antd.Avalonia.Headless.Tests/Vktun.Antd.Avalonia.Headles
 ```
 On Linux, run the Avalonia project with the same environment variables. CI uploads JSON reports even if later tests fail. Full-duration native desktop acceptance remains open.
 
+### First measured soak result and extended integration gate
+
+Run [49239692724](https://github.com/Vktun/vktun.antd/actions/runs/49239692724), PR head `f9933f6bf112ac5ece6a7717c77c5e22dbeb9319`: Linux completed 20 windows, 100 theme applications, 200 modal completions and 200 filters. [Original JSON artifact](https://github.com/Vktun/vktun.antd/actions/runs/49239692724/artifacts/16727879144).
+
+| Completed windows | Managed bytes after forced GC | Working set bytes | Weak windows alive |
+| ---: | ---: | ---: | ---: |
+| 0 | 2,255,704 | 151,003,136 | 0 |
+| 5 | 2,859,200 | 156,233,728 | 0 |
+| 10 | 2,857,704 | 158,601,216 | 0 |
+| 15 | 2,859,624 | 161,595,392 | 0 |
+| 20 | 2,859,448 | 162,713,600 | 0 |
+
+The managed heap plateaus after initial warm-up; working set increases by approximately 11.17 MiB over the run. No surviving weak window reference was observed at the checkpoints. This is a short headless sample with forced collections, not proof that native resources cannot leak. Windows did not build because the shared diagnostics file lacked an explicit System.IO import; the package job was skipped, not failed by API compatibility.
+
+The next revision fixes the shared import and enables extended mode only for pull requests whose head is `integration/desktop-v2-preview`: 100 windows, 500 theme applications, 1,000 modal completions and 1,000 filters per test platform. Other branches retain the 20-window default. Schema version 2 additionally reports process private bytes, thread count, Windows handle count (null on Linux), and PR head SHA. These metrics are diagnostic, not fixed pass/fail thresholds. Compare the same runner/runtime and observe steady-state trends; prolonged native desktop acceptance remains open.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.

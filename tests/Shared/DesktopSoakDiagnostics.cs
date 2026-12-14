@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
@@ -45,6 +46,9 @@ internal sealed class DesktopSoakDiagnostics
             fragmentedBytes = GC.GetGCMemoryInfo().FragmentedBytes,
             processAllocatedBytes = GC.GetTotalAllocatedBytes(precise: false),
             workingSetBytes = process.WorkingSet64,
+            privateBytes = process.PrivateMemorySize64,
+            handleCount = OperatingSystem.IsWindows() ? (int?)process.HandleCount : null,
+            threadCount = process.Threads.Count,
             gen0 = GC.CollectionCount(0),
             gen1 = GC.CollectionCount(1),
             gen2 = GC.CollectionCount(2),
@@ -56,12 +60,14 @@ internal sealed class DesktopSoakDiagnostics
     {
         var json = JsonSerializer.Serialize(new
         {
-            schemaVersion = 1,
+            schemaVersion = 2,
             platform = _platform,
             os = RuntimeInformation.OSDescription,
             runtime = RuntimeInformation.FrameworkDescription,
             architecture = RuntimeInformation.ProcessArchitecture.ToString(),
             sourceCommit = Environment.GetEnvironmentVariable("GITHUB_SHA"),
+            pullRequestHead = Environment.GetEnvironmentVariable("ANTD_PR_HEAD"),
+            extended = WindowCycles == 100,
             completed,
             targetWindowCycles = WindowCycles,
             completedWindows = CompletedWindows,

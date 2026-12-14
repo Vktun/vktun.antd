@@ -28,6 +28,8 @@ jobs:
         env:
           ANTD_VISUAL_ARTIFACTS: ${{ github.workspace }}/artifacts/visual-evidence
           ANTD_SOAK_ARTIFACTS: ${{ github.workspace }}/artifacts/soak
+          ANTD_SOAK_EXTENDED: ${{ github.head_ref == 'integration/desktop-v2-preview' && '1' || '0' }}
+          ANTD_PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: dotnet test Vktun.Antd.slnx --no-build
       - name: Upload Windows soak diagnostics
         if: always()
@@ -67,6 +69,8 @@ jobs:
       - name: Test Avalonia Headless UI
         env:
           ANTD_SOAK_ARTIFACTS: ${{ github.workspace }}/artifacts/soak
+          ANTD_SOAK_EXTENDED: ${{ github.head_ref == 'integration/desktop-v2-preview' && '1' || '0' }}
+          ANTD_PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: dotnet test tests/Vktun.Antd.Avalonia.Headless.Tests/Vktun.Antd.Avalonia.Headless.Tests.csproj
       - name: Upload Linux soak diagnostics
         if: always()
