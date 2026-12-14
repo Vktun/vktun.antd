@@ -41,7 +41,8 @@ internal sealed class GroupItems<T> where T : ToggleButton
         Refresh();
     }
 
-    public IEnumerable<T> Children => _tracked;
+    // Property updates can cause container preparation/clearing during synchronization.
+    public IEnumerable<T> Children => _tracked.ToArray();
 
     public static object? Key(T child) => child.Tag ?? child.Content;
 
