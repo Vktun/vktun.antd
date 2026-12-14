@@ -30,6 +30,8 @@ public sealed class WpfRuntimePilot
         failure?.Throw();
     }
 
+    public sealed record BusyState(bool IsQuerying);
+
     private static void Pump()
     {
         var frame = new DispatcherFrame();
@@ -63,6 +65,16 @@ public sealed class WpfRuntimePilot
             window.Show();
             Pump();
             Assert.IsNotNull(select.Template);
+            var spin = form.Items.OfType<Antd.Spin>().Single();
+            form.DataContext = new BusyState(false);
+            Pump();
+            Assert.IsFalse(spin.IsSpinning);
+            form.DataContext = new BusyState(true);
+            Pump();
+            Assert.IsTrue(spin.IsSpinning);
+            form.DataContext = new BusyState(false);
+            Pump();
+            Assert.IsFalse(spin.IsSpinning);
             var search = form.Items.OfType<Antd.Input>().Single();
             Assert.AreEqual("Search devices", search.Placeholder);
             Assert.AreEqual(string.Empty, search.Text);

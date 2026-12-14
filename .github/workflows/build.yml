@@ -183,7 +183,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: Vktun/desktop.boilerplate
-          ref: 14169655c025fb7de62e0a83d7120927b83ed839
+          ref: 44fc7ad55b4c6b7b2ae7fea4745123d94c4aa17e
           path: downstream
           persist-credentials: false
       - name: Download verified handoff from this run
@@ -203,14 +203,18 @@ jobs:
       - name: Build legacy host without preview flag
         shell: pwsh
         run: |
-          dotnet build downstream/src/Vk.Dbp.WpfWindow/Vk.Dbp.WpfWindow.csproj -c Release
+          dotnet restore downstream/src/Vk.Dbp.WpfWindow/Vk.Dbp.WpfWindow.csproj -p:DbpStrictDependencyAudit=true
+          if ($LASTEXITCODE -ne 0) { throw 'Downstream legacy restore/audit failed' }
+          & ./downstream/scripts/verify-pilot-dependency-security.ps1 -Manifest downstream/src/Vk.Dbp.WpfWindow/obj/project.assets.json
+          dotnet build downstream/src/Vk.Dbp.WpfWindow/Vk.Dbp.WpfWindow.csproj -c Release --no-restore
           if ($LASTEXITCODE -ne 0) { throw 'Downstream legacy build failed' }
+          & ./downstream/scripts/verify-pilot-dependency-security.ps1 -Manifest downstream/src/Vk.Dbp.WpfWindow/bin/Release/net10.0-windows/Vk.Dbp.WpfWindow.deps.json
       - name: Build migrated host and run offline preview smoke
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $feed = Join-Path $env:RUNNER_TEMP 'antd-pilot-handoff/feed'
-          & ./downstream/scripts/build-antd-device-preview.ps1 -PackageDirectory $feed -RequireNoHandyControl *>&1 |
+          & ./downstream/scripts/build-antd-device-preview.ps1 -PackageDirectory $feed -RequireNoHandyControl -RequirePatchedDependencies -EvidenceDirectory (Join-Path $env:RUNNER_TEMP 'downstream-preview-evidence') *>&1 |
             Tee-Object -FilePath (Join-Path $env:RUNNER_TEMP 'downstream-pilot.log')
       - name: Upload downstream diagnostic log
         if: always()
@@ -218,5 +222,14 @@ jobs:
         with:
           name: vktun-antd-downstream-pilot-log
           path: ${{ runner.temp }}/downstream-pilot.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload downstream chart and history evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: vktun-antd-downstream-preview-evidence
+          path: ${{ runner.temp }}/downstream-preview-evidence/
           if-no-files-found: warn
           retention-days: 14

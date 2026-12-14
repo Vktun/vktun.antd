@@ -172,13 +172,13 @@
                                         Opacity="0.72" />
                                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <!-- Default Ant Design Ring Spinner (Viewbox scales cleanly across Small/Middle/Large) -->
-                                    <Viewbox x:Name="DefaultSpinner" Width="28" Height="28">
+                                    <Viewbox x:Name="DefaultSpinner" Width="28" Height="28" Visibility="Collapsed">
                                         <Grid Width="32" Height="32">
                                             <Ellipse Width="32"
                                                      Height="32"
                                                      Stroke="{DynamicResource {x:Static core:AntdResourceKeys.BrushFillSecondary}}"
                                                      StrokeThickness="3" />
-                                            <Path Width="32"
+                                            <Path x:Name="SpinnerArc" Width="32"
                                                   Height="32"
                                                   Stroke="{DynamicResource {x:Static core:AntdResourceKeys.BrushPrimary}}"
                                                   StrokeThickness="3"
@@ -191,17 +191,6 @@
                                                 </Path.RenderTransform>
                                             </Path>
                                         </Grid>
-                                        <Viewbox.Triggers>
-                                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                                                <BeginStoryboard x:Name="SpinLoadedBegin">
-                                                    <Storyboard RepeatBehavior="Forever">
-                                                        <DoubleAnimation Storyboard.TargetName="SpinnerRotate"
-                                                                         Storyboard.TargetProperty="Angle"
-                                                                         From="0" To="360" Duration="0:0:0.9" />
-                                                    </Storyboard>
-                                                </BeginStoryboard>
-                                            </EventTrigger>
-                                        </Viewbox.Triggers>
                                     </Viewbox>
 
                                     <!-- Custom Indicator -->
@@ -224,25 +213,31 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsSpinning" Value="True">
-                            <Trigger.EnterActions>
-                                <BeginStoryboard x:Name="SpinResumeBegin">
+                            <Setter TargetName="LoadingOverlay" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <!-- One controllable animation in the template namescope.
+                             Never start a second Loaded storyboard inside a child.
+                             IsVisible also stops the clock on hide/unload; a custom
+                             indicator does not animate the default arc. -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsSpinning" Value="True" />
+                                <Condition Property="IsVisible" Value="True" />
+                                <Condition Property="Indicator" Value="{x:Null}" />
+                            </MultiTrigger.Conditions>
+                            <MultiTrigger.EnterActions>
+                                <BeginStoryboard x:Name="SpinAnimation">
                                     <Storyboard RepeatBehavior="Forever">
-                                        <DoubleAnimation Storyboard.TargetName="SpinnerRotate"
-                                                         Storyboard.TargetProperty="Angle"
+                                        <DoubleAnimation Storyboard.TargetName="SpinnerArc"
+                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
                                                          From="0" To="360" Duration="0:0:0.9" />
                                     </Storyboard>
                                 </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <StopStoryboard BeginStoryboardName="SpinResumeBegin" />
-                            </Trigger.ExitActions>
-                            <Setter TargetName="LoadingOverlay" Property="Visibility" Value="Visible" />
-                        </Trigger>
-                        <Trigger Property="IsSpinning" Value="False">
-                            <Trigger.EnterActions>
-                                <StopStoryboard BeginStoryboardName="SpinLoadedBegin" />
-                            </Trigger.EnterActions>
-                        </Trigger>
+                            </MultiTrigger.EnterActions>
+                            <MultiTrigger.ExitActions>
+                                <RemoveStoryboard BeginStoryboardName="SpinAnimation" />
+                            </MultiTrigger.ExitActions>
+                        </MultiTrigger>
                         <Trigger Property="Content" Value="{x:Null}">
                             <Setter TargetName="ContentPresenter" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="ScrimBorder" Property="Visibility" Value="Collapsed" />

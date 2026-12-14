@@ -161,6 +161,7 @@ public static class AvaloniaPackageSmoke
             <antd:Select DisplayMemberPath="Name" DisabledMemberPath="Disabled" />
         </antd:FormItem>
         <antd:Input Placeholder="Search devices" />
+        <antd:Spin IsSpinning="{Binding IsQuerying}" />
         <antd:Row LayoutMode="Responsive" Gutter="8">
             <antd:Col Span="12"><antd:TypographyTitle Text="Device" Level="2" /></antd:Col>
         </antd:Row>

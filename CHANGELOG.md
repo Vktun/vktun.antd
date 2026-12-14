@@ -34,6 +34,8 @@ Desktop integration preview. No NuGet.org publication has been performed.
 
 - WPF Input supports an optional Placeholder hint without altering Text; fixes a demonstrated desktop.boilerplate XAML compile blocker.
 
+- Correct WPF Spin storyboard namescope and animation lifetime when bound busy state changes, a hidden spinner is unloaded, or a custom indicator is selected.
+
 ### Migration notes
 
 - Existing theme-mode API remains supported. Explicit density overrides legacy Compact mode.
