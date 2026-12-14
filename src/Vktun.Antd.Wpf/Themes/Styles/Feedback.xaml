@@ -191,17 +191,6 @@
                                                 </Path.RenderTransform>
                                             </Path>
                                         </Grid>
-                                        <Viewbox.Triggers>
-                                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                                                <BeginStoryboard x:Name="SpinLoadedBegin">
-                                                    <Storyboard RepeatBehavior="Forever">
-                                                        <DoubleAnimation Storyboard.TargetName="SpinnerRotate"
-                                                                         Storyboard.TargetProperty="Angle"
-                                                                         From="0" To="360" Duration="0:0:0.9" />
-                                                    </Storyboard>
-                                                </BeginStoryboard>
-                                            </EventTrigger>
-                                        </Viewbox.Triggers>
                                     </Viewbox>
 
                                     <!-- Custom Indicator -->
@@ -234,14 +223,9 @@
                                 </BeginStoryboard>
                             </Trigger.EnterActions>
                             <Trigger.ExitActions>
-                                <StopStoryboard BeginStoryboardName="SpinResumeBegin" />
+                                <RemoveStoryboard BeginStoryboardName="SpinResumeBegin" />
                             </Trigger.ExitActions>
                             <Setter TargetName="LoadingOverlay" Property="Visibility" Value="Visible" />
-                        </Trigger>
-                        <Trigger Property="IsSpinning" Value="False">
-                            <Trigger.EnterActions>
-                                <StopStoryboard BeginStoryboardName="SpinLoadedBegin" />
-                            </Trigger.EnterActions>
                         </Trigger>
                         <Trigger Property="Content" Value="{x:Null}">
                             <Setter TargetName="ContentPresenter" Property="Visibility" Value="Collapsed" />
