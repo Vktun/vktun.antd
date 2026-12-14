@@ -52,6 +52,21 @@ Avalonia Select now uses a native ListBox with an explicit VirtualizingStackPane
 
 Run [49238030281](https://github.com/Vktun/vktun.antd/actions/runs/49238030281) passed both test jobs and all three API comparisons, but Windows denied deletion of the temporary Git worktree during cleanup. The script now retries cleanup, warns when files remain locked, and prevents cleanup native exit codes from overwriting the original comparison result (actual comparison failures still throw). Run [49238571965](https://github.com/Vktun/vktun.antd/actions/runs/49238571965) exposed a null item passed to the virtualized data template during recycling on both platforms. The template now tolerates null and bounds-checks container preparation. Added a weak-reference GC regression for 25 discarded Select controls while the observable option and selection collections remain alive; this is a targeted object-retention test, not a long-duration heap benchmark. All changes require fresh CI.
 
+Run [49239185961](https://github.com/Vktun/vktun.antd/actions/runs/49239185961) passed Windows and Linux regression jobs, including the 10,000-option virtualization and discarded-control GC tests. Package/API job was not yet complete when the soak work was prepared.
+
+## Repeated-operation soak diagnostics
+
+The new test category `Soak` runs 20 window lifecycles, 100 theme applications, 200 modal completions and 200 filters over a 10,000-option data set per platform in standard CI. Extended mode (`ANTD_SOAK_EXTENDED=1`) runs 100/500/1000/1000 respectively. Avalonia also opens and scrolls the virtualized option list in each window. Every five windows, JSON diagnostics capture before/after forced-GC memory, heap/fragmentation, total process allocations, working set, generation counts, elapsed time and weak window references still alive. Functional resource-release checks are gates; process-wide measurements and weak-window survival are diagnostic only. Compare measurements on the same environment and commit; native GPU/OS allocations and prolonged production workloads need separate profiling.
+
+On Windows, run the extended tests from the repository root:
+```powershell
+$env:ANTD_SOAK_EXTENDED = '1'
+$env:ANTD_SOAK_ARTIFACTS = Join-Path $PWD 'artifacts/soak-extended'
+dotnet test tests/Vktun.Antd.Wpf.Tests/Vktun.Antd.Wpf.Tests.csproj --filter TestCategory=Soak
+dotnet test tests/Vktun.Antd.Avalonia.Headless.Tests/Vktun.Antd.Avalonia.Headless.Tests.csproj --filter TestCategory=Soak
+```
+On Linux, run the Avalonia project with the same environment variables. CI uploads JSON reports even if later tests fail. Full-duration native desktop acceptance remains open.
+
 ## Compatibility review
 
 Use [Desktop V2 migration notes](desktop-v2-migration.md) for behavioral changes that signature-level validation cannot detect. The baseline is source commit f98dc015ca6a2796913209238437b71b6de7a7f1 (1.0.0), not a comparison against every historical published package. Parameter-name validation is enabled to protect source callers using named arguments; additive APIs are allowed. No suppressions are automatically generated.

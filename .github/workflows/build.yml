@@ -27,7 +27,16 @@ jobs:
       - name: Test
         env:
           ANTD_VISUAL_ARTIFACTS: ${{ github.workspace }}/artifacts/visual-evidence
+          ANTD_SOAK_ARTIFACTS: ${{ github.workspace }}/artifacts/soak
         run: dotnet test Vktun.Antd.slnx --no-build
+      - name: Upload Windows soak diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vktun-antd-soak-windows
+          path: artifacts/soak/*.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Upload Windows theme renders
         if: always()
         uses: actions/upload-artifact@v4
@@ -56,7 +65,17 @@ jobs:
         run: dotnet test tests/Vktun.Antd.Avalonia.Tests/Vktun.Antd.Avalonia.Tests.csproj
 
       - name: Test Avalonia Headless UI
+        env:
+          ANTD_SOAK_ARTIFACTS: ${{ github.workspace }}/artifacts/soak
         run: dotnet test tests/Vktun.Antd.Avalonia.Headless.Tests/Vktun.Antd.Avalonia.Headless.Tests.csproj
+      - name: Upload Linux soak diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vktun-antd-soak-linux
+          path: artifacts/soak/*.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Test Avalonia Skia visual evidence (isolated process)
         env:
           ANTD_VISUAL_ARTIFACTS: ${{ github.workspace }}/artifacts/visual-evidence
