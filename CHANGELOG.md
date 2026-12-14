@@ -28,6 +28,10 @@ Desktop integration preview. No NuGet.org publication has been performed.
 
 - Avalonia Select uses a virtualizing ListBox for open options, with independent keyboard highlight and committed selection.
 
+- WPF Select reuses stable collection views and defers option-list binding until open; snapshot APIs remain unchanged.
+- Restore the WPF 1.0 Legacy grid's independent span/offset fallback order; Responsive behavior is unchanged.
+- Sample executables declare PerMonitorV2; CI includes offscreen DPI renders, repeated lifecycle diagnostics and independent packaged runtime pilots. Native desktop acceptance remains separate.
+
 ### Migration notes
 
 - Existing theme-mode API remains supported. Explicit density overrides legacy Compact mode.

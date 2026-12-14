@@ -483,7 +483,7 @@ public int Port { get; set; } = 502;
 pwsh ./scripts/verify-preview-packages.ps1
 ```
 
-脚本以 Release 配置打包 Core、WPF、Avalonia 三个库，检查包元数据、依赖、程序集、README、图标与符号包，并使用本地产物作为源编译一个独立消费者项目。CI 在 Windows 和 Linux 测试通过后执行同一脚本，上传预览包供审查；不自动发布。详细变更与迁移事项见 [CHANGELOG.md](CHANGELOG.md)，发布验收清单见 [docs/preview-release-checklist.md](docs/preview-release-checklist.md)。
+脚本以 Release 配置打包 Core、WPF、Avalonia 三个库，检查包元数据、依赖、程序集、README、图标与符号包，并使用独立 NuGet 缓存及本地产物编译 WPF、Avalonia 两个消费者项目，实际运行设备配置表单、双向绑定、主题切换和 Modal 生命周期测试。CI 在 Windows 和 Linux 测试通过后执行同一脚本，上传预览包供审查；不自动发布。详细变更与迁移事项见 [CHANGELOG.md](CHANGELOG.md)，发布验收清单见 [docs/preview-release-checklist.md](docs/preview-release-checklist.md)。
 
 ## 组件覆盖概览
 

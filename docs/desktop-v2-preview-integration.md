@@ -1,6 +1,6 @@
 # Desktop v2 Preview integration
 
-Integration branch: integration/desktop-v2-preview. This branch consolidates feature PRs #2–#13 and retains their ancestry; #1 is already in main. Do not merge duplicate PRs independently once the integration is accepted.
+Integration branch: integration/desktop-v2-preview. This branch consolidates feature PRs #2–#13 and #15 and retains their ancestry; #1 is already in main. Do not merge duplicate PRs independently once the integration is accepted.
 
 ## Integration decisions
 
@@ -17,4 +17,4 @@ Table header/cell padding and ProTable panel spacing use shared density tokens. 
 
 ## Acceptance
 
-Required: Windows full solution build/tests and Linux Core/Avalonia tests for the final commit. Manual visual acceptance remains separate: four profiles, 100/125/150/200% DPI, narrow windows, keyboard operation, popup positioning, and real-data virtualization benchmarks. Complex new controls are WPF-first; no claim of Avalonia parity. No package version bump, release or main merge in this branch.
+Required: Windows full solution build/tests and Linux Core/Avalonia tests for the final commit. Manual visual acceptance remains separate: four profiles, 100/125/150/200% DPI, narrow windows, keyboard operation, popup positioning, and real-data virtualization benchmarks. Complex new controls are WPF-first; no claim of Avalonia parity. The branch carries the unreleased package version 2.0.0-preview.1. No publication or main merge has occurred.

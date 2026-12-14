@@ -12,6 +12,27 @@ Target: 2.0.0-preview.1 (unreleased). Integration PR #14.
 - [ ] Verify target frameworks, dependency allowlists and SHA-256 manifest.
 - [ ] Compare public API against packages built from the pinned 1.0 source baseline; review each incompatibility (no automatic suppression).
 
+## Validated candidate checkpoint (2026-12-14)
+
+PR head `545761454172eece826143eb41a5e2a8fb143890`, CI checkout/manifest source `ddc5ae29138f12b33b66aec4a250a666d589ec36`, [run 49244605474](https://github.com/Vktun/vktun.antd/actions/runs/49244605474). All three jobs succeeded.
+
+| Gate | Observed result |
+| --- | --- |
+| Windows solution | 292/292 tests, 0 warnings/errors |
+| Linux | 197/197 tests |
+| Legacy grid parity | 53,248 resolver cases within one Core test, plus WPF layout test |
+| Independent runtime pilot | WPF 1/1, Avalonia 1/1 |
+| API compatibility | All three packages passed |
+| Package integrity | Downloaded archive independently checked: all six sizes and SHA-256 hashes match verification.json |
+| Visual evidence | Windows and Linux artifacts uploaded; native display acceptance remains open |
+| Retention | Extended soak and isolation tests passed; residual WPF memory growth is still diagnostic |
+
+Artifacts (retention is limited): [packages](https://github.com/Vktun/vktun.antd/actions/runs/49244605474/artifacts/16731206375), [runtime pilots](https://github.com/Vktun/vktun.antd/actions/runs/49244605474/artifacts/16731670415), [API](https://github.com/Vktun/vktun.antd/actions/runs/49244605474/artifacts/16730707315), [Windows visual](https://github.com/Vktun/vktun.antd/actions/runs/49244605474/artifacts/16731236855), [Linux visual](https://github.com/Vktun/vktun.antd/actions/runs/49244605474/artifacts/16731725030), [Windows soak](https://github.com/Vktun/vktun.antd/actions/runs/49244605474/artifacts/16729959183), [Linux soak](https://github.com/Vktun/vktun.antd/actions/runs/49244605474/artifacts/16730489521).
+
+The independent consumers compiled with four MSTest analyzer warnings (one WPF and three Avalonia); the next revision explicitly disables parallelization for UI fixtures, uses collection-specific assertions and requires exactly one executed and passed test per consumer. No production behavior changes. The runner also warned about Node.js 20-based Actions; that infrastructure upgrade is separate from the candidate. Fresh CI is required after these changes. Feature scope is frozen for this preview; accept only demonstrated regressions, test/release fixes and documentation corrections.
+
+The checkpoint is an **automated preview candidate**, not a published release or production approval. Before merging/publishing, review final-head evidence, exercise a real downstream application, validate native DPI/multi-monitor/keyboard/accessibility and longer-running desktop behavior, and obtain explicit approval. Keep overlapping feature PRs unmerged independently.
+
 ## Prior integration evidence (not a substitute for the final-commit gates)
 
 Commit `52605843f68fdd21e55f33f3c4eafbd5b9cb41ba`, [run 49223750042](https://github.com/Vktun/vktun.antd/actions/runs/49223750042): Windows 273/273, Linux 188/188; three packages and symbols verified, two isolated C# consumers compiled. [Preview artifact](https://github.com/Vktun/vktun.antd/actions/runs/49223750042/artifacts/16722486538) expires 2026-12-28. Five test-only build warnings were identified; the next commit addresses those warnings and strengthens the package gates. The new markup, hash and API-baseline checks require their own successful run.

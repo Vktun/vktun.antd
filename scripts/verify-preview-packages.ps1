@@ -239,7 +239,11 @@ public partial class AvaloniaPackageView : Avalonia.Controls.UserControl
         if (!(Test-Path -LiteralPath $trxPath)) { throw "Missing runtime pilot report: $name" }
         [xml]$trx = Get-Content -LiteralPath $trxPath -Raw
         $counters = $trx.SelectSingleNode("//*[local-name()='ResultSummary']/*[local-name()='Counters']")
-        if (!$counters -or [int]$counters.GetAttribute('passed') -lt 1 -or
+        # Each generated consumer has exactly one runtime pilot. Require its
+        # execution; a skipped or undiscovered fixture is not acceptance.
+        if (!$counters -or [int]$counters.GetAttribute('total') -ne 1 -or
+            [int]$counters.GetAttribute('executed') -ne 1 -or
+            [int]$counters.GetAttribute('passed') -ne 1 -or
             [int]$counters.GetAttribute('failed') -ne 0) {
             throw "Runtime pilot did not pass: $name"
         }
@@ -266,4 +270,4 @@ $verification = [ordered]@{
 }
 $verification | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $verificationPath -Encoding utf8
 & (Join-Path $PSScriptRoot 'verify-package-manifest.ps1') -PackageDirectory $packageDir -Version $version -SourceCommit $sourceCommit
-Write-Host "Preview packages and isolated consumer build verified: $packageDir"
+Write-Host "Preview packages, isolated consumer builds and runtime pilots verified: $packageDir"

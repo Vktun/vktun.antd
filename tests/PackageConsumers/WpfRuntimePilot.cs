@@ -8,6 +8,8 @@ using PackageConsumerPilot;
 using Vktun.Antd;
 using Antd = Vktun.Antd.Wpf;
 
+[assembly: DoNotParallelize]
+
 namespace WpfConsumer;
 
 [TestClass]

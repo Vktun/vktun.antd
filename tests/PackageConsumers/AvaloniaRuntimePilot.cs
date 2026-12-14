@@ -10,6 +10,8 @@ using PackageConsumerPilot;
 using Vktun.Antd;
 using Antd = Vktun.Antd.Avalonia;
 
+[assembly: DoNotParallelize]
+
 namespace AvaloniaConsumer;
 
 public sealed class PilotApplication : Application
@@ -70,7 +72,7 @@ public sealed class AvaloniaRuntimePilot
             select.CommitItem(source[2]);
             Assert.IsNull(settings.Device);
             select.SearchText = "return";
-            Assert.AreEqual(1, select.VisibleItems.Count);
+            Assert.HasCount(1, select.VisibleItems);
             select.Open();
             Flush(window);
             select.CommitItem(source[1]);
@@ -93,7 +95,7 @@ public sealed class AvaloniaRuntimePilot
             Assert.IsTrue(modal.Result);
             Assert.IsNull(editor.Parent);
             Assert.AreEqual("Preserved", editor.Text);
-            Assert.AreEqual(0, host.Items.Count);
+            Assert.IsEmpty(host.Items);
         }
         finally { window.Close(); }
     }
