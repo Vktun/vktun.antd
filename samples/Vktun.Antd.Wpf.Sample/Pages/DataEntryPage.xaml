@@ -12,6 +12,15 @@
             <TextBlock Style="{StaticResource Catalog.PageDescriptionTextStyle}"
                        Text="输入类组件统一迁到控件自身属性，sample 中同时给出表单、选择器和日期类映射。" />
 
+            <controls:ComponentDemo Title="PropertyGrid"
+                                    Description="自动发现属性、按类别分组、搜索与类型编辑；文本离开焦点时校验并写入对象。"
+                                    XamlCode="{x:Static snippets:DataEntrySnippets.PropertyGrid}"
+                                    PreviewMinHeight="480">
+                <controls:ComponentDemo.PreviewContent>
+                    <antd:PropertyGrid SelectedObject="{Binding DeviceSettings}" Height="440" ShowSearch="True" />
+                </controls:ComponentDemo.PreviewContent>
+            </controls:ComponentDemo>
+
             <controls:ComponentDemo Title="Checkbox / CheckboxGroup"
                                     Description="单个勾选框与分组勾选都集中展示，覆盖 indeterminate 和分组值同步。"
                                     XamlCode="{x:Static snippets:DataEntrySnippets.CheckboxGroup}">

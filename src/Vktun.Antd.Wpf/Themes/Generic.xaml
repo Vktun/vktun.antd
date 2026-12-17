@@ -33,6 +33,7 @@
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Layout.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Overlay.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/DataEntry.xaml" />
+        <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/PropertyGrid.xaml" />
         <ResourceDictionary Source="/Vktun.Antd.Wpf;component/Themes/Styles/Extensions.xaml" />
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>
