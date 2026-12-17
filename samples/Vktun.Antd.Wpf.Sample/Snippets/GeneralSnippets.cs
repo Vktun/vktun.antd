@@ -2,6 +2,16 @@ namespace Vktun.Antd.Wpf.Sample.Snippets;
 
 public static class GeneralSnippets
 {
+    public static string AntdWindow => """
+<antd:AntdWindow Title="设备管理" Width="960" Height="640"
+                 MinWidth="640" MinHeight="480">
+    <antd:AntdWindow.TitleBarContent>
+        <antd:Button Content="帮助" Type="Text" Size="Small" />
+    </antd:AntdWindow.TitleBarContent>
+    <Grid />
+</antd:AntdWindow>
+""";
+
     public static string Button => """
 <antd:Space Orientation="Horizontal" Gap="12">
     <antd:Button Content="Default" />
