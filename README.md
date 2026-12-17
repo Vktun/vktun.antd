@@ -228,6 +228,16 @@ AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new Ant
 });
 ```
 
+### WPF 高级 Select
+
+```xml
+<antd:Select ItemsSource="{Binding Devices}" DisplayMemberPath="Name"
+             IsMultiple="True" SelectedItems="{Binding SelectedDevices, Mode=TwoWay}"
+             ShowSearch="True" Placeholder="选择设备" />
+```
+
+单选绑定 SelectedItem，多选绑定 SelectedItems（IList；用户提交时发布 object[] 快照）。选择独立于当前搜索结果，依赖对象 Equals 判断同一值；远程查询返回的 DTO 建议使用稳定的值相等语义。默认本地过滤 DisplayMemberPath（支持点分隔路径）或 ToString；匹配为当前文化不区分大小写的包含搜索。搜索会枚举本地数据，超大或远程数据建议关闭 FilterLocally 并绑定 SearchText、ItemsSource、Loading，由 ViewModel 处理防抖、取消、异常和过期响应。有限高度的虚拟化选项列表保留原生 ListBox 导航；鼠标点击或 Enter 提交，Esc 关闭，F4 切换。ItemTemplate 自定义选项显示。未实现可创建标签、自定义选中值模板、逐标签关闭或 Avalonia 移植。
+
 ## 组件覆盖概览
 
 Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空间为准）：

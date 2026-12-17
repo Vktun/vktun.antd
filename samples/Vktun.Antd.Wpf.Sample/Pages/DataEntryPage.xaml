@@ -61,6 +61,22 @@
                 </controls:ComponentDemo.PreviewContent>
             </controls:ComponentDemo>
 
+            <controls:ComponentDemo Title="Select (Advanced)"
+                                    Description="搜索、单选、多选及清空；选中值独立于搜索结果。"
+                                    XamlCode="{x:Static snippets:DataEntrySnippets.AdvancedSelect}">
+                <controls:ComponentDemo.PreviewContent>
+                    <StackPanel>
+                        <antd:Select Width="320" HorizontalAlignment="Left" ItemsSource="{Binding DeviceOptions}"
+                                     SelectedItem="{Binding SelectedDevice, Mode=TwoWay}"
+                                     DisplayMemberPath="Name" Placeholder="选择设备" />
+                        <antd:Select Width="320" Margin="0,12,0,0" HorizontalAlignment="Left"
+                                     IsMultiple="True" ItemsSource="{Binding DeviceOptions}"
+                                     SelectedItems="{Binding SelectedDevices, Mode=TwoWay}"
+                                     DisplayMemberPath="Name" Placeholder="选择多个设备" />
+                    </StackPanel>
+                </controls:ComponentDemo.PreviewContent>
+            </controls:ComponentDemo>
+
             <controls:ComponentDemo Title="Select -> ComboBox"
                                     Description="sample 明确用 antd:ComboBox 映射 Ant Design 的 Select。"
                                     XamlCode="{x:Static snippets:DataEntrySnippets.SelectComboBox}">

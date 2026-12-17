@@ -15,6 +15,12 @@ public partial class DataEntryPage : UserControl
         DataContext = this;
     }
 
+    public sealed record DeviceOption(string Name);
+    public DeviceOption[] DeviceOptions { get; } = Enumerable.Range(1, 1000)
+        .Select(i => new DeviceOption($"设备 {i:D4}")).ToArray();
+    public object? SelectedDevice { get; set; }
+    public IList SelectedDevices { get; set; } = new ArrayList();
+
     public IList SelectedRegions { get; } = new ArrayList { "beijing", "shanghai" };
 
     public object SelectedChannel { get; set; } = "mail";
