@@ -228,6 +228,39 @@ AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new Ant
 });
 ```
 
+### WPF Tree / TreeSelect
+
+Tree 使用原生 WPF TreeView，支持 HierarchicalDataTemplate、ItemContainerStyle、SelectedNode 双向绑定和 ExpandCommand。调用 TrySelectNode 可选中已生成的节点容器；不会自动展开或加载未生成的节点。默认配置虚拟化及容器回收，需提供有限高度，复杂模板的性能仍需实测。懒加载由业务命令完成，未加载的父节点可先提供占位子节点以显示展开箭头；命令应自行防重复请求及处理异常。
+
+```xml
+<antd:Tree ItemsSource="{Binding Organizations}" SelectedNode="{Binding SelectedNode}"
+           ExpandCommand="{Binding LoadChildrenCommand}" Height="320">
+    <antd:Tree.ItemTemplate>
+        <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+            <TextBlock Text="{Binding Name}" />
+        </HierarchicalDataTemplate>
+    </antd:Tree.ItemTemplate>
+</antd:Tree>
+```
+
+TreeSelect 提供单选、清空、占位文本、选择模板、可选搜索输入和展开命令。SearchText 由 ViewModel 接收并更新 ItemsSource；控件不自行递归搜索数据。鼠标点击已选节点或在树内按 Enter 提交选择，Esc 关闭，F4 切换。外部 SelectedItem 可直接设置显示值，但未生成节点不会被自动展开定位。建议 ItemsSource 使用数据对象而不是 UIElement。
+
+```xml
+<antd:TreeSelect ItemsSource="{Binding FilteredOrganizations}" SelectedItem="{Binding Organization}"
+                 ShowSearch="True" SearchText="{Binding Query, Mode=TwoWay}">
+    <antd:TreeSelect.ItemTemplate>
+        <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+            <TextBlock Text="{Binding Name}" />
+        </HierarchicalDataTemplate>
+    </antd:TreeSelect.ItemTemplate>
+    <antd:TreeSelect.SelectionTemplate>
+        <DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate>
+    </antd:TreeSelect.SelectionTemplate>
+</antd:TreeSelect>
+```
+
+多选、父子勾选联动、自动展开定位、内置层级搜索和 Avalonia 版本尚未实现。
+
 ## 组件覆盖概览
 
 Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空间为准）：
