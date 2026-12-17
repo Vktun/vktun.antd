@@ -228,6 +228,25 @@ AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new Ant
 });
 ```
 
+### 5. WPF 表格密度
+
+`TableSize` 支持 Small、Middle、Large。默认行高分别为 39、48、71 DIP，Compact 主题减少 4 DIP。通过 Seed 可统一定制表格行高：
+
+```csharp
+AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new AntdSeedToken
+{
+    TableRowHeightSmall = 30,
+    TableRowHeightMiddle = 40,
+    TableRowHeightLarge = 56,
+});
+```
+
+```xml
+<antd:Table ItemsSource="{Binding Items}" TableSize="Small" Bordered="True" Height="360" />
+```
+
+表格默认启用行、列虚拟化和容器回收。为保留虚拟化，请提供有限的可用高度，避免把表格放入无限高度的外层 ScrollViewer。显式设置 RowHeight 仍优先于主题行高。Avalonia 目前仅暴露同名行高资源，Table 控件尚未提供与 WPF DataGrid 等价的功能。
+
 ## 组件覆盖概览
 
 Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空间为准）：

@@ -314,7 +314,7 @@
         <Setter Property="Background" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBgContainer}}" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
         <Setter Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="RowBackground" Value="Transparent" />
         <Setter Property="AlternatingRowBackground" Value="Transparent" />
         <Setter Property="HeadersVisibility" Value="Column" />
@@ -323,7 +323,11 @@
         <Setter Property="CanUserDeleteRows" Value="False" />
         <Setter Property="AutoGenerateColumns" Value="False" />
         <Setter Property="IsReadOnly" Value="True" />
-        <Setter Property="RowHeight" Value="48" />
+        <Setter Property="RowHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.TableRowHeightMiddle}}" />
+        <Setter Property="EnableRowVirtualization" Value="True" />
+        <Setter Property="EnableColumnVirtualization" Value="True" />
+        <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
         <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
         <Setter Property="ColumnHeaderStyle">
             <Setter.Value>
@@ -332,7 +336,7 @@
                     <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
                     <Setter Property="BorderBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}" />
                     <Setter Property="BorderThickness" Value="0,0,0,1" />
-                    <Setter Property="Padding" Value="16,12" />
+                    <Setter Property="Padding" Value="12,8" />
                     <Setter Property="FontWeight" Value="SemiBold" />
                     <Setter Property="FontSize" Value="{DynamicResource {x:Static core:AntdResourceKeys.FontSizeBase}}" />
                     <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -390,7 +394,7 @@
                     <Setter Property="Background" Value="Transparent" />
                     <Setter Property="Foreground" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushText}}" />
                     <Setter Property="BorderThickness" Value="0" />
-                    <Setter Property="Padding" Value="16,12" />
+                    <Setter Property="Padding" Value="12,4" />
                     <Setter Property="VerticalContentAlignment" Value="Center" />
                     <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                     <Setter Property="Template">
@@ -410,7 +414,14 @@
             </Setter.Value>
         </Setter>
         <Style.Triggers>
+            <Trigger Property="TableSize" Value="Small">
+                <Setter Property="RowHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.TableRowHeightSmall}}" />
+            </Trigger>
+            <Trigger Property="TableSize" Value="Large">
+                <Setter Property="RowHeight" Value="{DynamicResource {x:Static core:AntdResourceKeys.TableRowHeightLarge}}" />
+            </Trigger>
             <Trigger Property="Bordered" Value="True">
+                <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="GridLinesVisibility" Value="All" />
                 <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}" />
                 <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource {x:Static core:AntdResourceKeys.BrushBorderSecondary}}" />

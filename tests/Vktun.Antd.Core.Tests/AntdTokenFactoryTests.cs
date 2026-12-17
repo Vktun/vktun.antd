@@ -10,6 +10,40 @@ public sealed class AntdTokenFactoryTests
     public void Setup() => AntdTokenFactory.ClearCache();
 
     [TestMethod]
+    public void Create_ShouldResolveTableDensityTokens()
+    {
+        var seed = AntdSeedToken.Default with
+        {
+            TableRowHeightSmall = 30d,
+            TableRowHeightMiddle = 40d,
+            TableRowHeightLarge = 56d,
+        };
+
+        var light = AntdTokenFactory.Create(AntdThemeMode.Light, seed);
+        var dark = AntdTokenFactory.Create(AntdThemeMode.Dark, seed);
+        var compact = AntdTokenFactory.Create(AntdThemeMode.Compact, seed);
+
+        light.TableRowHeightSmall.Should().Be(30d);
+        light.TableRowHeightMiddle.Should().Be(40d);
+        light.TableRowHeightLarge.Should().Be(56d);
+        dark.TableRowHeightMiddle.Should().Be(40d);
+        compact.TableRowHeightSmall.Should().Be(26d);
+        compact.TableRowHeightMiddle.Should().Be(36d);
+        compact.TableRowHeightLarge.Should().Be(52d);
+    }
+
+    [TestMethod]
+    public void Create_InvalidTableRowHeights_Throws()
+    {
+        Action invalidOrder = () => AntdTokenFactory.Create(AntdThemeMode.Light,
+            AntdSeedToken.Default with { TableRowHeightSmall = 80d });
+        Action nonFinite = () => AntdTokenFactory.Create(AntdThemeMode.Light,
+            AntdSeedToken.Default with { TableRowHeightMiddle = double.NaN });
+        invalidOrder.Should().Throw<ArgumentOutOfRangeException>();
+        nonFinite.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [TestMethod]
     public void Create_ShouldResolveLightThemeTokens()
     {
         var tokens = AntdTokenFactory.Create(AntdThemeMode.Light, AntdSeedToken.Default);
