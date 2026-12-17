@@ -76,6 +76,9 @@ internal static class AntdTokenResourceBuilder
         dictionary[AntdResourceKeys.ControlHeightSmall] = tokens.ControlHeightSmall;
         dictionary[AntdResourceKeys.ControlHeightMiddle] = tokens.ControlHeightMiddle;
         dictionary[AntdResourceKeys.ControlHeightLarge] = tokens.ControlHeightLarge;
+        dictionary[AntdResourceKeys.TableRowHeightSmall] = tokens.TableRowHeightSmall;
+        dictionary[AntdResourceKeys.TableRowHeightMiddle] = tokens.TableRowHeightMiddle;
+        dictionary[AntdResourceKeys.TableRowHeightLarge] = tokens.TableRowHeightLarge;
         dictionary[AntdResourceKeys.BorderRadiusSmall] = new CornerRadius(tokens.BorderRadiusSmall);
         dictionary[AntdResourceKeys.BorderRadiusMiddle] = new CornerRadius(tokens.BorderRadiusMiddle);
         dictionary[AntdResourceKeys.BorderRadiusLarge] = new CornerRadius(tokens.BorderRadiusLarge);

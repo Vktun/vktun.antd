@@ -492,6 +492,57 @@ public sealed class ControlTemplateTests
 
 
     [TestMethod]
+    public void TableStyle_ShouldRespectDensityBordersAndLocalOverrides()
+    {
+        WpfTestHost.Run(() =>
+        {
+            InitializeThemeResources();
+            var table = new Table { Width = 400, Height = 180 };
+            var window = CreateWindow(table, width: 460, height: 240);
+
+            try
+            {
+                window.Show();
+                table.ApplyTemplate();
+                WpfTestHost.Pump();
+
+                table.RowHeight.Should().Be(48d);
+                table.GridLinesVisibility.Should().Be(DataGridGridLinesVisibility.None);
+                table.EnableRowVirtualization.Should().BeTrue();
+                table.EnableColumnVirtualization.Should().BeTrue();
+
+                table.Bordered = true;
+                table.GridLinesVisibility.Should().Be(DataGridGridLinesVisibility.All);
+                table.BorderThickness.Should().Be(new Thickness(1));
+
+                table.TableSize = AntdTableSize.Small;
+                table.RowHeight.Should().Be(39d);
+                table.TableSize = AntdTableSize.Middle;
+                table.RowHeight.Should().Be(48d);
+                table.TableSize = AntdTableSize.Large;
+                table.RowHeight.Should().Be(71d);
+
+                AntdThemeManager.Current.Apply(Application.Current!, AntdThemeMode.Compact);
+                WpfTestHost.Pump();
+                table.RowHeight.Should().Be(67d);
+
+                table.RowHeight = 52d;
+                table.TableSize = AntdTableSize.Small;
+                table.RowHeight.Should().Be(52d);
+                table.ClearValue(DataGrid.RowHeightProperty);
+                table.RowHeight.Should().Be(35d);
+
+                table.Bordered = false;
+                table.GridLinesVisibility.Should().Be(DataGridGridLinesVisibility.None);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [TestMethod]
     public void TableTemplate_ShouldInheritDataGridTemplateAndRenderRows()
     {
         WpfTestHost.Run(() =>

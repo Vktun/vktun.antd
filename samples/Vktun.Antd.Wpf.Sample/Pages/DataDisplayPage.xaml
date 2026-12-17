@@ -119,12 +119,12 @@
             </controls:ComponentDemo>
 
             <controls:ComponentDemo Title="Table"
-                                    Description="Table 基于 DataGrid，但对齐 Ant Design 的表头、行高和边框语义。"
+                                    Description="Table 基于 DataGrid，支持紧凑行高、主题切换、边框及行列虚拟化。"
                                     XamlCode="{x:Static snippets:DataDisplaySnippets.Table}"
                                     PreviewMinHeight="260">
                 <controls:ComponentDemo.PreviewContent>
                     <antd:Table ItemsSource="{Binding Releases}"
-                                TableSize="Middle"
+                                TableSize="Small"
                                 Bordered="True"
                                 Height="220">
                         <antd:Table.Columns>

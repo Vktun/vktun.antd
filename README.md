@@ -228,6 +228,62 @@ AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new Ant
 });
 ```
 
+### 5. 独立颜色模式与布局密度（WPF / Avalonia）
+
+```csharp
+AntdThemeManager.Current.Apply(Application.Current, new AntdThemeOptions
+{
+    ColorMode = AntdColorMode.Dark,
+    Density = AntdDensity.Compact,
+    Seed = AntdSeedToken.Default,
+});
+```
+
+颜色模式 Light / Dark 与布局密度 Comfortable / Compact / Touch 可独立组合。Compact 将基础控件及表格行高减少 4 DIP、主要间距减少 2 DIP；Touch 将高度增加 8 DIP、主要间距增加 4 DIP。旧版 Apply(mode, seed) 保留原行为；Seed.Density 为 null 时沿用旧模式，显式设置时覆盖旧密度而不重复缩放。默认主题不变。只有消费相关动态资源的控件会响应密度；固定尺寸的控件仍需逐步迁移。
+
+WPF Sample 顶部、主题抽屉和主题实验室已提供独立选择控件，导出的 C# 代码使用新配置对象。系统自动明暗跟随尚未实现。
+
+### 6. WPF 表格密度
+
+`TableSize` 支持 Small、Middle、Large。默认行高分别为 39、48、71 DIP，Compact 主题减少 4 DIP。通过 Seed 可统一定制表格行高：
+
+```csharp
+AntdThemeManager.Current.Apply(Application.Current, AntdThemeMode.Light, new AntdSeedToken
+{
+    TableRowHeightSmall = 30,
+    TableRowHeightMiddle = 40,
+    TableRowHeightLarge = 56,
+});
+```
+
+```xml
+<antd:Table ItemsSource="{Binding Items}" TableSize="Small" Bordered="True" Height="360" />
+```
+
+表格默认启用行、列虚拟化和容器回收。为保留虚拟化，请提供有限的可用高度，避免把表格放入无限高度的外层 ScrollViewer。显式设置 RowHeight 仍优先于主题行高。Avalonia 目前仅暴露同名行高资源，Table 控件尚未提供与 WPF DataGrid 等价的功能。
+
+### 7. 正式桌面主题配置（WPF / Avalonia）
+
+```csharp
+AntdThemeManager.Current.Apply(Application.Current, AntdDesktopThemes.Enterprise);
+
+// 修改工业暗色主题的品牌色，不改变中性色板、密度和尺寸。
+var industrial = AntdDesktopThemes.IndustrialDark;
+AntdThemeManager.Current.Apply(Application.Current, industrial with
+{
+    Seed = industrial.Seed with { PrimaryColor = AntdColor.Parse("#2DD4BF") }
+});
+```
+
+| Profile | 色彩模式 | 密度 | 基础字号 | 中型控件 / 表格行高 | 圆角 |
+|---|---|---|---:|---:|---:|
+| Enterprise | Light | Comfortable | 14 | 34 / 40 | 6 |
+| IndustrialDark | Dark | Compact | 13 | 36 / 40 | 4 |
+| ModernFluent | Light | Comfortable | 14 | 40 / 44 | 8 |
+| Minimal | Light | Compact | 13 | 32 / 36 | 3 |
+
+单位 DIP。SurfaceStyle 是独立的中性色板族（Default、Fluent、Minimal），均支持明暗模式；Density 只缩放一次。Profile 使用共享 Core 解析，两端 Sample 优先展示正式主题，旧演示主题继续可选。正式主题不依赖 Sample 的场景覆盖。固定尺寸模板、原生系统控件及视觉对比仍需逐项验证，不声称完整主题覆盖或无障碍合规。
+
 ## 组件覆盖概览
 
 Avalonia 包当前实际提供的控件类（以 `Vktun.Antd.Avalonia` 命名空间为准）：
